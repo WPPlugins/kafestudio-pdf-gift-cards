@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,10 +121,23 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.0 — 2026-06-03 =
+* Security: PDF filenames now use a random 24-character token (no longer guessable)
+* Security: Temporary QR code files are now properly deleted after PDF generation
+* Improvement: Error notification email subject now uses the site name dynamically
+* Improvement: Upgraded PDF.js from 3.11.174 to 5.7.284 (bundled locally)
+* Improvement: Replaced deprecated PHP filesystem functions with WP_Filesystem equivalents
+* Fix: PHP syntax errors caused by escaped variables in admin class
+* Fix: Removed load_plugin_textdomain() — auto-loaded since WordPress 4.6
+* Compatibility: Tested up to WordPress 7.0 and WooCommerce 9.6
+
 = 1.0.0 — 2026-05-14 =
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Security and compatibility update. Recommended for all users.
 
 = 1.0.0 =
 Initial release. Install and start creating your first gift card template!
