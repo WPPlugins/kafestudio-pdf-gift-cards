@@ -1,0 +1,180 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Couche d'accès aux données — toutes les requêtes SQL passent ici.
+ */
+class KSGC_Database {
+
+    // ── Templates ─────────────────────────────────────────────────────────────
+
+    public static function get_templates(): array {
+        global $wpdb;
+        $rows = $wpdb->get_results(
+            "SELECT t.*, COUNT(a.product_id) AS product_count
+             FROM {$wpdb->prefix}ksgc_templates t
+             LEFT JOIN {$wpdb->prefix}ksgc_associations a ON a.template_id = t.id
+             GROUP BY t.id
+             ORDER BY t.created_at DESC"
+        );
+        return $rows ?: [];
+    }
+
+    public static function get_template( int $id ): ?object {
+        global $wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM {$wpdb->prefix}ksgc_templates WHERE id = %d",
+                $id
+            )
+        ) ?: null;
+    }
+
+    public static function save_template( array $data ): int|false {
+        global $wpdb;
+
+        $data['updated_at'] = current_time( 'mysql' );
+
+        if ( ! empty( $data['id'] ) ) {
+            $id = absint( $data['id'] );
+            unset( $data['id'] );
+            $result = $wpdb->update( $wpdb->prefix . 'ksgc_templates', $data, [ 'id' => $id ] );
+            return $result !== false ? $id : false;
+        }
+
+        $data['created_at'] = current_time( 'mysql' );
+        $result = $wpdb->insert( $wpdb->prefix . 'ksgc_templates', $data );
+        return $result ? (int) $wpdb->insert_id : false;
+    }
+
+    public static function delete_template( int $id ): bool {
+        global $wpdb;
+        // Supprimer d'abord les associations
+        $wpdb->delete( $wpdb->prefix . 'ksgc_associations', [ 'template_id' => $id ] );
+        return (bool) $wpdb->delete( $wpdb->prefix . 'ksgc_templates', [ 'id' => $id ] );
+    }
+
+    // ── Associations ──────────────────────────────────────────────────────────
+
+    /**
+     * Retourne l'ID du template associé à un produit, ou null.
+     */
+    public static function get_association( int $product_id ): ?int {
+        global $wpdb;
+        $result = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT template_id FROM {$wpdb->prefix}ksgc_associations WHERE product_id = %d",
+                $product_id
+            )
+        );
+        return $result ? (int) $result : null;
+    }
+
+    /**
+     * Retourne toutes les associations [product_id => template_id].
+     */
+    public static function get_all_associations(): array {
+        global $wpdb;
+        $rows = $wpdb->get_results(
+            "SELECT product_id, template_id FROM {$wpdb->prefix}ksgc_associations"
+        );
+        $map = [];
+        foreach ( $rows as $row ) {
+            $map[ (int) $row->product_id ] = (int) $row->template_id;
+        }
+        return $map;
+    }
+
+    /**
+     * Sauvegarde en masse les associations [product_id => template_id|0].
+     * template_id = 0 signifie "supprimer l'association".
+     */
+    public static function save_associations( array $associations ): void {
+        global $wpdb;
+
+        foreach ( $associations as $product_id => $template_id ) {
+            $product_id  = absint( $product_id );
+            $template_id = absint( $template_id );
+
+            if ( $template_id === 0 ) {
+                $wpdb->delete( $wpdb->prefix . 'ksgc_associations', [ 'product_id' => $product_id ] );
+            } else {
+                $wpdb->replace(
+                    $wpdb->prefix . 'ksgc_associations',
+                    [
+                        'product_id'  => $product_id,
+                        'template_id' => $template_id,
+                    ]
+                );
+            }
+        }
+    }
+
+    // ── PDFs Générés ──────────────────────────────────────────────────────────
+
+    public static function save_generated( array $data ): int|false {
+        global $wpdb;
+        $data['generated_at'] = current_time( 'mysql' );
+        $result = $wpdb->insert( $wpdb->prefix . 'ksgc_generated', $data );
+        return $result ? (int) $wpdb->insert_id : false;
+    }
+
+    public static function get_generated( int $id ): ?object {
+        global $wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM {$wpdb->prefix}ksgc_generated WHERE id = %d",
+                $id
+            )
+        ) ?: null;
+    }
+
+    public static function get_generated_for_order( int $order_id ): array {
+        global $wpdb;
+        return $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT g.*, t.name AS template_name
+                 FROM {$wpdb->prefix}ksgc_generated g
+                 LEFT JOIN {$wpdb->prefix}ksgc_templates t ON t.id = g.template_id
+                 WHERE g.order_id = %d
+                 ORDER BY g.generated_at DESC",
+                $order_id
+            )
+        ) ?: [];
+    }
+
+    public static function get_generated_for_order_item( int $order_item_id ): ?object {
+        global $wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM {$wpdb->prefix}ksgc_generated WHERE order_item_id = %d ORDER BY generated_at DESC LIMIT 1",
+                $order_item_id
+            )
+        ) ?: null;
+    }
+
+    public static function delete_generated( int $id ): bool {
+        global $wpdb;
+        return (bool) $wpdb->delete( $wpdb->prefix . 'ksgc_generated', [ 'id' => $id ] );
+    }
+
+    /**
+     * Supprimer les PDFs expirés (RGPD) — appelé par WP-Cron.
+     */
+    public static function delete_expired( int $days ): void {
+        global $wpdb;
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$wpdb->prefix}ksgc_generated
+                 WHERE generated_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
+                $days
+            )
+        );
+
+        foreach ( $rows as $row ) {
+            wp_delete_file( $row->pdf_path );
+            $wpdb->delete( $wpdb->prefix . 'ksgc_generated', [ 'id' => $row->id ] );
+        }
+    }
+}

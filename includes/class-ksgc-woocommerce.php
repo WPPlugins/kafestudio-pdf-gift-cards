@@ -1,0 +1,277 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+class KSGC_Woocommerce {
+
+    public static function init(): void {
+        // Champs front-office (page produit et checkout)
+        add_action( 'woocommerce_before_add_to_cart_button',        [ __CLASS__, 'render_gift_fields' ] );
+        add_filter( 'woocommerce_add_cart_item_data',               [ __CLASS__, 'add_cart_item_data' ], 10, 2 );
+        add_filter( 'woocommerce_get_item_data',                    [ __CLASS__, 'display_cart_item_data' ], 10, 2 );
+        add_action( 'woocommerce_checkout_create_order_line_item',  [ __CLASS__, 'save_order_item_meta' ], 10, 4 );
+
+        // Déclenchement de la génération PDF
+        add_action( 'woocommerce_order_status_processing',  [ __CLASS__, 'maybe_generate_pdfs' ], 20 );
+        add_action( 'woocommerce_order_status_completed',   [ __CLASS__, 'maybe_generate_pdfs' ], 20 );
+
+        // Attacher le PDF à l'email
+        add_filter( 'woocommerce_email_attachments', [ __CLASS__, 'attach_pdfs_to_email' ], 10, 3 );
+
+        // Afficher les PDFs dans "Mon compte > Commandes"
+        add_action( 'woocommerce_order_details_after_order_table', [ __CLASS__, 'display_gift_pdfs_on_order' ] );
+
+        // Cron de nettoyage RGPD
+        add_action( 'ksgc_cleanup_expired_pdfs', [ __CLASS__, 'cleanup_expired_pdfs' ] );
+        if ( ! wp_next_scheduled( 'ksgc_cleanup_expired_pdfs' ) ) {
+            wp_schedule_event( time(), 'daily', 'ksgc_cleanup_expired_pdfs' );
+        }
+    }
+
+    // ── Champs front-office ───────────────────────────────────────────────────
+
+    /**
+     * Affiche les champs "bénéficiaire" et "message" sur la page produit
+     * uniquement si le produit est associé à un template.
+     */
+    public static function render_gift_fields(): void {
+        global $product;
+
+        if ( ! $product ) return;
+
+        $product_id  = $product->get_parent_id() ?: $product->get_id();
+        $template_id = KSGC_Database::get_association( $product_id );
+
+        if ( ! $template_id ) return;
+
+        $settings = get_option( 'ksgc_settings', [] );
+        $bene_lbl = $settings['beneficiary_label'] ?? __( 'Prénom du bénéficiaire', 'kafestudio-pdf-gift-cards' );
+        $msg_lbl  = $settings['message_label']     ?? __( 'Message personnalisé', 'kafestudio-pdf-gift-cards' );
+        $max_char = absint( $settings['message_max_chars'] ?? 150 );
+
+        wp_nonce_field( 'ksgc_gift_fields', '_pcd_nonce' );
+        ?>
+        <div class="ksgc-gift-fields" style="margin: 16px 0; padding: 16px; background: #fdf6f0; border: 1px solid #f0d5b8; border-radius: 6px;">
+            <h4 style="margin: 0 0 12px; color: #7a4a2a;">🎁 <?php esc_html_e( 'Personnaliser la carte cadeau', 'kafestudio-pdf-gift-cards' ); ?></h4>
+
+            <p class="form-row form-row-wide">
+                <label for="ksgc_beneficiary">
+                    <?php echo esc_html( $bene_lbl ); ?> <abbr class="required" title="requis">*</abbr>
+                </label>
+                <input type="text"
+                       id="ksgc_beneficiary"
+                       name="ksgc_beneficiary"
+                       class="input-text"
+                       placeholder="<?php esc_attr_e( 'Ex : Sophie', 'kafestudio-pdf-gift-cards' ); ?>"
+                       value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_POST['ksgc_beneficiary'] ?? '' ) ) ); ?>"
+                       required>
+            </p>
+
+            <p class="form-row form-row-wide">
+                <label for="ksgc_message">
+                    <?php echo esc_html( $msg_lbl ); ?>
+                    <span style="font-weight:400; color:#888;"> (<?php esc_html_e( 'optionnel', 'kafestudio-pdf-gift-cards' ); ?>)</span>
+                </label>
+                <textarea id="ksgc_message"
+                          name="ksgc_message"
+                          class="input-text"
+                          rows="3"
+                          maxlength="<?php echo esc_attr( $max_char ); ?>"
+                          placeholder="<?php esc_attr_e( 'Votre message personnalisé...', 'kafestudio-pdf-gift-cards' ); ?>"
+                ><?php echo esc_textarea( sanitize_textarea_field( wp_unslash( $_POST['ksgc_message'] ?? '' ) ) ); ?></textarea>
+                <span class="ksgc-char-counter" data-max="<?php echo esc_attr( $max_char ); ?>">
+                    0 / <?php echo esc_html( $max_char ); ?> <?php esc_html_e( 'caractères', 'kafestudio-pdf-gift-cards' ); ?>
+                </span>
+            </p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Ajoute les données du cadeau dans le panier.
+     */
+    public static function add_cart_item_data( array $cart_item_data, int $product_id ): array {
+        if ( ! isset( $_POST['_pcd_nonce'] ) ) return $cart_item_data;
+        if ( ! wp_verify_nonce( sanitize_text_field( $_POST['_pcd_nonce'] ), 'ksgc_gift_fields' ) ) return $cart_item_data;
+
+        $template_id = KSGC_Database::get_association( $product_id );
+        if ( ! $template_id ) return $cart_item_data;
+
+        $settings = get_option( 'ksgc_settings', [] );
+        $max_char = absint( $settings['message_max_chars'] ?? 150 );
+
+        $beneficiary = sanitize_text_field( $_POST['ksgc_beneficiary'] ?? '' );
+        $message     = sanitize_textarea_field( $_POST['ksgc_message'] ?? '' );
+        $message     = mb_substr( $message, 0, $max_char );
+
+        if ( empty( $beneficiary ) ) {
+            wc_add_notice( __( 'Veuillez indiquer le prénom du bénéficiaire.', 'kafestudio-pdf-gift-cards' ), 'error' );
+        }
+
+        $cart_item_data['_pcd_beneficiary'] = $beneficiary;
+        $cart_item_data['_pcd_message']     = $message;
+
+        return $cart_item_data;
+    }
+
+    /**
+     * Affiche les données du cadeau dans le panier/récap.
+     */
+    public static function display_cart_item_data( array $item_data, array $cart_item ): array {
+        if ( ! empty( $cart_item['_pcd_beneficiary'] ) ) {
+            $settings = get_option( 'ksgc_settings', [] );
+            $item_data[] = [
+                'key'   => $settings['beneficiary_label'] ?? __( 'Bénéficiaire', 'kafestudio-pdf-gift-cards' ),
+                'value' => esc_html( $cart_item['_pcd_beneficiary'] ),
+            ];
+        }
+        if ( ! empty( $cart_item['_pcd_message'] ) ) {
+            $item_data[] = [
+                'key'   => __( 'Message', 'kafestudio-pdf-gift-cards' ),
+                'value' => esc_html( $cart_item['_pcd_message'] ),
+            ];
+        }
+        return $item_data;
+    }
+
+    /**
+     * Sauvegarde les métadonnées dans la ligne de commande.
+     */
+    public static function save_order_item_meta(
+        WC_Order_Item_Product $item,
+        string $cart_item_key,
+        array $values,
+        WC_Order $order
+    ): void {
+        if ( ! empty( $values['_pcd_beneficiary'] ) ) {
+            $item->add_meta_data( '_pcd_beneficiary', $values['_pcd_beneficiary'], true );
+        }
+        if ( ! empty( $values['_pcd_message'] ) ) {
+            $item->add_meta_data( '_pcd_message', $values['_pcd_message'], true );
+        }
+    }
+
+    // ── Génération PDF ────────────────────────────────────────────────────────
+
+    /**
+     * Déclenché lors du changement de statut de la commande.
+     * Génère les PDFs pour les lignes avec template associé.
+     */
+    public static function maybe_generate_pdfs( int $order_id ): void {
+        // Éviter la double génération si les deux statuts se déclenchent
+        if ( get_transient( "ksgc_generating_{$order_id}" ) ) return;
+        set_transient( "ksgc_generating_{$order_id}", 1, 60 );
+
+        $order = wc_get_order( $order_id );
+        if ( ! $order ) return;
+
+        foreach ( $order->get_items() as $item_id => $item ) {
+            $product    = $item->get_product();
+            if ( ! $product ) continue;
+
+            $product_id  = $product->get_parent_id() ?: $product->get_id();
+            $template_id = KSGC_Database::get_association( $product_id );
+            if ( ! $template_id ) continue;
+
+            $template = KSGC_Database::get_template( $template_id );
+            if ( ! $template ) continue;
+
+            // Vérifier que le statut de déclenchement correspond
+            $trigger = $template->trigger_status ?: 'processing';
+            if ( $order->get_status() !== $trigger ) continue;
+
+            // Vérifier si déjà généré pour cette ligne
+            $existing = KSGC_Database::get_generated_for_order_item( (int) $item_id );
+            if ( $existing ) continue;
+
+            $result = KSGC_Generator::generate( $order_id, (int) $item_id );
+
+            if ( is_wp_error( $result ) ) {
+                $order->add_order_note(
+                    '⚠️ PDF Cadeau — Erreur : ' . $result->get_error_message()
+                );
+                // Notifier l'admin
+                wp_mail(
+                    get_option( 'admin_email' ),
+                    '[' . get_bloginfo( 'name' ) . '] Erreur génération PDF cadeau — commande #' . $order_id,
+                    $result->get_error_message()
+                );
+            }
+        }
+
+        delete_transient( "ksgc_generating_{$order_id}" );
+    }
+
+    // ── Email ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Attache les PDFs générés à l'email de confirmation WooCommerce.
+     */
+    public static function attach_pdfs_to_email( array $attachments, string $email_id, $order ): array {
+        if ( ! $order instanceof WC_Order ) return $attachments;
+
+        // Uniquement pour l'email de nouvelle commande client ou commande terminée
+        $allowed_emails = [ 'customer_processing_order', 'customer_completed_order' ];
+        if ( ! in_array( $email_id, $allowed_emails, true ) ) return $attachments;
+
+        $generated_pdfs = KSGC_Database::get_generated_for_order( $order->get_id() );
+
+        foreach ( $generated_pdfs as $pdf ) {
+            if ( file_exists( $pdf->pdf_path ) ) {
+                $attachments[] = $pdf->pdf_path;
+            }
+        }
+
+        return $attachments;
+    }
+
+    // ── Mon compte ────────────────────────────────────────────────────────────
+
+    /**
+     * Affiche les liens de téléchargement des PDFs sur la page de commande.
+     */
+    public static function display_gift_pdfs_on_order( WC_Order $order ): void {
+        $generated_pdfs = KSGC_Database::get_generated_for_order( $order->get_id() );
+        if ( empty( $generated_pdfs ) ) return;
+        ?>
+        <section class="ksgc-gift-section" style="margin-top: 24px;">
+            <h2 style="font-size: 16px; margin-bottom: 12px;">🎁 <?php esc_html_e( 'Vos cartes cadeaux', 'kafestudio-pdf-gift-cards' ); ?></h2>
+            <table class="woocommerce-table shop_table" style="width:100%;">
+                <thead>
+                    <tr>
+                        <th><?php esc_html_e( 'Carte cadeau', 'kafestudio-pdf-gift-cards' ); ?></th>
+                        <th><?php esc_html_e( 'Code voucher', 'kafestudio-pdf-gift-cards' ); ?></th>
+                        <th><?php esc_html_e( 'Générée le', 'kafestudio-pdf-gift-cards' ); ?></th>
+                        <th><?php esc_html_e( 'Télécharger', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ( $generated_pdfs as $pdf ) : ?>
+                    <tr>
+                        <td><?php echo esc_html( $pdf->template_name ?: 'Carte cadeau' ); ?></td>
+                        <td><code><?php echo esc_html( $pdf->voucher_code ); ?></code></td>
+                        <td><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' H:i', strtotime( $pdf->generated_at ) ) ); ?></td>
+                        <td>
+                            <a href="<?php echo esc_url( ksgc_download_url( (int) $pdf->id ) ); ?>"
+                               target="_blank"
+                               class="button">
+                                📄 <?php esc_html_e( 'Télécharger le PDF', 'kafestudio-pdf-gift-cards' ); ?>
+                            </a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </section>
+        <?php
+    }
+
+    // ── RGPD Nettoyage ────────────────────────────────────────────────────────
+
+    public static function cleanup_expired_pdfs(): void {
+        $settings = get_option( 'ksgc_settings', [] );
+        $days     = absint( $settings['delete_after_days'] ?? 365 );
+        if ( $days > 0 ) {
+            KSGC_Database::delete_expired( $days );
+        }
+    }
+}

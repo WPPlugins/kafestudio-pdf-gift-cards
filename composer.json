@@ -1,0 +1,21 @@
+{
+    "name": "kafestudio/pdf-cadeau-dynamique",
+    "description": "Plugin WordPress WooCommerce - Génération de cartes cadeaux PDF dynamiques",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.0",
+        "setasign/fpdi": "^2.3",
+        "tecnickcom/tcpdf": "^6.6",
+        "endroid/qr-code": "^4.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "PcdVendor\\": "vendor/"
+        }
+    }
+}

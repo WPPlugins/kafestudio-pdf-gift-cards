@@ -1,0 +1,399 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+use setasign\Fpdi\Fpdi;
+
+/**
+ * Moteur de génération PDF.
+ * Utilise FPDI (pour importer le template PDF existant) + FPDF (pour écrire par-dessus).
+ */
+class KSGC_Generator {
+
+    /**
+     * Point d'entrée principal.
+     *
+     * @param int $order_id       ID de la commande WooCommerce
+     * @param int $order_item_id  ID de la ligne de commande
+     * @return int|WP_Error       ID du PDF généré ou WP_Error
+     */
+    public static function generate( int $order_id, int $order_item_id ): int|WP_Error {
+
+        // ── 1. Charger les dépendances (lazy — une seule fois) ────────────────
+        $autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
+        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
+            if ( ! file_exists( $autoload ) ) {
+                return new WP_Error( 'fpdi_missing', 'Vendor manquant : ' . $autoload . ' introuvable.' );
+            }
+            require_once $autoload;
+        }
+
+        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
+            return new WP_Error( 'fpdi_missing', 'FPDI n\'a pas pu être chargé depuis vendor/autoload.php.' );
+        }
+
+        // ── 2. Récupérer la commande et la ligne ──────────────────────────────
+        $order = wc_get_order( $order_id );
+        if ( ! $order ) {
+            return new WP_Error( 'order_not_found', "Commande #$order_id introuvable." );
+        }
+
+        $item = null;
+        foreach ( $order->get_items() as $item_id => $order_item ) {
+            if ( (int) $item_id === $order_item_id ) {
+                $item = $order_item;
+                break;
+            }
+        }
+
+        if ( ! $item ) {
+            return new WP_Error( 'item_not_found', "Ligne de commande #$order_item_id introuvable." );
+        }
+
+        $product    = $item->get_product();
+        $product_id = $product ? ( $product->get_parent_id() ?: $product->get_id() ) : 0;
+
+        // ── 3. Récupérer le template associé ─────────────────────────────────
+        $template_id = KSGC_Database::get_association( $product_id );
+        if ( ! $template_id ) {
+            return new WP_Error( 'no_template', "Aucun template associé au produit #$product_id." );
+        }
+
+        $template = KSGC_Database::get_template( $template_id );
+        if ( ! $template ) {
+            return new WP_Error( 'template_not_found', "Template #$template_id introuvable." );
+        }
+
+        // ── 4. Chemin du PDF source ───────────────────────────────────────────
+        $pdf_path = get_attached_file( (int) $template->pdf_file_id );
+        if ( ! $pdf_path || ! file_exists( $pdf_path ) ) {
+            return new WP_Error( 'pdf_missing', "Le fichier PDF du template est introuvable." );
+        }
+
+        // ── 5. Résoudre les valeurs des champs ────────────────────────────────
+        $voucher_code = KSGC_Voucher::generate();
+        $values       = self::resolve_field_values( $order, $item, $template, $voucher_code );
+
+        // ── 6. Générer le PDF ─────────────────────────────────────────────────
+        $mappings = json_decode( $template->field_mappings, true ) ?: [];
+        $output   = self::build_pdf( $pdf_path, $mappings, $values );
+
+        if ( is_wp_error( $output ) ) {
+            return $output;
+        }
+
+        // ── 7. Sauvegarder le fichier ─────────────────────────────────────────
+        $upload_dir = ksgc_upload_dir() . DIRECTORY_SEPARATOR . $order_id;
+        wp_mkdir_p( $upload_dir );
+
+        $token    = bin2hex( random_bytes( 12 ) ); // 24-char random token — not guessable
+        $filename = sanitize_file_name( "gift-card-{$token}.pdf" );
+        $pdf_file = $upload_dir . DIRECTORY_SEPARATOR . $filename;
+
+        if ( file_put_contents( $pdf_file, $output ) === false ) {
+            return new WP_Error( 'write_failed', "Impossible d'écrire le fichier PDF." );
+        }
+
+        // ── 8. Enregistrer en BDD ─────────────────────────────────────────────
+        $generated_id = KSGC_Database::save_generated( [
+            'order_id'      => $order_id,
+            'order_item_id' => $order_item_id,
+            'template_id'   => $template_id,
+            'voucher_code'  => $voucher_code,
+            'pdf_path'      => $pdf_file,
+            'status'        => 'generated',
+        ] );
+
+        if ( ! $generated_id ) {
+            return new WP_Error( 'db_failed', "Erreur lors de l'enregistrement en base de données." );
+        }
+
+        // Log dans les notes de commande
+        $order->add_order_note(
+            sprintf(
+                '🎁 Carte cadeau PDF générée (ligne #%d) — Voucher : <code>%s</code>',
+                $order_item_id,
+                $voucher_code
+            )
+        );
+
+        return $generated_id;
+    }
+
+    /**
+     * Génère un PDF de prévisualisation avec des données fictives basées sur un produit réel.
+     *
+     * @param int        $template_id
+     * @param int        $product_id
+     * @param array|null $field_mappings_override  Mappings courants (état éditeur non-sauvegardé)
+     * @return string|WP_Error  URL publique du fichier temporaire
+     */
+    public static function preview( int $template_id, int $product_id, ?array $field_mappings_override = null ): string|WP_Error {
+
+        // ── 1. Dépendances ────────────────────────────────────────────────────
+        $autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
+        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
+            if ( ! file_exists( $autoload ) ) return new WP_Error( 'fpdi_missing', 'Vendor manquant.' );
+            require_once $autoload;
+        }
+        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
+            return new WP_Error( 'fpdi_missing', "FPDI n'a pas pu être chargé." );
+        }
+
+        // ── 2. Template ───────────────────────────────────────────────────────
+        $template = KSGC_Database::get_template( $template_id );
+        if ( ! $template ) return new WP_Error( 'template_not_found', "Template #$template_id introuvable." );
+
+        // ── 3. PDF source ─────────────────────────────────────────────────────
+        $pdf_path = get_attached_file( (int) $template->pdf_file_id );
+        if ( ! $pdf_path || ! file_exists( $pdf_path ) ) {
+            return new WP_Error( 'pdf_missing', 'Fichier PDF du template introuvable.' );
+        }
+
+        // ── 4. Produit ────────────────────────────────────────────────────────
+        $product = wc_get_product( $product_id );
+        if ( ! $product ) return new WP_Error( 'product_not_found', "Produit #$product_id introuvable." );
+
+        // ── 5. Valeurs fictives ───────────────────────────────────────────────
+        $current_user  = wp_get_current_user();
+        $today         = new WC_DateTime();
+        $expiry        = clone $today;
+        $expiry_months = absint( $template->expiry_months ?? 12 );
+        if ( $expiry_months ) $expiry->modify( '+' . $expiry_months . ' months' );
+
+        $price_raw = $product->get_price();
+        $price_fmt = ( $price_raw !== '' )
+            ? html_entity_decode( wp_strip_all_tags( wc_price( $price_raw ) ), ENT_QUOTES, 'UTF-8' )
+            : '—';
+
+        $product_image_path = '';
+        $img_id = $product->get_image_id();
+        if ( $img_id ) $product_image_path = get_attached_file( $img_id ) ?: '';
+
+        $logo_path = '';
+        $logo_id   = get_theme_mod( 'custom_logo' );
+        if ( $logo_id ) $logo_path = get_attached_file( $logo_id ) ?: '';
+
+        $values = [
+            'product_name'     => $product->get_name(),
+            'client_name'      => $current_user->display_name ?: 'Jean Dupont',
+            'beneficiary_name' => 'Marie Martin',
+            'custom_message'   => 'Bon anniversaire ! Profitez de ce soin avec plaisir.',
+            'purchase_date'    => $today->date_i18n( get_option( 'date_format' ) ),
+            'expiry_date'      => $expiry->date_i18n( get_option( 'date_format' ) ),
+            'order_number'     => '#APERÇU-001',
+            'voucher_code'     => 'BSPA-PREV-0000',
+            'price'            => $price_fmt,
+            'product_image'    => $product_image_path,
+            'site_logo'        => $logo_path,
+            'qr_code'          => '',
+        ];
+
+        // ── 6. Mappings (éditeur en cours ou sauvegardé) ──────────────────────
+        $mappings = $field_mappings_override ?? ( json_decode( $template->field_mappings, true ) ?: [] );
+
+        // ── 7. Générer le PDF ─────────────────────────────────────────────────
+        $output = self::build_pdf( $pdf_path, $mappings, $values );
+        if ( is_wp_error( $output ) ) return $output;
+
+        // ── 8. Retourner le contenu binaire directement ──────────────────────
+        // Le contrôleur AJAX encode en base64 ; le JS crée un Blob côté client.
+        // On évite ainsi tout problème d'accès HTTP aux fichiers temporaires.
+        return $output;
+    }
+
+    /**
+     * Résout les valeurs de chaque champ à partir des données de commande.
+     */
+    private static function resolve_field_values(
+        WC_Order $order,
+        WC_Order_Item_Product $item,
+        object $template,
+        string $voucher_code
+    ): array {
+
+        $product      = $item->get_product();
+        $settings     = get_option( 'ksgc_settings', [] );
+
+        // Dates
+        $order_date   = $order->get_date_created();
+        $purchase_fmt = $order_date ? $order_date->date_i18n( get_option( 'date_format' ) ) : '';
+        $expiry_date  = '';
+
+        if ( $order_date && ! empty( $template->expiry_months ) ) {
+            $expiry = clone $order_date;
+            $expiry->modify( '+' . absint( $template->expiry_months ) . ' months' );
+            $expiry_date = $expiry->date_i18n( get_option( 'date_format' ) );
+        }
+
+        // Image produit
+        $product_image_path = '';
+        if ( $product ) {
+            $img_id = $product->get_image_id();
+            if ( $img_id ) {
+                $product_image_path = get_attached_file( $img_id ) ?: '';
+            }
+        }
+
+        // Logo du site
+        $logo_path = '';
+        $logo_id   = get_theme_mod( 'custom_logo' );
+        if ( $logo_id ) {
+            $logo_path = get_attached_file( $logo_id ) ?: '';
+        }
+
+        return [
+            'product_name'      => $product ? $product->get_name() : '',
+            'client_name'       => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+            'beneficiary_name'  => $item->get_meta( '_pcd_beneficiary' ) ?: '',
+            'custom_message'    => $item->get_meta( '_pcd_message' ) ?: '',
+            'purchase_date'     => $purchase_fmt,
+            'expiry_date'       => $expiry_date,
+            'order_number'      => $order->get_order_number(),
+            'voucher_code'      => $voucher_code,
+            'price'             => wc_price( $item->get_total() ),
+            'product_image'     => $product_image_path,
+            'site_logo'         => $logo_path,
+            'qr_code'           => '', // généré dynamiquement dans build_pdf()
+        ];
+    }
+
+    /**
+     * Construit le PDF final en superposant les champs sur le template.
+     *
+     * @param string $source_pdf   Chemin du PDF template
+     * @param array  $mappings     field_mappings décodé : ['page' => [field1, field2, ...]]
+     * @param array  $values       Valeurs résolues
+     * @return string|WP_Error     Contenu binaire du PDF
+     */
+    private static function build_pdf( string $source_pdf, array $mappings, array $values ): string|WP_Error {
+        try {
+            $pdf = new Fpdi();
+
+            // Désactiver le saut de page automatique de FPDF.
+            // Par défaut FPDF crée une nouvelle page si Cell() dépasse le seuil de
+            // marge basse (~2 cm). Des champs placés bas sur la page déclenchaient
+            // ainsi des pages blanches supplémentaires dans le PDF généré.
+            $pdf->SetAutoPageBreak( false );
+
+            $page_count = $pdf->setSourceFile( $source_pdf );
+
+            for ( $page_no = 1; $page_no <= $page_count; $page_no++ ) {
+                $tpl  = $pdf->importPage( $page_no );
+                $size = $pdf->getTemplateSize( $tpl );
+
+                $orientation = ( $size['width'] > $size['height'] ) ? 'L' : 'P';
+                $pdf->AddPage( $orientation, [ $size['width'], $size['height'] ] );
+                $pdf->useTemplate( $tpl );
+
+                // Champs mappés sur cette page
+                $page_fields = $mappings[ (string) $page_no ] ?? [];
+
+                foreach ( $page_fields as $field ) {
+                    $key  = $field['field_key'] ?? '';
+                    $type = $field['type'] ?? 'text';
+
+                    // Coordonnées absolues (les positions sont stockées en relatif 0-1)
+                    $x = ( $field['left'] ?? 0 ) * $size['width'];
+                    $y = ( $field['top']  ?? 0 ) * $size['height'];
+                    $w = ( $field['width'] ?? 0.4 ) * $size['width'];
+
+                    if ( $type === 'text' ) {
+                        $value = $values[ $key ] ?? ( $field['default_value'] ?? '' );
+                        if ( $value === '' ) continue;
+
+                        // Nettoyer les balises HTML (ex: wc_price retourne du HTML)
+                        if ( in_array( $key, [ 'price' ], true ) ) {
+                            $value = html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES, 'UTF-8' );
+                        }
+
+                        $font_name  = $field['font']   ?? 'helvetica';
+                        $font_size  = absint( $field['size']  ?? 12 );
+                        $color      = self::hex_to_rgb( $field['color'] ?? '#000000' );
+                        $align      = strtoupper( $field['align'] ?? 'L' );
+                        $bold       = ! empty( $field['bold'] ) ? 'B' : '';
+                        $italic     = ! empty( $field['italic'] ) ? 'I' : '';
+
+                        // FPDF : police en majuscule, encodage ISO-8859-1
+                        $font_map = [ 'helvetica' => 'Helvetica', 'times' => 'Times', 'courier' => 'Courier' ];
+                        $fpdf_font = $font_map[ strtolower( $font_name ) ] ?? 'Helvetica';
+                        $value_enc = mb_convert_encoding( $value, 'ISO-8859-1', 'UTF-8' );
+
+                        $pdf->SetFont( $fpdf_font, $bold . $italic, $font_size );
+                        $pdf->SetTextColor( $color[0], $color[1], $color[2] );
+                        $pdf->SetXY( $x, $y );
+                        $pdf->Cell( $w, $font_size * 0.4, $value_enc, 0, 0, $align );
+
+                    } elseif ( $type === 'image' ) {
+
+                        $img_path = '';
+
+                        if ( $key === 'qr_code' ) {
+                            $img_path = self::generate_qr( $values['voucher_code'] ?? '' );
+                        } else {
+                            $img_path = $values[ $key ] ?? '';
+                        }
+
+                        if ( $img_path && file_exists( $img_path ) ) {
+                            $h = ( $field['height'] ?? $field['width'] ?? 0.2 ) * $size['height'];
+                            $pdf->Image( $img_path, $x, $y, $w, $h, '', '', '', false, 150 );
+                            if ( $key === 'qr_code' ) {
+                                wp_delete_file( $img_path ); // cleanup temp QR PNG
+                            }
+                        }
+                    }
+                }
+            }
+
+            return $pdf->Output( '', 'S' ); // Retourne le contenu binaire
+
+        } catch ( \Throwable $e ) {
+            return new WP_Error( 'pdf_generation_failed', $e->getMessage() );
+        }
+    }
+
+    /**
+     * Génère un QR code et retourne le chemin du fichier temporaire.
+     * Utilise chillerlan/php-qrcode (inclus dans vendor/chillerlan/php-qrcode).
+     */
+    private static function generate_qr( string $content ): string {
+        if ( empty( $content ) ) return '';
+
+        if ( ! class_exists( 'chillerlan\\QRCode\\QRCode' ) ) {
+            return '';
+        }
+
+        try {
+            $tmp_base = tempnam( sys_get_temp_dir(), 'ksgc_qr' );
+            $tmp      = $tmp_base . '.png';
+            wp_delete_file( $tmp_base ); // remove empty base file created by tempnam
+
+            $options = new \chillerlan\QRCode\QROptions( [
+                'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
+                'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_M,
+                'scale'      => 4,
+                'imageBase64'=> false,
+            ] );
+
+            ( new \chillerlan\QRCode\QRCode( $options ) )->render( $content, $tmp );
+
+            return file_exists( $tmp ) ? $tmp : '';
+        } catch ( \Throwable $e ) {
+            return '';
+        }
+    }
+
+    /**
+     * Convertit #RRGGBB en [R, G, B].
+     */
+    private static function hex_to_rgb( string $hex ): array {
+        $hex = ltrim( $hex, '#' );
+        if ( strlen( $hex ) === 3 ) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        return [
+            hexdec( substr( $hex, 0, 2 ) ),
+            hexdec( substr( $hex, 2, 2 ) ),
+            hexdec( substr( $hex, 4, 2 ) ),
+        ];
+    }
+}

@@ -1,0 +1,160 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+$settings = get_option( 'ksgc_settings', [] );
+$s = wp_parse_args( $settings, [
+    'delete_after_days' => 365,
+    'separate_email'    => false,
+    'beneficiary_label' => 'Prénom du bénéficiaire',
+    'message_label'     => 'Message personnalisé',
+    'message_max_chars' => 150,
+    'plugin_language'   => '',
+] );
+?>
+<div class="wrap ksgc-wrap">
+    <h1>⚙️ <?php esc_html_e( 'Réglages — PDF Gift Card', 'kafestudio-pdf-gift-cards' ); ?></h1>
+    <hr class="wp-header-end">
+
+    <div class="ksgc-settings-grid">
+
+        <div class="ksgc-settings-card">
+            <h2><?php esc_html_e( 'Champs front-office', 'kafestudio-pdf-gift-cards' ); ?></h2>
+
+            <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( 'Label "Bénéficiaire"', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="text" id="ksgc-beneficiary-label" value="<?php echo esc_attr( $s['beneficiary_label'] ); ?>" class="regular-text">
+                        <p class="description"><?php esc_html_e( "Libellé affiché sur la page produit.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Label "Message"', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="text" id="ksgc-message-label" value="<?php echo esc_attr( $s['message_label'] ); ?>" class="regular-text">
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Limite du message', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="number" id="ksgc-message-max-chars" value="<?php echo esc_attr( $s['message_max_chars'] ); ?>" min="50" max="500" class="small-text">
+                        <span><?php esc_html_e( 'caractères maximum', 'kafestudio-pdf-gift-cards' ); ?></span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ksgc-settings-card">
+            <h2><?php esc_html_e( 'Email', 'kafestudio-pdf-gift-cards' ); ?></h2>
+
+            <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( "Email séparé pour la carte cadeau", 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" id="ksgc-separate-email" <?php checked( $s['separate_email'] ); ?>>
+                            <?php esc_html_e( "Envoyer un email dédié en plus de l'email de confirmation standard.", 'kafestudio-pdf-gift-cards' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( "Si désactivé, le PDF est simplement joint à l'email WooCommerce standard.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ksgc-settings-card">
+            <h2><?php esc_html_e( 'RGPD — Suppression automatique', 'kafestudio-pdf-gift-cards' ); ?></h2>
+
+            <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( 'Supprimer les PDFs après', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="number" id="ksgc-delete-after-days" value="<?php echo esc_attr( $s['delete_after_days'] ); ?>" min="30" max="3650" class="small-text">
+                        <span><?php esc_html_e( 'jours', 'kafestudio-pdf-gift-cards' ); ?></span>
+                        <p class="description"><?php esc_html_e( 'Les fichiers PDF générés (contenant des données personnelles) seront supprimés automatiquement après cette durée. Mettez 0 pour désactiver.', 'kafestudio-pdf-gift-cards' ); ?></p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ksgc-settings-card">
+            <h2>🌐 <?php esc_html_e( 'Langue du plugin', 'kafestudio-pdf-gift-cards' ); ?></h2>
+
+            <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( 'Langue', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <select id="ksgc-plugin-language" style="min-width:220px;">
+                            <option value="" <?php selected( $s['plugin_language'], '' ); ?>>
+                                🌐 <?php esc_html_e( 'Automatique — suit la langue de WordPress', 'kafestudio-pdf-gift-cards' ); ?>
+                            </option>
+                            <option value="fr_FR" <?php selected( $s['plugin_language'], 'fr_FR' ); ?>>🇫🇷 Français</option>
+                            <option value="en_US" <?php selected( $s['plugin_language'], 'en_US' ); ?>>🇬🇧 English</option>
+                            <option value="de_DE" <?php selected( $s['plugin_language'], 'de_DE' ); ?>>🇩🇪 Deutsch</option>
+                            <option value="es_ES" <?php selected( $s['plugin_language'], 'es_ES' ); ?>>🇪🇸 Español</option>
+                            <option value="nl_NL" <?php selected( $s['plugin_language'], 'nl_NL' ); ?>>🇳🇱 Nederlands</option>
+                        </select>
+                        <p class="description">
+                            <?php esc_html_e( "Langue utilisée pour l'interface de ce plugin. Si \"Automatique\", la langue de WordPress est utilisée.", 'kafestudio-pdf-gift-cards' ); ?>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+
+        <div class="ksgc-settings-card">
+            <h2><?php esc_html_e( 'Informations système', 'kafestudio-pdf-gift-cards' ); ?></h2>
+            <table class="widefat striped" style="width:auto;">
+                <tbody>
+                    <tr>
+                        <th>Plugin version</th>
+                        <td><?php echo esc_html( KSGC_VERSION ); ?></td>
+                    </tr>
+                    <tr>
+                        <th>FPDI / FPDF</th>
+                        <td>
+                            <?php if ( class_exists( 'setasign\Fpdi\Fpdi' ) ) : ?>
+                                <span style="color:#00a32a;">✓ Installé</span>
+                            <?php else : ?>
+                                <span style="color:#d63638;">✗ Manquant</span>
+                                — vérifiez que le dossier <code>vendor/</code> est présent
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>QR Code</th>
+                        <td>
+                            <?php if ( class_exists( 'chillerlan\\QRCode\\QRCode' ) ) : ?>
+                                <span style="color:#00a32a;">✓ Installé</span>
+                            <?php else : ?>
+                                <span style="color:#d63638;">✗ Manquant</span>
+                                — vérifiez que le dossier <code>vendor/</code> est présent
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Dossier uploads</th>
+                        <td>
+                            <?php
+                            $dir = ksgc_upload_dir();
+                            global $wp_filesystem;
+                            WP_Filesystem();
+                            echo $wp_filesystem->is_writable( $dir )
+                                ? '<span style="color:#00a32a;">✓ Accessible</span> — ' . esc_html( $dir )
+                                : '<span style="color:#d63638;">✗ Non accessible</span>';
+                            ?>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div><!-- /ksgc-settings-grid -->
+
+    <p>
+        <button type="button" id="ksgc-save-settings" class="button button-primary button-large">
+            💾 <?php esc_html_e( 'Enregistrer les réglages', 'kafestudio-pdf-gift-cards' ); ?>
+        </button>
+        <span id="ksgc-settings-status" class="ksgc-save-status"></span>
+    </p>
+</div>
