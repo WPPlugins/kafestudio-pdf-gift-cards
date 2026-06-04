@@ -278,12 +278,16 @@ $fields = KSGC_Admin::get_available_fields();
 </div>
 
 <?php
-// Pass template data to the editor JS via wp_add_inline_script() (called in enqueue_assets).
-// Store the data as a global so enqueue_assets() can access it when rendering this view.
-$GLOBALS['ksgc_editor_inline_data'] = [
-    'templateId'    => (int) $template_id,
-    'pdfUrl'        => $pdf_url,
-    'pdfFileId'     => (int) $pdf_file_id,
-    'fieldMappings' => json_decode( $field_mappings, true ) ?: new stdClass(),
-];
+// Injecter les données du template dans window.KSGC_EDITOR avant l'impression des scripts footer.
+// wp_add_inline_script() doit être appelé depuis la vue (rendue AVANT wp_print_footer_scripts).
+wp_add_inline_script(
+    'ksgc-editor',
+    'window.KSGC_EDITOR = ' . wp_json_encode( [
+        'templateId'    => (int) $template_id,
+        'pdfUrl'        => $pdf_url,
+        'pdfFileId'     => (int) $pdf_file_id,
+        'fieldMappings' => json_decode( $field_mappings, true ) ?: new stdClass(),
+    ] ) . ';',
+    'before'
+);
 ?>

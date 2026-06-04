@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,13 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.1 — 2026-06-04 =
+* Fix: Templates and data are never deleted on plugin uninstall
+* Fix: DB migration (maybe_upgrade) now correctly runs on plugin update
+* Fix: Editor upload button was non-functional due to a script timing issue
+* Fix: PDF preview not rendering (PDF.js IIFE wrapper — import.meta syntax)
+* Fix: Special characters and emoji icons corrupted in editor field list
+
 = 1.1.0 — 2026-06-03 =
 * Security: PDF filenames now use a random 24-character token (no longer guessable)
 * Security: Temporary QR code files are now properly deleted after PDF generation
@@ -135,6 +142,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Important bugfix release. Prevents accidental data loss on update/uninstall. Recommended for all users.
 
 = 1.1.0 =
 Security and compatibility update. Recommended for all users.

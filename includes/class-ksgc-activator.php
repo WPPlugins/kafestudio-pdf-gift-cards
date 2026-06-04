@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 class KSGC_Activator {
 
-    const DB_VERSION = '1.0';
+    const DB_VERSION = '1.1';
 
     public static function activate(): void {
         self::create_tables();
