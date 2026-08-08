@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,22 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.1.3 — 2026-08-05 =
+* Fix: The "Regenerate & Resend" button on the order screen did nothing — admin scripts were never loaded on the order edit screen (neither HPOS nor legacy storage), so the button had no JS handler at all
+* Fix: No PDF was generated when an order went straight from "On hold" to "Completed" — the usual path for offline payments (bank transfer, cheque), which skips the "Processing" status a template is set to trigger on
+* Fix: The PDF was missing from the order email — generation ran at priority 20, after WooCommerce sends its transactional emails at priority 10, so the file did not exist yet when the email went out
+* Fix: Manual regeneration always resent the "Processing" email, even on a completed order
+* Fix: The euro sign printed as "?" on the generated card, along with œ, typographic apostrophes and dashes — text was encoded to ISO-8859-1, while FPDF standard fonts expect WinAnsi (CP1252)
+* Fix: The price field printed the line total, excluding tax and multiplied by quantity — a 50 € card ordered twice showed "100,00 €". It now prints the unit price including tax
+* Fix: An empty recipient name no longer passes: the error notice did not actually block the add-to-cart, so cards could be generated without a recipient
+* Improvement: Clear, actionable message when the uploaded PDF cannot be read (1.5+ object compression, password protection) instead of a raw library error
+
+= 1.1.2 — 2026-08-05 =
+* Fix: Templates could not be saved on MySQL servers ("Error while saving") — the templates table was never created because a LONGTEXT column had a DEFAULT value, which MySQL rejects (error 1101). Only MariaDB 10.2.1+ accepted it.
+* Fix: dbDelta() could never apply schema updates — "CREATE TABLE IF NOT EXISTS" prevented it from detecting the table name
+* Improvement: The schema version is now only recorded once the tables really exist, so a failed installation is retried instead of being silently marked as up to date
+* Improvement: Admin notice and detailed SQL error message when the plugin tables are missing
 
 = 1.1.1 — 2026-06-04 =
 * Fix: Templates and data are never deleted on plugin uninstall

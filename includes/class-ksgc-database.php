@@ -35,6 +35,12 @@ class KSGC_Database {
 
         $data['updated_at'] = current_time( 'mysql' );
 
+        // La colonne est NOT NULL sans valeur par défaut SQL (MySQL interdit
+        // DEFAULT sur LONGTEXT) : on garantit la valeur côté PHP.
+        if ( ! isset( $data['field_mappings'] ) || $data['field_mappings'] === '' ) {
+            $data['field_mappings'] = '{}';
+        }
+
         if ( ! empty( $data['id'] ) ) {
             $id = absint( $data['id'] );
             unset( $data['id'] );

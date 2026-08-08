@@ -250,11 +250,25 @@ class KSGC_Generator {
             'expiry_date'       => $expiry_date,
             'order_number'      => $order->get_order_number(),
             'voucher_code'      => $voucher_code,
-            'price'             => wc_price( $item->get_total() ),
+            'price'             => self::format_item_price( $order, $item ),
             'product_image'     => $product_image_path,
             'site_logo'         => $logo_path,
             'qr_code'           => '', // généré dynamiquement dans build_pdf()
         ];
+    }
+
+    /**
+     * Montant affiché sur la carte : prix unitaire, taxes comprises.
+     *
+     * get_total() renvoie le total de la ligne hors taxes et multiplié par la
+     * quantité : une carte à 50 € commandée en double affichait « 100,00 € »,
+     * et un montant hors taxes là où le bénéficiaire attend la valeur réelle.
+     */
+    private static function format_item_price( WC_Order $order, WC_Order_Item_Product $item ): string {
+        $qty   = max( 1, (int) $item->get_quantity() );
+        $total = (float) $item->get_total() + (float) $item->get_total_tax();
+
+        return wc_price( $total / $qty, [ 'currency' => $order->get_currency() ] );
     }
 
     /**
@@ -313,10 +327,10 @@ class KSGC_Generator {
                         $bold       = ! empty( $field['bold'] ) ? 'B' : '';
                         $italic     = ! empty( $field['italic'] ) ? 'I' : '';
 
-                        // FPDF : police en majuscule, encodage ISO-8859-1
+                        // FPDF : police en majuscule, encodage WinAnsi (CP1252)
                         $font_map = [ 'helvetica' => 'Helvetica', 'times' => 'Times', 'courier' => 'Courier' ];
                         $fpdf_font = $font_map[ strtolower( $font_name ) ] ?? 'Helvetica';
-                        $value_enc = mb_convert_encoding( $value, 'ISO-8859-1', 'UTF-8' );
+                        $value_enc = self::to_pdf_encoding( $value );
 
                         $pdf->SetFont( $fpdf_font, $bold . $italic, $font_size );
                         $pdf->SetTextColor( $color[0], $color[1], $color[2] );
@@ -347,7 +361,7 @@ class KSGC_Generator {
             return $pdf->Output( '', 'S' ); // Retourne le contenu binaire
 
         } catch ( \Throwable $e ) {
-            return new WP_Error( 'pdf_generation_failed', $e->getMessage() );
+            return new WP_Error( 'pdf_generation_failed', self::humanize_pdf_error( $e ) );
         }
     }
 
@@ -380,6 +394,41 @@ class KSGC_Generator {
         } catch ( \Throwable $e ) {
             return '';
         }
+    }
+
+    /**
+     * Convertit une chaîne UTF-8 vers l'encodage attendu par les polices
+     * standard de FPDF, qui utilisent WinAnsiEncoding (CP1252).
+     *
+     * ISO-8859-1 ne contient ni le symbole €, ni œ, ni les apostrophes et
+     * tirets typographiques : sur une carte cadeau, le prix ressortait en
+     * « 50,00 ? » et un message contenant « Cœur » en « C?ur ».
+     */
+    private static function to_pdf_encoding( string $value ): string {
+        $converted = @mb_convert_encoding( $value, 'Windows-1252', 'UTF-8' );
+
+        return is_string( $converted ) ? $converted : $value;
+    }
+
+    /**
+     * Traduit les erreurs FPDI les plus fréquentes en message actionnable.
+     * Le parser gratuit de FPDI ne lit pas les PDF 1.5+ à flux compressés,
+     * ce que produisent certains outils de création.
+     */
+    private static function humanize_pdf_error( \Throwable $e ): string {
+        $message = $e->getMessage();
+
+        if ( stripos( $message, 'compression' ) !== false || stripos( $message, 'cross-reference' ) !== false ) {
+            return __( "Ce PDF utilise une compression que le plugin ne sait pas lire (PDF 1.5 ou supérieur). Ré-enregistrez votre fichier au format PDF 1.4 depuis votre logiciel de création, puis téléversez-le à nouveau.", 'kafestudio-pdf-gift-cards' )
+                . ' [' . $message . ']';
+        }
+
+        if ( stripos( $message, 'encrypt' ) !== false || stripos( $message, 'password' ) !== false ) {
+            return __( "Ce PDF est protégé par un mot de passe. Téléversez une version non protégée.", 'kafestudio-pdf-gift-cards' )
+                . ' [' . $message . ']';
+        }
+
+        return $message;
     }
 
     /**

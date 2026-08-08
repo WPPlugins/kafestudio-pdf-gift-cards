@@ -6,13 +6,17 @@ class KSGC_Woocommerce {
     public static function init(): void {
         // Champs front-office (page produit et checkout)
         add_action( 'woocommerce_before_add_to_cart_button',        [ __CLASS__, 'render_gift_fields' ] );
+        add_filter( 'woocommerce_add_to_cart_validation',           [ __CLASS__, 'validate_gift_fields' ], 10, 3 );
         add_filter( 'woocommerce_add_cart_item_data',               [ __CLASS__, 'add_cart_item_data' ], 10, 2 );
         add_filter( 'woocommerce_get_item_data',                    [ __CLASS__, 'display_cart_item_data' ], 10, 2 );
         add_action( 'woocommerce_checkout_create_order_line_item',  [ __CLASS__, 'save_order_item_meta' ], 10, 4 );
 
-        // Déclenchement de la génération PDF
-        add_action( 'woocommerce_order_status_processing',  [ __CLASS__, 'maybe_generate_pdfs' ], 20 );
-        add_action( 'woocommerce_order_status_completed',   [ __CLASS__, 'maybe_generate_pdfs' ], 20 );
+        // Déclenchement de la génération PDF.
+        // Priorité 5 : WooCommerce envoie ses emails transactionnels sur ces mêmes
+        // hooks en priorité 10. Générer après (20) produisait un email sans pièce
+        // jointe, le PDF n'existant pas encore au moment de l'envoi.
+        add_action( 'woocommerce_order_status_processing',  [ __CLASS__, 'maybe_generate_pdfs' ], 5 );
+        add_action( 'woocommerce_order_status_completed',   [ __CLASS__, 'maybe_generate_pdfs' ], 5 );
 
         // Attacher le PDF à l'email
         add_filter( 'woocommerce_email_attachments', [ __CLASS__, 'attach_pdfs_to_email' ], 10, 3 );
@@ -87,6 +91,36 @@ class KSGC_Woocommerce {
     }
 
     /**
+     * Empêche l'ajout au panier si le prénom du bénéficiaire est absent.
+     *
+     * wc_add_notice() depuis woocommerce_add_cart_item_data affichait bien
+     * l'erreur mais n'interrompait pas l'ajout : la commande partait sans
+     * destinataire et la carte était générée avec un champ vide.
+     */
+    public static function validate_gift_fields( $passed, $product_id, $quantity ) {
+        if ( ! KSGC_Database::get_association( (int) $product_id ) ) return $passed;
+
+        // Hors formulaire produit (réachat, ajout programmatique) : ne pas bloquer.
+        if ( ! isset( $_POST['_pcd_nonce'] ) ) return $passed;
+        if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_pcd_nonce'] ) ), 'ksgc_gift_fields' ) ) {
+            return $passed;
+        }
+
+        $beneficiary = sanitize_text_field( wp_unslash( $_POST['ksgc_beneficiary'] ?? '' ) );
+
+        if ( trim( $beneficiary ) === '' ) {
+            $settings = get_option( 'ksgc_settings', [] );
+            $label    = $settings['beneficiary_label'] ?? __( 'Prénom du bénéficiaire', 'kafestudio-pdf-gift-cards' );
+
+            /* translators: %s: name of the recipient field */
+            wc_add_notice( sprintf( __( 'Merci de renseigner « %s » pour votre carte cadeau.', 'kafestudio-pdf-gift-cards' ), $label ), 'error' );
+            return false;
+        }
+
+        return $passed;
+    }
+
+    /**
      * Ajoute les données du cadeau dans le panier.
      */
     public static function add_cart_item_data( array $cart_item_data, int $product_id ): array {
@@ -103,9 +137,8 @@ class KSGC_Woocommerce {
         $message     = sanitize_textarea_field( $_POST['ksgc_message'] ?? '' );
         $message     = mb_substr( $message, 0, $max_char );
 
-        if ( empty( $beneficiary ) ) {
-            wc_add_notice( __( 'Veuillez indiquer le prénom du bénéficiaire.', 'kafestudio-pdf-gift-cards' ), 'error' );
-        }
+        // La validation bloquante est faite dans validate_gift_fields() :
+        // ce filtre-ci ne peut pas empêcher l'ajout au panier.
 
         $cart_item_data['_pcd_beneficiary'] = $beneficiary;
         $cart_item_data['_pcd_message']     = $message;
@@ -156,13 +189,30 @@ class KSGC_Woocommerce {
      * Déclenché lors du changement de statut de la commande.
      * Génère les PDFs pour les lignes avec template associé.
      */
+    /**
+     * Le statut atteint par la commande satisfait-il le déclencheur du template ?
+     *
+     * « Terminée » vaut également pour un déclencheur « En cours de traitement » :
+     * les paiements hors ligne (virement, chèque) passent de « En attente » à
+     * « Terminée » sans jamais passer par « En cours », et le PDF n'était alors
+     * jamais généré.
+     */
+    private static function status_satisfies_trigger( string $status, string $trigger ): bool {
+        if ( $status === $trigger ) return true;
+
+        return $trigger === 'processing' && $status === 'completed';
+    }
+
     public static function maybe_generate_pdfs( int $order_id ): void {
         // Éviter la double génération si les deux statuts se déclenchent
         if ( get_transient( "ksgc_generating_{$order_id}" ) ) return;
         set_transient( "ksgc_generating_{$order_id}", 1, 60 );
 
         $order = wc_get_order( $order_id );
-        if ( ! $order ) return;
+        if ( ! $order ) {
+            delete_transient( "ksgc_generating_{$order_id}" );
+            return;
+        }
 
         foreach ( $order->get_items() as $item_id => $item ) {
             $product    = $item->get_product();
@@ -177,7 +227,7 @@ class KSGC_Woocommerce {
 
             // Vérifier que le statut de déclenchement correspond
             $trigger = $template->trigger_status ?: 'processing';
-            if ( $order->get_status() !== $trigger ) continue;
+            if ( ! self::status_satisfies_trigger( $order->get_status(), $trigger ) ) continue;
 
             // Vérifier si déjà généré pour cette ligne
             $existing = KSGC_Database::get_generated_for_order_item( (int) $item_id );

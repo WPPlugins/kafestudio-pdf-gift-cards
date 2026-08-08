@@ -3,12 +3,11 @@ defined( 'ABSPATH' ) || exit;
 
 class KSGC_Activator {
 
-    const DB_VERSION = '1.1';
+    const DB_VERSION = '1.2';
 
     public static function activate(): void {
-        self::create_tables();
+        self::install_schema();
         self::set_default_options();
-        update_option( 'ksgc_db_version', self::DB_VERSION );
         flush_rewrite_rules();
     }
 
@@ -16,32 +15,39 @@ class KSGC_Activator {
         flush_rewrite_rules();
     }
 
-    private static function create_tables(): void {
+    /**
+     * @return string[] Erreurs SQL rencontrées (vide si tout s'est bien passé).
+     */
+    private static function create_tables(): array {
         global $wpdb;
 
         $charset = $wpdb->get_charset_collate();
 
-        $sql_templates = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}ksgc_templates (
+        // NOTE : ne JAMAIS mettre de DEFAULT sur une colonne TEXT/LONGTEXT.
+        // MySQL rejette la table entière (erreur 1101) — seul MariaDB 10.2.1+ l'accepte.
+        // NOTE : dbDelta() exige "CREATE TABLE" sans "IF NOT EXISTS" (il extrait le nom
+        // de la table par regex) et deux espaces après PRIMARY KEY.
+        $sql_templates = "CREATE TABLE {$wpdb->prefix}ksgc_templates (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             name varchar(255) NOT NULL,
             pdf_file_id bigint(20) unsigned NOT NULL DEFAULT 0,
             expiry_months int(11) NOT NULL DEFAULT 12,
             trigger_status varchar(50) NOT NULL DEFAULT 'processing',
-            field_mappings longtext NOT NULL DEFAULT '{}',
+            field_mappings longtext NOT NULL,
             created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
+            PRIMARY KEY  (id),
             KEY pdf_file_id (pdf_file_id)
         ) $charset;";
 
-        $sql_associations = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}ksgc_associations (
+        $sql_associations = "CREATE TABLE {$wpdb->prefix}ksgc_associations (
             product_id bigint(20) unsigned NOT NULL,
             template_id bigint(20) unsigned NOT NULL,
-            PRIMARY KEY (product_id),
+            PRIMARY KEY  (product_id),
             KEY template_id (template_id)
         ) $charset;";
 
-        $sql_generated = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}ksgc_generated (
+        $sql_generated = "CREATE TABLE {$wpdb->prefix}ksgc_generated (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             order_id bigint(20) unsigned NOT NULL,
             order_item_id bigint(20) unsigned NOT NULL,
@@ -50,16 +56,56 @@ class KSGC_Activator {
             pdf_path varchar(1000) NOT NULL,
             status varchar(20) NOT NULL DEFAULT 'generated',
             generated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
+            PRIMARY KEY  (id),
             KEY order_id (order_id),
             KEY order_item_id (order_item_id),
             UNIQUE KEY voucher_code (voucher_code)
         ) $charset;";
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta( $sql_templates );
-        dbDelta( $sql_associations );
-        dbDelta( $sql_generated );
+
+        // On relève l'erreur après chaque dbDelta() : une requête suivante qui
+        // réussit remettrait $wpdb->last_error à vide.
+        $errors = [];
+        foreach ( [ $sql_templates, $sql_associations, $sql_generated ] as $sql ) {
+            $wpdb->last_error = '';
+            dbDelta( $sql );
+            if ( $wpdb->last_error ) {
+                $errors[] = $wpdb->last_error;
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Liste des tables du plugin.
+     */
+    public static function table_names(): array {
+        global $wpdb;
+        return [
+            $wpdb->prefix . 'ksgc_templates',
+            $wpdb->prefix . 'ksgc_associations',
+            $wpdb->prefix . 'ksgc_generated',
+        ];
+    }
+
+    /**
+     * Retourne les tables du plugin absentes de la base.
+     */
+    public static function missing_tables(): array {
+        global $wpdb;
+
+        $missing = [];
+        foreach ( self::table_names() as $table ) {
+            $found = $wpdb->get_var(
+                $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) )
+            );
+            if ( $found !== $table ) {
+                $missing[] = $table;
+            }
+        }
+        return $missing;
     }
 
     private static function set_default_options(): void {
@@ -77,12 +123,45 @@ class KSGC_Activator {
     }
 
     /**
+     * Crée/met à jour les tables et n'enregistre la version du schéma QUE si les
+     * tables existent réellement ensuite. Sinon on garde l'ancienne version pour
+     * qu'une nouvelle tentative ait lieu, et on mémorise l'erreur SQL pour le support.
+     */
+    private static function install_schema(): bool {
+        $errors  = self::create_tables();
+        $missing = self::missing_tables();
+
+        if ( empty( $missing ) ) {
+            update_option( 'ksgc_db_version', self::DB_VERSION );
+            delete_option( 'ksgc_db_error' );
+            return true;
+        }
+
+        update_option( 'ksgc_db_error', [
+            'tables' => $missing,
+            'error'  => implode( ' | ', $errors ),
+            'time'   => current_time( 'mysql' ),
+        ] );
+        return false;
+    }
+
+    /**
      * Vérifie et migre la BDD si nécessaire (appelé sur plugins_loaded).
      */
     public static function maybe_upgrade(): void {
-        if ( get_option( 'ksgc_db_version' ) !== self::DB_VERSION ) {
-            self::create_tables();
-            update_option( 'ksgc_db_version', self::DB_VERSION );
+        if ( get_option( 'ksgc_db_version' ) === self::DB_VERSION ) {
+            return;
+        }
+
+        // Tant que la création échoue, on ne réessaie qu'une fois toutes les 5 min
+        // pour ne pas marteler la base à chaque requête.
+        if ( get_transient( 'ksgc_db_upgrade_lock' ) ) {
+            return;
+        }
+        set_transient( 'ksgc_db_upgrade_lock', 1, 5 * MINUTE_IN_SECONDS );
+
+        if ( self::install_schema() ) {
+            delete_transient( 'ksgc_db_upgrade_lock' );
         }
     }
 }

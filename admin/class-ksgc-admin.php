@@ -20,6 +20,9 @@ class KSGC_Admin {
         // Métabox sur la fiche commande
         add_action( 'add_meta_boxes', [ __CLASS__, 'register_order_metabox' ] );
 
+        // Alerte si les tables n'ont pas pu être créées
+        add_action( 'admin_notices', [ __CLASS__, 'render_db_error_notice' ] );
+
         // Upsell banner (Lite uniquement)
         if ( ! KSGC_License::is_pro() ) {
             add_action( 'admin_notices', [ __CLASS__, 'render_upsell_banner' ] );
@@ -78,10 +81,34 @@ class KSGC_Admin {
 
     // ── Assets ────────────────────────────────────────────────────────────────
 
+    /**
+     * L'écran affiché est-il la fiche d'une commande WooCommerce ?
+     * Couvre le stockage haute performance (HPOS) et le stockage hérité.
+     */
+    private static function is_order_screen( string $hook ): bool {
+        // HPOS : woocommerce_page_wc-orders
+        if ( function_exists( 'wc_get_page_screen_id' ) && $hook === wc_get_page_screen_id( 'shop-order' ) ) {
+            return true;
+        }
+
+        // Stockage hérité : post.php / post-new.php sur un shop_order
+        if ( in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && function_exists( 'get_current_screen' ) ) {
+            $screen = get_current_screen();
+            return $screen && $screen->post_type === 'shop_order';
+        }
+
+        return false;
+    }
+
     public static function enqueue_assets( string $hook ): void {
         $ksgc_pages = [ 'toplevel_page_ksgc-templates', 'pdf-cadeaux_page_ksgc-editor', 'pdf-cadeaux_page_ksgc-associations', 'pdf-cadeaux_page_ksgc-settings' ];
 
-        if ( ! in_array( $hook, $ksgc_pages, true ) && strpos( $hook, 'ksgc' ) === false ) return;
+        $is_ksgc_page = in_array( $hook, $ksgc_pages, true ) || strpos( $hook, 'ksgc' ) !== false;
+
+        // La fiche commande porte la métabox « Cartes cadeaux PDF » : sans ces
+        // assets, le bouton « Régénérer & Renvoyer » n'a aucun gestionnaire JS
+        // et le clic reste sans effet (aucune requête, aucune erreur console).
+        if ( ! $is_ksgc_page && ! self::is_order_screen( $hook ) ) return;
 
         // CSS Admin
         wp_enqueue_style(
@@ -297,6 +324,35 @@ class KSGC_Admin {
         echo '<span class="ksgc-regen-status" style="display:block;margin-top:6px;font-size:12px;"></span>';
     }
 
+    /**
+     * Avertit l'administrateur quand les tables du plugin n'ont pas pu être créées :
+     * sans elles, aucun template ne peut être enregistré.
+     */
+    public static function render_db_error_notice(): void {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            return;
+        }
+
+        $error = get_option( 'ksgc_db_error' );
+        if ( empty( $error ) || empty( $error['tables'] ) ) {
+            return;
+        }
+
+        // L'option peut être obsolète (tables recréées entre-temps) : on revérifie.
+        if ( empty( KSGC_Activator::missing_tables() ) ) {
+            delete_option( 'ksgc_db_error' );
+            return;
+        }
+
+        echo '<div class="notice notice-error"><p><strong>PDF Gift Cards</strong> — ';
+        echo esc_html__( 'Les tables du plugin n\'ont pas pu être créées. La sauvegarde des templates est impossible tant que ce problème persiste.', 'kafestudio-pdf-gift-cards' );
+        echo '</p><p><code>' . esc_html( implode( ', ', (array) $error['tables'] ) ) . '</code>';
+        if ( ! empty( $error['error'] ) ) {
+            echo '<br><code>' . esc_html( $error['error'] ) . '</code>';
+        }
+        echo '</p></div>';
+    }
+
     // ── AJAX Handlers ─────────────────────────────────────────────────────────
 
     private static function verify_nonce(): void {
@@ -344,9 +400,22 @@ class KSGC_Admin {
 
         if ( $result ) {
             wp_send_json_success( [ 'id' => $result, 'message' => 'Template enregistré.' ] );
-        } else {
-            wp_send_json_error( [ 'message' => 'Erreur lors de la sauvegarde.' ] );
         }
+
+        // Échec SQL : remonter la cause réelle plutôt qu'un message générique.
+        // last_error est relevé tout de suite — missing_tables() le réinitialiserait.
+        global $wpdb;
+        $last_error = $wpdb->last_error;
+        $message    = __( 'Erreur lors de la sauvegarde.', 'kafestudio-pdf-gift-cards' );
+
+        if ( ! empty( KSGC_Activator::missing_tables() ) ) {
+            $message = __( 'Les tables du plugin sont absentes de la base de données. Désactivez puis réactivez le plugin pour les recréer.', 'kafestudio-pdf-gift-cards' );
+        } elseif ( $last_error ) {
+            /* translators: %s: MySQL error message */
+            $message = sprintf( __( 'Erreur lors de la sauvegarde : %s', 'kafestudio-pdf-gift-cards' ), $last_error );
+        }
+
+        wp_send_json_error( [ 'message' => $message ] );
     }
 
     public static function ajax_delete_template(): void {
@@ -433,10 +502,16 @@ class KSGC_Admin {
             wp_send_json_error( [ 'message' => implode( ' | ', $errors ) ] );
         }
 
-        // Renvoyer l'email
+        // Renvoyer l'email correspondant au statut réel de la commande :
+        // renvoyer « Commande en cours » sur une commande terminée était incohérent
+        // pour le client, et sans effet si cet email est désactivé.
         if ( ! empty( $generated ) ) {
             $mailer = WC()->mailer();
-            $email  = $mailer->emails['WC_Email_Customer_Processing_Order'] ?? null;
+            $key    = $order->has_status( 'completed' )
+                ? 'WC_Email_Customer_Completed_Order'
+                : 'WC_Email_Customer_Processing_Order';
+
+            $email = $mailer->emails[ $key ] ?? null;
             if ( $email ) $email->trigger( $order_id );
         }
 

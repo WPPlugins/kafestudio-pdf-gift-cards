@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Gift Cards for WooCommerce
  * Description:       Automatically generate personalized PDF gift cards for WooCommerce orders with a Drag & Drop template editor.
- * Version:           1.1.1
+ * Version:           1.1.3
  * Author:            KafeStudio
  * Author URI:        https://kafestudio.fr
  * License:           GPL-2.0+
@@ -19,12 +19,59 @@
 defined( 'ABSPATH' ) || exit;
 
 // ── Constantes ────────────────────────────────────────────────────────────────
-define( 'KSGC_VERSION',         '1.1.1' );
+define( 'KSGC_VERSION',         '1.1.3' );
 define( 'KSGC_PLUGIN_FILE',     __FILE__ );
 define( 'KSGC_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'KSGC_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
 define( 'KSGC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
+// ── Freemius ───────────────────────────────────────────────────────────────────
+if ( ! function_exists( 'ksgc_fs' ) ) {
+    function ksgc_fs(): ?\Freemius {
+        global $ksgc_fs;
+        if ( ! isset( $ksgc_fs ) ) {
+            $freemius_start = KSGC_PLUGIN_DIR . 'freemius/start.php';
+            if ( ! file_exists( $freemius_start ) ) {
+                return null; // Version Lite sans Freemius
+            }
+            require_once $freemius_start;
+            $ksgc_fs = fs_dynamic_init( [
+                'id'                  => '29638',
+                'slug'                => 'pdf-gift-card',
+                'type'                => 'plugin',
+                'public_key'          => 'pk_530072fb954f18ca0d4e791784874',
+                'is_premium'          => false,
+                'is_org_compliant'    => true,
+                'premium_suffix'      => 'Pro',
+                'has_addons'          => false,
+                'has_paid_plans'      => true,
+                'trial'               => [
+                    'days'               => 14,
+                    'is_require_payment' => false,
+                ],
+                'menu'                => [
+                    'slug'    => 'ksgc-templates',
+                    'contact' => false,
+                    'support' => true,
+                ],
+            ] );
+        }
+        return $ksgc_fs ?? null;
+    }
+
+    if ( file_exists( KSGC_PLUGIN_DIR . 'freemius/start.php' ) ) {
+        ksgc_fs();
+        do_action( 'ksgc_fs_loaded' );
+
+        // ── Désinstallation via Freemius ──────────────────────────────────────
+        // Les tables et données ne sont JAMAIS supprimées pour protéger les données client.
+        // Seules les options de configuration sont nettoyées.
+        ksgc_fs()->add_action( 'after_uninstall', function () {
+            delete_option( 'ksgc_db_version' );
+            delete_option( 'ksgc_settings' );
+        } );
+    }
+}
 
 // ── Autoloader ────────────────────────────────────────────────────────────────
 spl_autoload_register( function ( string $class ) {
@@ -49,7 +96,12 @@ spl_autoload_register( function ( string $class ) {
 
 // ── Activation / Désactivation ────────────────────────────────────────────────
 register_activation_hook( __FILE__, [ 'KSGC_Activator', 'activate' ] );
-register_deactivation_hook( __FILE__, [ 'KSGC_Activator', 'deactivate' ] );
+register_deactivation_hook( __FILE__, function () {
+    KSGC_Activator::deactivate();
+    if ( function_exists( 'ksgc_fs' ) && ksgc_fs() !== null ) {
+        ksgc_fs()->_deactivate_plugin_hook();
+    }
+} );
 
 // ── WooCommerce HPOS ──────────────────────────────────────────────────────────
 add_action( 'before_woocommerce_init', function () {
@@ -83,7 +135,9 @@ function ksgc_init(): void {
         $settings = get_option( 'ksgc_settings', [] );
         $forced   = $settings['plugin_language'] ?? '';
         if ( $forced ) {
-            // Chargement direct du .mo forcé
+            // Unload d'abord : WP 6.5+ enregistre le textdomain en JIT avant plugins_loaded,
+            // ce qui empêche load_textdomain() de charger un fichier différent.
+            unload_textdomain( 'kafestudio-pdf-gift-cards' );
             load_textdomain( 'kafestudio-pdf-gift-cards', $lang_dir . 'kafestudio-pdf-gift-cards-' . $forced . '.mo' );
         } else {
             // Automatique : laisse WordPress choisir la locale
