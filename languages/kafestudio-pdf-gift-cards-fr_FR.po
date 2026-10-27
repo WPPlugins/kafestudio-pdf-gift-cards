@@ -354,12 +354,6 @@ msgstr ""
 msgid "mois de validité"
 msgstr ""
 
-msgid "Déclencher à : En cours de traitement"
-msgstr ""
-
-msgid "Déclencher à : Commande terminée"
-msgstr ""
-
 msgid "🔍 Aperçu PDF"
 msgstr ""
 
@@ -478,4 +472,22 @@ msgid ""
 msgstr ""
 
 msgid "Get Pro — 14-day free trial →"
+msgstr ""
+
+msgid ""
+"Déclencher à : En cours de traitement (recommandé — couvre aussi les "
+"commandes terminées)"
+msgstr ""
+
+msgid "Déclencher à : Commande terminée uniquement"
+msgstr ""
+
+msgid ""
+"La carte est générée dès le paiement, et également si la commande passe "
+"directement en « Terminée » (virement, chèque)."
+msgstr ""
+
+msgid ""
+"La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
+"traitement » partira sans la carte."
 msgstr ""

@@ -335,7 +335,14 @@ class KSGC_Generator {
                         $pdf->SetFont( $fpdf_font, $bold . $italic, $font_size );
                         $pdf->SetTextColor( $color[0], $color[1], $color[2] );
                         $pdf->SetXY( $x, $y );
-                        $pdf->Cell( $w, $font_size * 0.4, $value_enc, 0, 0, $align );
+
+                        // MultiCell et non Cell : Cell rend une ligne unique et laisse
+                        // déborder le texte hors du champ. Les messages personnalisés
+                        // sortaient ainsi de la carte. MultiCell respecte la largeur
+                        // définie dans l'éditeur et honore les retours à la ligne saisis.
+                        // Largeur nulle = jusqu'à la marge droite : on borne au template.
+                        $cell_w = $w > 0 ? $w : ( $size['width'] - $x );
+                        $pdf->MultiCell( $cell_w, $font_size * 0.4, $value_enc, 0, $align );
 
                     } elseif ( $type === 'image' ) {
 

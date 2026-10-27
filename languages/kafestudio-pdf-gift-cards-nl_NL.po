@@ -370,12 +370,6 @@ msgstr "Kleur"
 msgid "Disponible en version Pro"
 msgstr "Beschikbaar in de Pro-versie"
 
-msgid "Déclencher à : Commande terminée"
-msgstr "Activeren bij: Bestelling voltooid"
-
-msgid "Déclencher à : En cours de traitement"
-msgstr "Activeren bij: In verwerking"
-
 msgid "Effacer tous les champs de cette page"
 msgstr "Alle velden van deze pagina wissen"
 
@@ -498,3 +492,27 @@ msgstr "geldigheidsmaanden"
 
 msgid "🔍 Aperçu PDF"
 msgstr "🔍 PDF-voorbeeld"
+
+msgid ""
+"Déclencher à : En cours de traitement (recommandé — couvre aussi les "
+"commandes terminées)"
+msgstr ""
+"Activeren bij: In verwerking (aanbevolen — geldt ook voor voltooide "
+"bestellingen)"
+
+msgid "Déclencher à : Commande terminée uniquement"
+msgstr "Activeren bij: Alleen voltooide bestellingen"
+
+msgid ""
+"La carte est générée dès le paiement, et également si la commande passe "
+"directement en « Terminée » (virement, chèque)."
+msgstr ""
+"De kaart wordt aangemaakt zodra de bestelling betaald is, en ook als de "
+"bestelling direct naar “Voltooid” gaat (overboeking, cheque)."
+
+msgid ""
+"La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
+"traitement » partira sans la carte."
+msgstr ""
+"De kaart wordt pas aangemaakt bij “Voltooid”. De e-mail “In verwerking” "
+"wordt zonder kaart verstuurd."

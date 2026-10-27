@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.4 — 2026-08-09 =
+* Fix: Long text no longer overflows its field — a personalized message ran off the edge of the card instead of wrapping. Text fields now respect the width set in the editor and honour manual line breaks
+
 = 1.1.3 — 2026-08-05 =
 * Fix: The "Regenerate & Resend" button on the order screen did nothing — admin scripts were never loaded on the order edit screen (neither HPOS nor legacy storage), so the button had no JS handler at all
 * Fix: No PDF was generated when an order went straight from "On hold" to "Completed" — the usual path for offline payments (bank transfer, cheque), which skips the "Processing" status a template is set to trigger on
@@ -158,6 +161,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.4 =
+Fixes long messages overflowing the gift card. Recommended for all users.
 
 = 1.1.1 =
 Important bugfix release. Prevents accidental data loss on update/uninstall. Recommended for all users.

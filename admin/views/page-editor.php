@@ -33,11 +33,13 @@ $fields = KSGC_Admin::get_available_fields();
                 <?php endforeach; ?>
             </select>
             <select id="ksgc-trigger-status" class="ksgc-select-inline">
-                <option value="processing" <?php selected( $trigger_status, 'processing' ); ?>>
-                    <?php esc_html_e( 'Déclencher à : En cours de traitement', 'kafestudio-pdf-gift-cards' ); ?>
+                <option value="processing" <?php selected( $trigger_status, 'processing' ); ?>
+                        title="<?php esc_attr_e( 'La carte est générée dès le paiement, et également si la commande passe directement en « Terminée » (virement, chèque).', 'kafestudio-pdf-gift-cards' ); ?>">
+                    <?php esc_html_e( 'Déclencher à : En cours de traitement (recommandé — couvre aussi les commandes terminées)', 'kafestudio-pdf-gift-cards' ); ?>
                 </option>
-                <option value="completed" <?php selected( $trigger_status, 'completed' ); ?>>
-                    <?php esc_html_e( 'Déclencher à : Commande terminée', 'kafestudio-pdf-gift-cards' ); ?>
+                <option value="completed" <?php selected( $trigger_status, 'completed' ); ?>
+                        title="<?php esc_attr_e( 'La carte n\'est générée qu\'au passage en « Terminée ». L\'email « En cours de traitement » partira sans la carte.', 'kafestudio-pdf-gift-cards' ); ?>">
+                    <?php esc_html_e( 'Déclencher à : Commande terminée uniquement', 'kafestudio-pdf-gift-cards' ); ?>
                 </option>
             </select>
         </div>

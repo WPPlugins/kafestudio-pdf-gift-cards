@@ -370,12 +370,6 @@ msgstr "Color"
 msgid "Disponible en version Pro"
 msgstr "Disponible en la versión Pro"
 
-msgid "Déclencher à : Commande terminée"
-msgstr "Activar en: Pedido completado"
-
-msgid "Déclencher à : En cours de traitement"
-msgstr "Activar en: En proceso"
-
 msgid "Effacer tous les champs de cette page"
 msgstr "Borrar todos los campos de esta página"
 
@@ -501,3 +495,26 @@ msgstr "meses de validez"
 
 msgid "🔍 Aperçu PDF"
 msgstr "🔍 Vista previa PDF"
+
+msgid ""
+"Déclencher à : En cours de traitement (recommandé — couvre aussi les "
+"commandes terminées)"
+msgstr ""
+"Activar en: En proceso (recomendado — también cubre los pedidos completados)"
+
+msgid "Déclencher à : Commande terminée uniquement"
+msgstr "Activar en: Solo pedidos completados"
+
+msgid ""
+"La carte est générée dès le paiement, et également si la commande passe "
+"directement en « Terminée » (virement, chèque)."
+msgstr ""
+"La tarjeta se genera en cuanto se paga el pedido, y también si el pedido "
+"pasa directamente a «Completado» (transferencia, cheque)."
+
+msgid ""
+"La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
+"traitement » partira sans la carte."
+msgstr ""
+"La tarjeta solo se genera al pasar a «Completado». El correo «En proceso» se"
+" enviará sin la tarjeta."

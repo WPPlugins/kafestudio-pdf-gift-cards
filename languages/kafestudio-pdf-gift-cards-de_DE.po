@@ -372,12 +372,6 @@ msgstr "Farbe"
 msgid "Disponible en version Pro"
 msgstr "In der Pro-Version verfügbar"
 
-msgid "Déclencher à : Commande terminée"
-msgstr "Auslösen bei: Bestellung abgeschlossen"
-
-msgid "Déclencher à : En cours de traitement"
-msgstr "Auslösen bei: In Bearbeitung"
-
 msgid "Effacer tous les champs de cette page"
 msgstr "Alle Felder dieser Seite löschen"
 
@@ -503,3 +497,27 @@ msgstr "Gültigkeitsmonate"
 
 msgid "🔍 Aperçu PDF"
 msgstr "🔍 PDF-Vorschau"
+
+msgid ""
+"Déclencher à : En cours de traitement (recommandé — couvre aussi les "
+"commandes terminées)"
+msgstr ""
+"Auslösen bei: In Bearbeitung (empfohlen — gilt auch für abgeschlossene "
+"Bestellungen)"
+
+msgid "Déclencher à : Commande terminée uniquement"
+msgstr "Auslösen bei: Nur abgeschlossene Bestellungen"
+
+msgid ""
+"La carte est générée dès le paiement, et également si la commande passe "
+"directement en « Terminée » (virement, chèque)."
+msgstr ""
+"Die Karte wird direkt nach der Zahlung erstellt — auch wenn die Bestellung "
+"sofort auf „Abgeschlossen“ wechselt (Überweisung, Scheck)."
+
+msgid ""
+"La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
+"traitement » partira sans la carte."
+msgstr ""
+"Die Karte wird erst bei „Abgeschlossen“ erstellt. Die E-Mail „In "
+"Bearbeitung“ wird ohne Karte versendet."
