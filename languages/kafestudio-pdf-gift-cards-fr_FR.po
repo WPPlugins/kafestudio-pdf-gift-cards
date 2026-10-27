@@ -491,3 +491,8 @@ msgid ""
 "La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
 "traitement » partira sans la carte."
 msgstr ""
+
+msgid ""
+"La version gratuite est limitée à un seul template. Passez en Pro pour en "
+"créer davantage."
+msgstr ""

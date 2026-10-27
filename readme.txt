@@ -2,9 +2,9 @@
 Contributors: fabiendst, kafestudio
 Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,12 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.5 — 2026-10-27 =
+* Fix: The "Get Pro" button led to the agency home page instead of the subscription page, leaving no way to start a trial or subscribe from the dashboard. It now opens the Freemius checkout, where the 14-day trial starts without a credit card
+* Fix: Free plan limits were not enforced at all — image fields (site logo, product photo, QR code), the language override and the one-template cap were open to everyone. Templates and fields already in place keep working and keep generating cards; only new ones are now gated
+* Fix: The free admin interface was pinned to English instead of following the WordPress locale, so the bundled French, German, Spanish and Dutch translations never showed
+* Compatibility: Tested up to WordPress 7.1 and WooCommerce 11.2
+
 = 1.1.4 — 2026-08-09 =
 * Fix: Long text no longer overflows its field — a personalized message ran off the edge of the card instead of wrapping. Text fields now respect the width set in the editor and honour manual line breaks
 
@@ -161,6 +167,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Fixes the non-working "Get Pro" button and restores the admin translations on the free plan. Recommended for all users.
 
 = 1.1.4 =
 Fixes long messages overflowing the gift card. Recommended for all users.

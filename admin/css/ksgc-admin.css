@@ -159,6 +159,38 @@
 .ksgc-field-chip:hover { border-color: var(--ksgc-blue); background: var(--ksgc-blue-light); color: var(--ksgc-blue); }
 .ksgc-field-chip.ksgc-chip-placed { opacity: .35; cursor: not-allowed; }
 .ksgc-chip-icon { font-size: 14px; }
+
+/* Champ réservé à Pro : même gabarit que .ksgc-field-chip, mais c'est un lien
+   vers l'offre et non une pastille déplaçable. */
+.ksgc-chip-locked {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px dashed var(--ksgc-gray-mid);
+    border-radius: 4px;
+    margin-bottom: 4px;
+    background: var(--ksgc-gray-light);
+    font-size: 12px;
+    color: var(--ksgc-gray);
+    text-decoration: none;
+    opacity: .7;
+    transition: all .15s;
+    user-select: none;
+}
+.ksgc-chip-locked:hover {
+    opacity: 1;
+    border-color: #7c3aed;
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+.ksgc-chip-locked .ksgc-chip-lock { margin-left: auto; font-size: 11px; }
+.ksgc-chip-locked-note {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: #7c3aed;
+    font-weight: 600;
+}
 .ksgc-sidebar-notice {
     font-size: 12px;
     color: var(--ksgc-gray);

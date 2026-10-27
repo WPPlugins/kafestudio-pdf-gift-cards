@@ -374,11 +374,38 @@ class KSGC_Admin {
         $trigger_status = sanitize_key( $_POST['trigger_status'] ?? 'processing' );
         $field_mappings = wp_unslash( $_POST['field_mappings'] ?? '{}' );
 
+        // Limite de templates du plan gratuit. Le verrou doit être ici : masquer le
+        // bouton dans la vue ne suffit pas, la page de l'éditeur reste joignable par
+        // URL directe. Ne s'applique qu'à la création ($id vide) — modifier un
+        // template existant reste possible, même au-delà de la limite.
+        if ( ! $id && ! KSGC_License::can_add_template() ) {
+            wp_send_json_error( [
+                'message'     => __( 'La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage.', 'kafestudio-pdf-gift-cards' ),
+                'upgrade_url' => KSGC_License::upgrade_url(),
+            ], 403 );
+        }
+
         // Valider le JSON
         $decoded = json_decode( $field_mappings, true );
         if ( json_last_error() !== JSON_ERROR_NONE ) {
             $field_mappings = '{}';
         } else {
+            // Champs image réservés à Pro. Filtrés côté serveur car l'éditeur n'est
+            // qu'une barrière visuelle : une requête forgée les réintroduirait, et
+            // le générateur PDF ne vérifie aucune licence.
+            if ( ! KSGC_License::can_use_image_fields() && is_array( $decoded ) ) {
+                foreach ( $decoded as $page_no => $page_fields ) {
+                    if ( ! is_array( $page_fields ) ) {
+                        continue;
+                    }
+                    $decoded[ $page_no ] = array_values(
+                        array_filter(
+                            $page_fields,
+                            static fn( $f ) => ( $f['type'] ?? 'text' ) !== 'image'
+                        )
+                    );
+                }
+            }
             $field_mappings = wp_json_encode( $decoded );
         }
 

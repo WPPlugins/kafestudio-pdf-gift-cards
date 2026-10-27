@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Gift Cards for WooCommerce
  * Description:       Automatically generate personalized PDF gift cards for WooCommerce orders with a Drag & Drop template editor.
- * Version:           1.1.4
+ * Version:           1.1.5
  * Author:            KafeStudio
  * Author URI:        https://kafestudio.fr
  * License:           GPL-2.0+
@@ -12,14 +12,14 @@
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * WC requires at least: 8.0
- * Tested up to:      7.0
- * WC tested up to:   9.6
+ * Tested up to:      7.1
+ * WC tested up to:   11.2
  */
 
 defined( 'ABSPATH' ) || exit;
 
 // ── Constantes ────────────────────────────────────────────────────────────────
-define( 'KSGC_VERSION',         '1.1.4' );
+define( 'KSGC_VERSION',         '1.1.5' );
 define( 'KSGC_PLUGIN_FILE',     __FILE__ );
 define( 'KSGC_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'KSGC_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
@@ -127,25 +127,24 @@ function ksgc_init(): void {
     }
 
     // ── Chargement des traductions ────────────────────────────────────────────
-    $lang_dir = KSGC_PLUGIN_DIR . 'languages/';
-    $is_pro   = class_exists( 'KSGC_License' ) && KSGC_License::can_change_language();
-
-    if ( $is_pro ) {
-        // Pro : langue choisie dans les réglages, sinon suit WordPress
+    // Les deux éditions sont traduites dans les 5 langues et suivent la locale de
+    // WordPress : depuis WP 4.6 les .mo du Domain Path sont chargés tout seuls, il
+    // n'y a donc rien à faire pour ce cas. Ce que Pro ajoute, c'est de pouvoir
+    // épingler le plugin sur une langue DIFFÉRENTE de celle du site.
+    $forced = '';
+    if ( class_exists( 'KSGC_License' ) && KSGC_License::can_change_language() ) {
         $settings = get_option( 'ksgc_settings', [] );
         $forced   = $settings['plugin_language'] ?? '';
-        if ( $forced ) {
-            // Unload d'abord : WP 6.5+ enregistre le textdomain en JIT avant plugins_loaded,
-            // ce qui empêche load_textdomain() de charger un fichier différent.
-            unload_textdomain( 'kafestudio-pdf-gift-cards' );
-            load_textdomain( 'kafestudio-pdf-gift-cards', $lang_dir . 'kafestudio-pdf-gift-cards-' . $forced . '.mo' );
-        } else {
-            // Automatique : laisse WordPress choisir la locale
-            // Since WP 4.6, plugin translations are auto-loaded — no manual call needed.
-        }
-    } else {
-        // Lite : charge directement le .mo anglais (en_US = pas traité comme "pas de traduction")
-        load_textdomain( 'kafestudio-pdf-gift-cards', $lang_dir . 'kafestudio-pdf-gift-cards-en_US.mo' );
+    }
+
+    if ( $forced ) {
+        // Unload d'abord : WP 6.5+ enregistre le textdomain en JIT avant plugins_loaded,
+        // ce qui empêche load_textdomain() de charger un fichier différent.
+        unload_textdomain( 'kafestudio-pdf-gift-cards' );
+        load_textdomain(
+            'kafestudio-pdf-gift-cards',
+            KSGC_PLUGIN_DIR . 'languages/kafestudio-pdf-gift-cards-' . $forced . '.mo'
+        );
     }
 
     KSGC_Woocommerce::init();
