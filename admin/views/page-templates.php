@@ -9,12 +9,33 @@ $templates = KSGC_Database::get_templates();
         + <?php esc_html_e( 'Nouveau template', 'kafestudio-pdf-gift-cards' ); ?>
     </a>
     <?php else : ?>
-    <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>" class="page-title-action" target="_blank"
-       style="background:#7c3aed;border-color:#7c3aed;">
+    <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>"
+       class="page-title-action ksgc-pro-action" target="_blank" rel="noopener noreferrer">
         🔒 <?php esc_html_e( 'Passer en Pro (illimité)', 'kafestudio-pdf-gift-cards' ); ?>
     </a>
     <?php endif; ?>
     <hr class="wp-header-end">
+
+    <?php if ( ! KSGC_License::is_pro() ) : ?>
+        <?php $used = count( $templates ); ?>
+        <div class="ksgc-plan-notice">
+            <span class="ksgc-plan-badge"><?php esc_html_e( 'Plan gratuit', 'kafestudio-pdf-gift-cards' ); ?></span>
+            <span>
+                <?php
+                printf(
+                    /* translators: 1: templates used, 2: templates allowed on the free plan */
+                    esc_html__( '%1$d template sur %2$d utilisé.', 'kafestudio-pdf-gift-cards' ),
+                    absint( $used ),
+                    absint( KSGC_License::FREE_TEMPLATE_LIMIT )
+                );
+                ?>
+                <?php esc_html_e( 'Les champs image (logo, photo produit, QR code) sont également réservés à la version Pro.', 'kafestudio-pdf-gift-cards' ); ?>
+            </span>
+            <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>" target="_blank" rel="noopener noreferrer">
+                <?php esc_html_e( 'Voir la version Pro →', 'kafestudio-pdf-gift-cards' ); ?>
+            </a>
+        </div>
+    <?php endif; ?>
 
     <div class="ksgc-notice-info">
         💡 <?php esc_html_e( "Un template définit la mise en page de votre carte cadeau PDF. Associez-le ensuite à vos produits via l'onglet Associations.", 'kafestudio-pdf-gift-cards' ); ?>

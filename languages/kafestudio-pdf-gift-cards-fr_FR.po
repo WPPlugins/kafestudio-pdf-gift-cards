@@ -496,3 +496,32 @@ msgid ""
 "La version gratuite est limitée à un seul template. Passez en Pro pour en "
 "créer davantage."
 msgstr ""
+
+msgid "Plan gratuit"
+msgstr ""
+
+msgid "%1$d template sur %2$d utilisé."
+msgstr ""
+
+msgid ""
+"Les champs image (logo, photo produit, QR code) sont également réservés à la"
+" version Pro."
+msgstr ""
+
+msgid "Voir la version Pro →"
+msgstr ""
+
+msgid ""
+"Le choix de la langue est réservé à la version Pro. La version gratuite suit"
+" la langue de WordPress."
+msgstr ""
+
+msgid ""
+"Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » "
+"ou « Terminée » selon le déclencheur du template)."
+msgstr ""
+
+msgid ""
+"L'email dédié n'est pas encore disponible : cette option est désactivée pour"
+" l'instant."
+msgstr ""

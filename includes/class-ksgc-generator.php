@@ -342,6 +342,11 @@ class KSGC_Generator {
                         // définie dans l'éditeur et honore les retours à la ligne saisis.
                         // Largeur nulle = jusqu'à la marge droite : on borne au template.
                         $cell_w = $w > 0 ? $w : ( $size['width'] - $x );
+                        // Un champ dessiné à cheval sur le bord droit ferait écrire
+                        // hors de la carte ; sous ~5 mm, FPDF rend un caractère par
+                        // ligne. On borne des deux côtés.
+                        $cell_w = min( $cell_w, max( 0, $size['width'] - $x ) );
+                        $cell_w = max( $cell_w, 5 );
                         $pdf->MultiCell( $cell_w, $font_size * 0.4, $value_enc, 0, $align );
 
                     } elseif ( $type === 'image' ) {

@@ -12,6 +12,9 @@ class KSGC_Activator {
     }
 
     public static function deactivate(): void {
+        // Sans cela, la tâche de purge reste planifiée après la désactivation et
+        // WP-Cron la déclenche dans le vide à chaque échéance.
+        wp_clear_scheduled_hook( 'ksgc_cleanup_expired_pdfs' );
         flush_rewrite_rules();
     }
 

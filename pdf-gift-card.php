@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Gift Cards for WooCommerce
  * Description:       Automatically generate personalized PDF gift cards for WooCommerce orders with a Drag & Drop template editor.
- * Version:           1.1.5
+ * Version:           1.1.6
  * Author:            KafeStudio
  * Author URI:        https://kafestudio.fr
  * License:           GPL-2.0+
@@ -19,7 +19,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // ── Constantes ────────────────────────────────────────────────────────────────
-define( 'KSGC_VERSION',         '1.1.5' );
+define( 'KSGC_VERSION',         '1.1.6' );
 define( 'KSGC_PLUGIN_FILE',     __FILE__ );
 define( 'KSGC_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'KSGC_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
@@ -163,7 +163,18 @@ function ksgc_upload_dir(): string {
     $dir    = trailingslashit( $upload['basedir'] ) . 'pdf-gift-cards';
     if ( ! file_exists( $dir ) ) {
         wp_mkdir_p( $dir );
-        file_put_contents( $dir . '/.htaccess', "Options -Indexes\nDeny from all\n" );
+        // « Deny from all » seul échoue sur Apache 2.4 sans mod_access_compat :
+        // on écrit les deux syntaxes.
+        file_put_contents(
+            $dir . '/.htaccess',
+            "Options -Indexes\n" .
+            "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n" .
+            "<IfModule !mod_authz_core.c>\n    Deny from all\n</IfModule>\n"
+        );
+        // Nginx ignore .htaccess : un index.php vide empêche au moins le listage
+        // du répertoire. Les noms de fichiers sont par ailleurs tirés au hasard
+        // sur 96 bits, donc non devinables.
+        file_put_contents( $dir . '/index.php', "<?php // Silence is golden.\n" );
     }
     return $dir;
 }
@@ -187,10 +198,23 @@ function ksgc_preview_base_url(): string {
 }
 
 function ksgc_download_url( int $generated_id ): string {
-    return add_query_arg( [
+    $args = [
         'ksgc_download' => $generated_id,
-        'nonce'        => wp_create_nonce( 'ksgc_download_' . $generated_id ),
-    ], home_url() );
+        'nonce'         => wp_create_nonce( 'ksgc_download_' . $generated_id ),
+    ];
+
+    // Le nonce expire au bout de 24 h et n'est pas valable pour un acheteur
+    // invité : on joint la clé de commande, mécanisme standard de WooCommerce
+    // pour donner accès à une commande sans compte (comme la page de réception).
+    $row = KSGC_Database::get_generated( $generated_id );
+    if ( $row && $row->order_id && function_exists( 'wc_get_order' ) ) {
+        $order = wc_get_order( (int) $row->order_id );
+        if ( $order ) {
+            $args['key'] = $order->get_order_key();
+        }
+    }
+
+    return add_query_arg( $args, home_url() );
 }
 
 // ── Téléchargement sécurisé ───────────────────────────────────────────────────
@@ -199,32 +223,54 @@ add_action( 'init', function () {
 
     $generated_id = absint( $_GET['ksgc_download'] );
     $nonce        = sanitize_text_field( $_GET['nonce'] ?? '' );
-
-    if ( ! wp_verify_nonce( $nonce, 'ksgc_download_' . $generated_id ) ) {
-        wp_die( esc_html__( 'Invalid or expired link.', 'kafestudio-pdf-gift-cards' ), 403 );
-    }
-
-    if ( ! is_user_logged_in() && ! current_user_can( 'manage_woocommerce' ) ) {
-        wp_die( esc_html__( 'Access denied.', 'kafestudio-pdf-gift-cards' ), 403 );
-    }
+    $order_key    = sanitize_text_field( $_GET['key'] ?? '' );
 
     $row = KSGC_Database::get_generated( $generated_id );
     if ( ! $row || ! file_exists( $row->pdf_path ) ) {
         wp_die( esc_html__( 'File not found.', 'kafestudio-pdf-gift-cards' ), 404 );
     }
 
-    if ( ! current_user_can( 'manage_woocommerce' ) ) {
-        $order = wc_get_order( $row->order_id );
-        if ( ! $order || $order->get_customer_id() !== get_current_user_id() ) {
-            wp_die( esc_html__( 'Access denied.', 'kafestudio-pdf-gift-cards' ), 403 );
-        }
+    $order = ( $row->order_id && function_exists( 'wc_get_order' ) )
+        ? wc_get_order( (int) $row->order_id )
+        : null;
+
+    // Trois preuves d'accès possibles. Un acheteur invité n'a ni compte ni nonce
+    // valable : la clé de commande est sa seule voie, comme pour la page de
+    // réception de commande et les téléchargements WooCommerce.
+    $allowed = current_user_can( 'manage_woocommerce' );
+
+    if ( ! $allowed && $order && $order_key ) {
+        $allowed = hash_equals( $order->get_order_key(), $order_key );
+    }
+
+    if ( ! $allowed && is_user_logged_in() && $order ) {
+        $allowed = $order->get_customer_id() === get_current_user_id()
+            && wp_verify_nonce( $nonce, 'ksgc_download_' . $generated_id );
+    }
+
+    if ( ! $allowed ) {
+        wp_die( esc_html__( 'Invalid or expired link.', 'kafestudio-pdf-gift-cards' ), 403 );
     }
 
     $filename = basename( $row->pdf_path );
+
+    // Aucune sortie ne doit précéder le flux binaire, sinon le PDF est corrompu.
+    while ( ob_get_level() > 0 ) {
+        ob_end_clean();
+    }
+
     header( 'Content-Type: application/pdf' );
     header( 'Content-Disposition: inline; filename="' . $filename . '"' );
     header( 'Content-Length: ' . filesize( $row->pdf_path ) );
     header( 'Cache-Control: private, no-cache' );
+
+    // Ce handler tourne sur « init », donc aussi côté boutique où les fonctions
+    // de wp-admin ne sont pas chargées : sans ce require, WP_Filesystem() est
+    // indéfinie et la réponse se termine en erreur fatale après l'envoi des
+    // en-têtes PDF — le navigateur reçoit un fichier illisible.
+    if ( ! function_exists( 'WP_Filesystem' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+    }
     global $wp_filesystem;
     WP_Filesystem();
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Binary PDF stream

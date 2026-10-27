@@ -160,6 +160,58 @@
 .ksgc-field-chip.ksgc-chip-placed { opacity: .35; cursor: not-allowed; }
 .ksgc-chip-icon { font-size: 14px; }
 
+/* Bouton « Passer en Pro » du haut de page. La couleur du texte doit être
+   forcée : .page-title-action hérite sinon du bleu de lien de WordPress, qui
+   passait violet sur violet et rendait le libellé illisible. */
+.ksgc-pro-action,
+.ksgc-pro-action:hover,
+.ksgc-pro-action:focus,
+.ksgc-pro-action:active {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #fff;
+    box-shadow: none;
+}
+.ksgc-pro-action:hover,
+.ksgc-pro-action:focus {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #fff;
+}
+
+/* Rappel du plan en cours, au-dessus de la liste des templates. */
+.ksgc-plan-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-left: 4px solid #7c3aed;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #4c1d95;
+}
+.ksgc-plan-badge {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #7c3aed;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+.ksgc-plan-notice a {
+    margin-left: auto;
+    color: #7c3aed;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 /* Champ réservé à Pro : même gabarit que .ksgc-field-chip, mais c'est un lien
    vers l'offre et non une pastille déplaçable. */
 .ksgc-chip-locked {

@@ -247,7 +247,7 @@ class KSGC_Admin {
         ?>
         <div class="ksgc-upsell-banner">
             <div class="ksgc-upsell-inner">
-                <span class="ksgc-upsell-icon" aria-hidden="true">â­</span>
+                <span class="ksgc-upsell-icon" aria-hidden="true">⭐</span>
                 <div class="ksgc-upsell-text">
                     <strong><?php esc_html_e( 'Unlock Pro features', 'kafestudio-pdf-gift-cards' ); ?></strong>
                     <span><?php esc_html_e( 'Image fields, dedicated email, multi-page PDF, validity period, language selector & more.', 'kafestudio-pdf-gift-cards' ); ?></span>

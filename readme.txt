@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,16 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.6 — 2026-10-27 =
+* Fix: Customers who checked out as guests always got "Access denied" when clicking the download button on the order confirmation page. Downloads are now authorised by the WooCommerce order key, the same way guest order pages and WooCommerce downloads are
+* Fix: The download handler called an admin-only function, so on the shop side the PDF response ended in a fatal error after the PDF headers had already been sent — the browser received an unreadable file ("Safari cannot open the document")
+* Fix: System Information reported FPDI / FPDF and QR Code as missing even when the libraries were present, because the diagnostic ran before the autoloader was loaded
+* Fix: The language selector was offered on the free plan although the setting only applies to Pro, silently doing nothing. It is now disabled and labelled as a Pro feature
+* Fix: The "separate email" option was saved but never used anywhere. It is disabled until the feature ships
+* Fix: A field drawn across the right edge of the template wrote outside the card; very narrow fields rendered one character per line
+* Hardening: The PDF storage directory now also denies access under Apache 2.4 and blocks directory listing on Nginx
+* Housekeeping: The daily cleanup task is now unscheduled when the plugin is deactivated
+
 = 1.1.5 — 2026-10-27 =
 * Fix: The "Get Pro" button led to the agency home page instead of the subscription page, leaving no way to start a trial or subscribe from the dashboard. It now opens the Freemius checkout, where the 14-day trial starts without a credit card
 * Fix: Free plan limits were not enforced at all — image fields (site logo, product photo, QR code), the language override and the one-template cap were open to everyone. Templates and fields already in place keep working and keep generating cards; only new ones are now gated
@@ -167,6 +177,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.6 =
+Fixes gift card downloads failing for guest customers and a fatal error on the download link. Recommended for all users.
 
 = 1.1.5 =
 Fixes the non-working "Get Pro" button and restores the admin translations on the free plan. Recommended for all users.

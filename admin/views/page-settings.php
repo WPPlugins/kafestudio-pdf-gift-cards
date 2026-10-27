@@ -52,10 +52,12 @@ $s = wp_parse_args( $settings, [
                     <th><?php esc_html_e( "Email séparé pour la carte cadeau", 'kafestudio-pdf-gift-cards' ); ?></th>
                     <td>
                         <label>
-                            <input type="checkbox" id="ksgc-separate-email" <?php checked( $s['separate_email'] ); ?>>
+                            <input type="checkbox" id="ksgc-separate-email" disabled
+                                   <?php checked( $s['separate_email'] ); ?>>
                             <?php esc_html_e( "Envoyer un email dédié en plus de l'email de confirmation standard.", 'kafestudio-pdf-gift-cards' ); ?>
                         </label>
-                        <p class="description"><?php esc_html_e( "Si désactivé, le PDF est simplement joint à l'email WooCommerce standard.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                        <p class="description"><?php esc_html_e( "Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » ou « Terminée » selon le déclencheur du template).", 'kafestudio-pdf-gift-cards' ); ?></p>
+                        <p class="description"><em><?php esc_html_e( "L'email dédié n'est pas encore disponible : cette option est désactivée pour l'instant.", 'kafestudio-pdf-gift-cards' ); ?></em></p>
                     </td>
                 </tr>
             </table>
@@ -83,7 +85,8 @@ $s = wp_parse_args( $settings, [
                 <tr>
                     <th><?php esc_html_e( 'Langue', 'kafestudio-pdf-gift-cards' ); ?></th>
                     <td>
-                        <select id="ksgc-plugin-language" style="min-width:220px;">
+                        <select id="ksgc-plugin-language" style="min-width:220px;"
+                                <?php disabled( ! KSGC_License::can_change_language() ); ?>>
                             <option value="" <?php selected( $s['plugin_language'], '' ); ?>>
                                 🌐 <?php esc_html_e( 'Automatique — suit la langue de WordPress', 'kafestudio-pdf-gift-cards' ); ?>
                             </option>
@@ -96,12 +99,30 @@ $s = wp_parse_args( $settings, [
                         <p class="description">
                             <?php esc_html_e( "Langue utilisée pour l'interface de ce plugin. Si \"Automatique\", la langue de WordPress est utilisée.", 'kafestudio-pdf-gift-cards' ); ?>
                         </p>
+                        <?php if ( ! KSGC_License::can_change_language() ) : ?>
+                            <p class="description">
+                                🔒
+                                <?php esc_html_e( 'Le choix de la langue est réservé à la version Pro. La version gratuite suit la langue de WordPress.', 'kafestudio-pdf-gift-cards' ); ?>
+                                <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>" target="_blank" rel="noopener noreferrer">
+                                    <?php esc_html_e( 'Voir la version Pro →', 'kafestudio-pdf-gift-cards' ); ?>
+                                </a>
+                            </p>
+                        <?php endif; ?>
                     </td>
                 </tr>
             </table>
         </div>
 
 
+        <?php
+        // L'autoloader n'est chargé qu'à la génération d'un PDF : sans ce require,
+        // class_exists() renvoie toujours false et le diagnostic signale à tort
+        // des librairies manquantes.
+        $ksgc_autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
+        if ( file_exists( $ksgc_autoload ) ) {
+            require_once $ksgc_autoload;
+        }
+        ?>
         <div class="ksgc-settings-card">
             <h2><?php esc_html_e( 'Informations système', 'kafestudio-pdf-gift-cards' ); ?></h2>
             <table class="widefat striped" style="width:auto;">
