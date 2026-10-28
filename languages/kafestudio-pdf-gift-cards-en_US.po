@@ -548,3 +548,29 @@ msgid ""
 " l'instant."
 msgstr ""
 "The dedicated email is not available yet: this option is disabled for now."
+
+msgid "Validité : à partir de la date d'achat"
+msgstr "Validity: from the purchase date"
+
+msgid "Validité : jusqu'au 31 décembre"
+msgstr "Validity: until 31 December"
+
+msgid "La validité court à partir de la date d'achat."
+msgstr "Validity runs from the purchase date."
+
+msgid ""
+"La carte expire le 31 décembre. Requis là où la validité légale court depuis"
+" la fin de l'année d'achat, comme en Allemagne (§ 199 BGB)."
+msgstr ""
+"The card expires on 31 December. Required where the statutory validity runs "
+"from the end of the year of purchase, as in Germany (§ 199 BGB)."
+
+msgid "de l'année d'achat + %d an"
+msgid_plural "de l'année d'achat + %d ans"
+msgstr[0] "year of purchase + %d year"
+msgstr[1] "year of purchase + %d years"
+
+msgid "31 déc. de l'année d'achat + %d an"
+msgid_plural "31 déc. de l'année d'achat + %d ans"
+msgstr[0] "31 Dec of year of purchase + %d year"
+msgstr[1] "31 Dec of year of purchase + %d years"

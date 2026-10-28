@@ -560,3 +560,29 @@ msgid ""
 msgstr ""
 "De aparte e-mail is nog niet beschikbaar: deze optie is voorlopig "
 "uitgeschakeld."
+
+msgid "Validité : à partir de la date d'achat"
+msgstr "Geldigheid: vanaf de aankoopdatum"
+
+msgid "Validité : jusqu'au 31 décembre"
+msgstr "Geldigheid: tot en met 31 december"
+
+msgid "La validité court à partir de la date d'achat."
+msgstr "De geldigheid loopt vanaf de aankoopdatum."
+
+msgid ""
+"La carte expire le 31 décembre. Requis là où la validité légale court depuis"
+" la fin de l'année d'achat, comme en Allemagne (§ 199 BGB)."
+msgstr ""
+"De kaart verloopt op 31 december. Vereist waar de wettelijke geldigheid "
+"loopt vanaf het einde van het aankoopjaar, zoals in Duitsland (§ 199 BGB)."
+
+msgid "de l'année d'achat + %d an"
+msgid_plural "de l'année d'achat + %d ans"
+msgstr[0] "aankoopjaar + %d jaar"
+msgstr[1] "aankoopjaar + %d jaar"
+
+msgid "31 déc. de l'année d'achat + %d an"
+msgid_plural "31 déc. de l'année d'achat + %d ans"
+msgstr[0] "31 dec. van het aankoopjaar + %d jaar"
+msgstr[1] "31 dec. van het aankoopjaar + %d jaar"

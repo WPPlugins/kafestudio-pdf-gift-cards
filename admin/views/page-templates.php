@@ -96,7 +96,20 @@ $templates = KSGC_Database::get_templates();
                             <span class="ksgc-badge ksgc-badge-gray"><?php esc_html_e( 'Aucun', 'kafestudio-pdf-gift-cards' ); ?></span>
                         <?php endif; ?>
                     </td>
-                    <td><?php echo esc_html( $tpl->expiry_months ); ?> <?php esc_html_e( 'mois', 'kafestudio-pdf-gift-cards' ); ?></td>
+                    <td>
+                        <?php if ( ( $tpl->expiry_mode ?? 'months' ) === 'end_of_year' ) : ?>
+                            <?php
+                            $years = absint( $tpl->expiry_years ?? 3 );
+                            printf(
+                                /* translators: %d: number of full years after the year of purchase */
+                                esc_html( _n( '31 déc. de l\'année d\'achat + %d an', '31 déc. de l\'année d\'achat + %d ans', $years, 'kafestudio-pdf-gift-cards' ) ),
+                                $years
+                            );
+                            ?>
+                        <?php else : ?>
+                            <?php echo esc_html( $tpl->expiry_months ); ?> <?php esc_html_e( 'mois', 'kafestudio-pdf-gift-cards' ); ?>
+                        <?php endif; ?>
+                    </td>
                     <td><?php echo esc_html( date_i18n( 'd/m/Y', strtotime( $tpl->created_at ) ) ); ?></td>
                     <td class="ksgc-row-actions">
                         <a href="<?php echo esc_url( admin_url( 'admin.php?page=ksgc-editor&id=' . $tpl->id ) ); ?>"

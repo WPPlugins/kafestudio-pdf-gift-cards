@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,10 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.1.7 — 2026-10-28 =
+* New: Gift card validity can now end on 31 December of the year of purchase plus a chosen number of years. Several countries count the statutory validity from the end of the year of purchase rather than from the purchase date — in Germany the three-year limitation period starts on 31 December of the year of sale (§ 199 BGB), so "36 months" would expire a card bought in October two months too early
+* New: Validity in months now goes up to 60 (previously capped at 24)
+
 = 1.1.6 — 2026-10-27 =
 * Fix: Customers who checked out as guests always got "Access denied" when clicking the download button on the order confirmation page. Downloads are now authorised by the WooCommerce order key, the same way guest order pages and WooCommerce downloads are
 * Fix: The download handler called an admin-only function, so on the shop side the PDF response ended in a fatal error after the PDF headers had already been sent — the browser received an unreadable file ("Safari cannot open the document")
@@ -177,6 +181,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.7 =
+Adds validity until 31 December of the year of purchase, as required in Germany, and longer validity periods.
 
 = 1.1.6 =
 Fixes gift card downloads failing for guest customers and a fatal error on the download link. Recommended for all users.

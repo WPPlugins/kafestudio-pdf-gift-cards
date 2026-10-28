@@ -525,3 +525,27 @@ msgid ""
 "L'email dédié n'est pas encore disponible : cette option est désactivée pour"
 " l'instant."
 msgstr ""
+
+msgid "Validité : à partir de la date d'achat"
+msgstr ""
+
+msgid "Validité : jusqu'au 31 décembre"
+msgstr ""
+
+msgid "La validité court à partir de la date d'achat."
+msgstr ""
+
+msgid ""
+"La carte expire le 31 décembre. Requis là où la validité légale court depuis"
+" la fin de l'année d'achat, comme en Allemagne (§ 199 BGB)."
+msgstr ""
+
+msgid "de l'année d'achat + %d an"
+msgid_plural "de l'année d'achat + %d ans"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "31 déc. de l'année d'achat + %d an"
+msgid_plural "31 déc. de l'année d'achat + %d ans"
+msgstr[0] ""
+msgstr[1] ""

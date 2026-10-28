@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 class KSGC_Activator {
 
-    const DB_VERSION = '1.2';
+    const DB_VERSION = '1.3';
 
     public static function activate(): void {
         self::install_schema();
@@ -35,6 +35,8 @@ class KSGC_Activator {
             name varchar(255) NOT NULL,
             pdf_file_id bigint(20) unsigned NOT NULL DEFAULT 0,
             expiry_months int(11) NOT NULL DEFAULT 12,
+            expiry_mode varchar(20) NOT NULL DEFAULT 'months',
+            expiry_years int(11) NOT NULL DEFAULT 3,
             trigger_status varchar(50) NOT NULL DEFAULT 'processing',
             field_mappings longtext NOT NULL,
             created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -562,3 +562,29 @@ msgid ""
 msgstr ""
 "El correo dedicado aún no está disponible: esta opción está desactivada por "
 "ahora."
+
+msgid "Validité : à partir de la date d'achat"
+msgstr "Validez: desde la fecha de compra"
+
+msgid "Validité : jusqu'au 31 décembre"
+msgstr "Validez: hasta el 31 de diciembre"
+
+msgid "La validité court à partir de la date d'achat."
+msgstr "La validez corre desde la fecha de compra."
+
+msgid ""
+"La carte expire le 31 décembre. Requis là où la validité légale court depuis"
+" la fin de l'année d'achat, comme en Allemagne (§ 199 BGB)."
+msgstr ""
+"La tarjeta caduca el 31 de diciembre. Necesario donde la validez legal corre"
+" desde el final del año de compra, como en Alemania (§ 199 BGB)."
+
+msgid "de l'année d'achat + %d an"
+msgid_plural "de l'année d'achat + %d ans"
+msgstr[0] "año de compra + %d año"
+msgstr[1] "año de compra + %d años"
+
+msgid "31 déc. de l'année d'achat + %d an"
+msgid_plural "31 déc. de l'année d'achat + %d ans"
+msgstr[0] "31 dic. del año de compra + %d año"
+msgstr[1] "31 dic. del año de compra + %d años"

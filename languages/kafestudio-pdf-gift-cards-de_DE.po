@@ -565,3 +565,29 @@ msgid ""
 msgstr ""
 "Die separate E-Mail ist noch nicht verfügbar: Diese Option ist vorerst "
 "deaktiviert."
+
+msgid "Validité : à partir de la date d'achat"
+msgstr "Gültigkeit: ab dem Kaufdatum"
+
+msgid "Validité : jusqu'au 31 décembre"
+msgstr "Gültigkeit: bis zum 31. Dezember"
+
+msgid "La validité court à partir de la date d'achat."
+msgstr "Die Gültigkeit läuft ab dem Kaufdatum."
+
+msgid ""
+"La carte expire le 31 décembre. Requis là où la validité légale court depuis"
+" la fin de l'année d'achat, comme en Allemagne (§ 199 BGB)."
+msgstr ""
+"Der Gutschein verfällt am 31. Dezember. Erforderlich, wo die gesetzliche "
+"Gültigkeit ab dem Ende des Kaufjahres läuft, wie in Deutschland (§ 199 BGB)."
+
+msgid "de l'année d'achat + %d an"
+msgid_plural "de l'année d'achat + %d ans"
+msgstr[0] "Kaufjahr + %d Jahr"
+msgstr[1] "Kaufjahr + %d Jahre"
+
+msgid "31 déc. de l'année d'achat + %d an"
+msgid_plural "31 déc. de l'année d'achat + %d ans"
+msgstr[0] "31. Dez. des Kaufjahres + %d Jahr"
+msgstr[1] "31. Dez. des Kaufjahres + %d Jahre"

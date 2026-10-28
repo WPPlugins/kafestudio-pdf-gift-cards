@@ -155,10 +155,8 @@ class KSGC_Generator {
 
         // ── 5. Valeurs fictives ───────────────────────────────────────────────
         $current_user  = wp_get_current_user();
-        $today         = new WC_DateTime();
-        $expiry        = clone $today;
-        $expiry_months = absint( $template->expiry_months ?? 12 );
-        if ( $expiry_months ) $expiry->modify( '+' . $expiry_months . ' months' );
+        $today  = new WC_DateTime();
+        $expiry = self::expiry_date( $template, $today );
 
         $price_raw = $product->get_price();
         $price_fmt = ( $price_raw !== '' )
@@ -179,7 +177,7 @@ class KSGC_Generator {
             'beneficiary_name' => 'Marie Martin',
             'custom_message'   => 'Bon anniversaire ! Profitez de ce soin avec plaisir.',
             'purchase_date'    => $today->date_i18n( get_option( 'date_format' ) ),
-            'expiry_date'      => $expiry->date_i18n( get_option( 'date_format' ) ),
+            'expiry_date'      => $expiry ? $expiry->date_i18n( get_option( 'date_format' ) ) : '',
             'order_number'     => '#APERÇU-001',
             'voucher_code'     => 'BSPA-PREV-0000',
             'price'            => $price_fmt,
@@ -219,10 +217,11 @@ class KSGC_Generator {
         $purchase_fmt = $order_date ? $order_date->date_i18n( get_option( 'date_format' ) ) : '';
         $expiry_date  = '';
 
-        if ( $order_date && ! empty( $template->expiry_months ) ) {
-            $expiry = clone $order_date;
-            $expiry->modify( '+' . absint( $template->expiry_months ) . ' months' );
-            $expiry_date = $expiry->date_i18n( get_option( 'date_format' ) );
+        if ( $order_date ) {
+            $expiry = self::expiry_date( $template, $order_date );
+            if ( $expiry ) {
+                $expiry_date = $expiry->date_i18n( get_option( 'date_format' ) );
+            }
         }
 
         // Image produit
@@ -446,6 +445,39 @@ class KSGC_Generator {
     /**
      * Convertit #RRGGBB en [R, G, B].
      */
+    /**
+     * Date d'expiration d'une carte, selon le mode choisi sur le template.
+     *
+     * Le mode « fin d'année » existe pour les pays où la validité légale court
+     * depuis la fin de l'année d'achat et non depuis la date d'achat : en
+     * Allemagne, la prescription de trois ans (§ 195 BGB) démarre au 31 décembre
+     * de l'année de l'achat (§ 199 BGB). « 36 mois » ferait expirer un bon acheté
+     * en octobre deux mois trop tôt.
+     *
+     * @return DateTimeInterface|null null si le template ne fixe pas d'expiration.
+     */
+    private static function expiry_date( object $template, DateTimeInterface $from ): ?DateTimeInterface {
+        $mode = $template->expiry_mode ?? 'months';
+
+        if ( $mode === 'end_of_year' ) {
+            $years = absint( $template->expiry_years ?? 3 );
+            $end   = clone $from;
+            // setDate() avant setTime() : le 31 décembre à 23h59m59s.
+            $end->setDate( (int) $from->format( 'Y' ) + $years, 12, 31 );
+            $end->setTime( 23, 59, 59 );
+            return $end;
+        }
+
+        $months = absint( $template->expiry_months ?? 12 );
+        if ( ! $months ) {
+            return null;
+        }
+
+        $end = clone $from;
+        $end->modify( '+' . $months . ' months' );
+        return $end;
+    }
+
     private static function hex_to_rgb( string $hex ): array {
         $hex = ltrim( $hex, '#' );
         if ( strlen( $hex ) === 3 ) {

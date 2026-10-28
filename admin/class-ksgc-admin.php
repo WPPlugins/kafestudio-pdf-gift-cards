@@ -371,7 +371,16 @@ class KSGC_Admin {
         $name           = sanitize_text_field( $_POST['name'] ?? '' );
         $pdf_file_id    = absint( $_POST['pdf_file_id'] ?? 0 );
         $expiry_months  = absint( $_POST['expiry_months'] ?? 12 );
+        $expiry_mode    = sanitize_key( $_POST['expiry_mode'] ?? 'months' );
+        $expiry_years   = absint( $_POST['expiry_years'] ?? 3 );
         $trigger_status = sanitize_key( $_POST['trigger_status'] ?? 'processing' );
+
+        // Une valeur inattendue retomberait sur « fin d'année » dans le générateur,
+        // qui teste l'égalité stricte : on la ramène explicitement au mode par défaut.
+        if ( ! in_array( $expiry_mode, [ 'months', 'end_of_year' ], true ) ) {
+            $expiry_mode = 'months';
+        }
+        $expiry_years = max( 1, min( 5, $expiry_years ) );
         $field_mappings = wp_unslash( $_POST['field_mappings'] ?? '{}' );
 
         // Limite de templates du plan gratuit. Le verrou doit être ici : masquer le
@@ -417,6 +426,8 @@ class KSGC_Admin {
             'name'           => $name,
             'pdf_file_id'    => $pdf_file_id,
             'expiry_months'  => $expiry_months,
+            'expiry_mode'    => $expiry_mode,
+            'expiry_years'   => $expiry_years,
             'trigger_status' => $trigger_status,
             'field_mappings' => $field_mappings,
         ];

@@ -34,9 +34,25 @@
         bindGlobalListeners();
         bindSaveButton();
         bindUploadButton();
+        bindExpiryMode();
 
         if (state.pdfUrl) loadPdf(state.pdfUrl);
     });
+
+    // Les deux sélecteurs de durée occupent la même place : on montre celui qui
+    // correspond au mode choisi.
+    function bindExpiryMode() {
+        const $mode   = $('#ksgc-expiry-mode');
+        const $months = $('#ksgc-expiry-months');
+        const $years  = $('#ksgc-expiry-years');
+        if (!$mode.length) return;
+
+        $mode.on('change', function () {
+            const endOfYear = $(this).val() === 'end_of_year';
+            $months.toggle(!endOfYear);
+            $years.toggle(endOfYear);
+        });
+    }
 
     // ── Fabric Canvas ─────────────────────────────────────────────────────────
     function initCanvas() {
@@ -574,6 +590,8 @@
                 name,
                 pdf_file_id:    state.pdfFileId,
                 expiry_months:  $('#ksgc-expiry-months').val(),
+                expiry_mode:    $('#ksgc-expiry-mode').val(),
+                expiry_years:   $('#ksgc-expiry-years').val(),
                 trigger_status: $('#ksgc-trigger-status').val(),
                 field_mappings: JSON.stringify(state.fieldMappings),
             }, function (resp) {

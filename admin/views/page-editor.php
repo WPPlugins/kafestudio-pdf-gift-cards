@@ -7,6 +7,8 @@ $template    = $template_id ? KSGC_Database::get_template( $template_id ) : null
 $name           = $template ? $template->name           : '';
 $pdf_file_id    = $template ? (int) $template->pdf_file_id   : 0;
 $expiry_months  = $template ? (int) $template->expiry_months  : 12;
+$expiry_mode    = $template ? ( $template->expiry_mode ?? 'months' ) : 'months';
+$expiry_years   = $template ? (int) ( $template->expiry_years ?? 3 ) : 3;
 $trigger_status = $template ? $template->trigger_status       : 'processing';
 $field_mappings = $template ? $template->field_mappings       : '{}';
 $pdf_url        = $pdf_file_id ? wp_get_attachment_url( $pdf_file_id ) : '';
@@ -25,10 +27,35 @@ $fields = KSGC_Admin::get_available_fields();
                    class="ksgc-title-input"
                    value="<?php echo esc_attr( $name ); ?>"
                    placeholder="<?php esc_attr_e( 'Nom du template...', 'kafestudio-pdf-gift-cards' ); ?>">
-            <select id="ksgc-expiry-months" class="ksgc-select-inline">
-                <?php foreach ( [ 3, 6, 12, 18, 24 ] as $m ) : ?>
+            <select id="ksgc-expiry-mode" class="ksgc-select-inline">
+                <option value="months" <?php selected( $expiry_mode, 'months' ); ?>
+                        title="<?php esc_attr_e( "La validité court à partir de la date d'achat.", 'kafestudio-pdf-gift-cards' ); ?>">
+                    <?php esc_html_e( "Validité : à partir de la date d'achat", 'kafestudio-pdf-gift-cards' ); ?>
+                </option>
+                <option value="end_of_year" <?php selected( $expiry_mode, 'end_of_year' ); ?>
+                        title="<?php esc_attr_e( "La carte expire le 31 décembre. Requis là où la validité légale court depuis la fin de l'année d'achat, comme en Allemagne (§ 199 BGB).", 'kafestudio-pdf-gift-cards' ); ?>">
+                    <?php esc_html_e( 'Validité : jusqu\'au 31 décembre', 'kafestudio-pdf-gift-cards' ); ?>
+                </option>
+            </select>
+            <select id="ksgc-expiry-months" class="ksgc-select-inline"
+                    <?php echo $expiry_mode === 'end_of_year' ? 'style="display:none;"' : ''; ?>>
+                <?php foreach ( [ 3, 6, 12, 18, 24, 36, 48, 60 ] as $m ) : ?>
                     <option value="<?php echo absint( $m ); ?>" <?php selected( $expiry_months, $m ); ?>>
                         <?php echo absint( $m ); ?> <?php esc_html_e( 'mois de validité', 'kafestudio-pdf-gift-cards' ); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <select id="ksgc-expiry-years" class="ksgc-select-inline"
+                    <?php echo $expiry_mode === 'end_of_year' ? '' : 'style="display:none;"'; ?>>
+                <?php foreach ( [ 1, 2, 3, 4, 5 ] as $y ) : ?>
+                    <option value="<?php echo absint( $y ); ?>" <?php selected( $expiry_years, $y ); ?>>
+                        <?php
+                        printf(
+                            /* translators: %d: number of full years after the year of purchase */
+                            esc_html( _n( 'de l\'année d\'achat + %d an', 'de l\'année d\'achat + %d ans', $y, 'kafestudio-pdf-gift-cards' ) ),
+                            absint( $y )
+                        );
+                        ?>
                     </option>
                 <?php endforeach; ?>
             </select>
