@@ -549,3 +549,46 @@ msgid "31 déc. de l'année d'achat + %d an"
 msgid_plural "31 déc. de l'année d'achat + %d ans"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Date de remise"
+msgstr "Date de remise"
+
+msgid "Date de remise du cadeau"
+msgstr "Date de remise du cadeau"
+
+msgid ""
+"Proposer à l'acheteur de choisir une date de remise du cadeau (facultative)."
+msgstr ""
+"Proposer à l'acheteur de choisir une date de remise du cadeau (facultative)."
+
+msgid ""
+"Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie"
+" peut être placée sur la carte avec le champ « Date de remise »."
+msgstr ""
+"Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie"
+" peut être placée sur la carte avec le champ « Date de remise »."
+
+msgid "Label \"Date de remise\""
+msgstr "Label \"Date de remise\""
+
+msgid "Calcul de l'expiration"
+msgstr "Calcul de l'expiration"
+
+msgid ""
+"Calculer la date d'expiration à partir de la date de remise, quand "
+"l'acheteur en a choisi une."
+msgstr ""
+"Calculer la date d'expiration à partir de la date de remise, quand "
+"l'acheteur en a choisi une."
+
+msgid ""
+"Sans date de remise, la validité court à partir de la date d'achat, selon le"
+" réglage du template."
+msgstr ""
+"Sans date de remise, la validité court à partir de la date d'achat, selon le"
+" réglage du template."
+
+#. translators: %s: name of the delivery date field
+#, php-format
+msgid "La « %s » choisie n’est pas valide."
+msgstr "La « %s » choisie n’est pas valide."

@@ -588,3 +588,46 @@ msgid "31 déc. de l'année d'achat + %d an"
 msgid_plural "31 déc. de l'année d'achat + %d ans"
 msgstr[0] "31 dic. del año de compra + %d año"
 msgstr[1] "31 dic. del año de compra + %d años"
+
+msgid "Date de remise"
+msgstr "Fecha de entrega"
+
+msgid "Date de remise du cadeau"
+msgstr "Fecha de entrega del regalo"
+
+msgid ""
+"Proposer à l'acheteur de choisir une date de remise du cadeau (facultative)."
+msgstr ""
+"Permitir que el comprador elija una fecha de entrega del regalo (opcional)."
+
+msgid ""
+"Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie"
+" peut être placée sur la carte avec le champ « Date de remise »."
+msgstr ""
+"El PDF se sigue enviando al comprador justo después de la compra. La fecha "
+"elegida puede colocarse en la tarjeta con el campo «Fecha de entrega»."
+
+msgid "Label \"Date de remise\""
+msgstr "Etiqueta «Fecha de entrega»"
+
+msgid "Calcul de l'expiration"
+msgstr "Cálculo de la caducidad"
+
+msgid ""
+"Calculer la date d'expiration à partir de la date de remise, quand "
+"l'acheteur en a choisi une."
+msgstr ""
+"Calcular la fecha de caducidad a partir de la fecha de entrega cuando el "
+"comprador haya elegido una."
+
+msgid ""
+"Sans date de remise, la validité court à partir de la date d'achat, selon le"
+" réglage du template."
+msgstr ""
+"Sin fecha de entrega, la validez cuenta desde la fecha de compra, según el "
+"ajuste de la plantilla."
+
+#. translators: %s: name of the delivery date field
+#, php-format
+msgid "La « %s » choisie n’est pas valide."
+msgstr "La «%s» elegida no es válida."

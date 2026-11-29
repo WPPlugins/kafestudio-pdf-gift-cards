@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,25 @@ Yes. The PDF is automatically attached to the customer's order confirmation emai
 
 Yes. PDFs are stored in a protected, non-publicly-accessible directory. You can configure automatic deletion after a number of days (default: 365).
 
+= Can the buyer choose when the gift will be handed over? =
+
+Yes. In Settings, enable "Delivery date": the product page then shows an optional date field. The PDF is still sent to the buyer right after the purchase. The chosen date can be printed on the card with the "Delivery date" field, and the expiry date can be counted from it instead of from the purchase date.
+
+= Can I set the expiry date with my own code? =
+
+Yes, without editing the plugin. Three filters are available, each receiving the order, the order item and the template:
+
+* `ksgc_expiry_start_date` — the date the validity is counted from (delivery date or purchase date);
+* `ksgc_expiry_date` — the final expiry date of each order item (return `null` to print none);
+* `ksgc_field_values` — every value written on the card (changing `voucher_code` there only changes the printed code and QR code, not the code stored with the order).
+
+The delivery date is stored on the order item as `_pcd_delivery_date` (YYYY-MM-DD). Example — 24 months after the chosen delivery date, or after the purchase:
+
+`add_filter( 'ksgc_expiry_date', function ( $expiry, $order, $item ) {
+    $start = KSGC_Generator::delivery_date( $item ) ?: $order->get_date_created();
+    return $start ? ( clone $start )->modify( '+24 months' ) : $expiry;
+}, 10, 3 );`
+
 = Does it work with variable products? =
 
 Yes, both simple and variable WooCommerce products are supported.
@@ -120,6 +139,12 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.1.8 — 2026-11-29 =
+* New: Optional "delivery date" field on the product page (Settings › Front-office fields). The buyer still receives the PDF right after the purchase; the chosen date can be printed on the card and, if you wish, the expiry date is counted from it instead of from the purchase date
+* New: "Delivery date" field in the template editor
+* Improved: The recipient, message and delivery date now show with their labels on the order screen instead of internal keys
+* New: Developer filters `ksgc_expiry_start_date`, `ksgc_expiry_date` and `ksgc_field_values` to set the expiry date or any value of the card per order item, without editing the plugin
 
 = 1.1.7 — 2026-10-28 =
 * New: Gift card validity can now end on 31 December of the year of purchase plus a chosen number of years. Several countries count the statutory validity from the end of the year of purchase rather than from the purchase date — in Germany the three-year limitation period starts on 31 December of the year of sale (§ 199 BGB), so "36 months" would expire a card bought in October two months too early
@@ -181,6 +206,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.8 =
+Adds an optional delivery date chosen by the buyer, an expiry date counted from it, and filters to set the expiry date per order item.
 
 = 1.1.7 =
 Adds validity until 31 December of the year of purchase, as required in Germany, and longer validity periods.

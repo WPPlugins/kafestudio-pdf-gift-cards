@@ -219,6 +219,7 @@ class KSGC_Admin {
                 [ 'key' => 'beneficiary_name', 'label' => __( 'Nom du bénéficiaire',  'kafestudio-pdf-gift-cards' ), 'icon' => '🎁' ],
                 [ 'key' => 'custom_message',   'label' => __( 'Message personnalisé', 'kafestudio-pdf-gift-cards' ), 'icon' => '💬' ],
                 [ 'key' => 'purchase_date',    'label' => __( "Date d'achat",         'kafestudio-pdf-gift-cards' ), 'icon' => '📅' ],
+                [ 'key' => 'delivery_date',    'label' => __( 'Date de remise',       'kafestudio-pdf-gift-cards' ), 'icon' => '📆' ],
                 [ 'key' => 'expiry_date',      'label' => __( "Date d'expiration",    'kafestudio-pdf-gift-cards' ), 'icon' => '⏳' ],
                 [ 'key' => 'order_number',     'label' => __( 'N° de commande',       'kafestudio-pdf-gift-cards' ), 'icon' => '🔢' ],
                 [ 'key' => 'voucher_code',     'label' => __( 'Code voucher',         'kafestudio-pdf-gift-cards' ), 'icon' => '🔑' ],
@@ -490,6 +491,9 @@ class KSGC_Admin {
             'beneficiary_label' => sanitize_text_field( $_POST['beneficiary_label'] ?? 'Prénom du bénéficiaire' ),
             'message_label'     => sanitize_text_field( $_POST['message_label'] ?? 'Message personnalisé' ),
             'message_max_chars' => absint( $_POST['message_max_chars'] ?? 150 ),
+            'delivery_date_enabled' => ! empty( $_POST['delivery_date_enabled'] ),
+            'delivery_date_label'   => sanitize_text_field( wp_unslash( $_POST['delivery_date_label'] ?? '' ) ) ?: __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
+            'expiry_from_delivery'  => ! empty( $_POST['expiry_from_delivery'] ),
             'plugin_language'   => ( function( $v ) {
                 $allowed = [ '', 'en_US', 'fr_FR', 'de_DE', 'es_ES', 'nl_NL' ];
                 return in_array( $v, $allowed, true ) ? $v : 'en_US';

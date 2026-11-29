@@ -10,6 +10,8 @@ class KSGC_Woocommerce {
         add_filter( 'woocommerce_add_cart_item_data',               [ __CLASS__, 'add_cart_item_data' ], 10, 2 );
         add_filter( 'woocommerce_get_item_data',                    [ __CLASS__, 'display_cart_item_data' ], 10, 2 );
         add_action( 'woocommerce_checkout_create_order_line_item',  [ __CLASS__, 'save_order_item_meta' ], 10, 4 );
+        add_filter( 'woocommerce_order_item_display_meta_key',      [ __CLASS__, 'display_meta_key' ], 10, 2 );
+        add_filter( 'woocommerce_order_item_display_meta_value',    [ __CLASS__, 'display_meta_value' ], 10, 2 );
 
         // Déclenchement de la génération PDF.
         // Priorité 5 : WooCommerce envoie ses emails transactionnels sur ces mêmes
@@ -86,8 +88,57 @@ class KSGC_Woocommerce {
                     0 / <?php echo esc_html( $max_char ); ?> <?php esc_html_e( 'caractères', 'kafestudio-pdf-gift-cards' ); ?>
                 </span>
             </p>
+
+            <?php if ( ! empty( $settings['delivery_date_enabled'] ) ) : ?>
+                <?php [ $min, $max ] = self::delivery_date_bounds(); ?>
+                <p class="form-row form-row-wide">
+                    <label for="ksgc_delivery_date">
+                        <?php echo esc_html( $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ) ); ?>
+                        <span style="font-weight:400; color:#888;"> (<?php esc_html_e( 'optionnel', 'kafestudio-pdf-gift-cards' ); ?>)</span>
+                    </label>
+                    <input type="date"
+                           id="ksgc_delivery_date"
+                           name="ksgc_delivery_date"
+                           class="input-text"
+                           min="<?php echo esc_attr( $min ); ?>"
+                           max="<?php echo esc_attr( $max ); ?>"
+                           value="<?php echo esc_attr( self::sanitize_delivery_date( wp_unslash( $_POST['ksgc_delivery_date'] ?? '' ) ) ); ?>">
+                </p>
+            <?php endif; ?>
         </div>
         <?php
+    }
+
+    /**
+     * Bornes de la date de remise (AAAA-MM-JJ, fuseau du site) : d'aujourd'hui
+     * à un an par défaut.
+     *
+     * @return string[] [ min, max ]
+     */
+    private static function delivery_date_bounds(): array {
+        $today = new DateTimeImmutable( 'today', wp_timezone() );
+
+        /**
+         * Nombre de jours maximum entre aujourd'hui et la date de remise.
+         *
+         * @since 1.1.8
+         *
+         * @param int $days 365 par défaut.
+         */
+        $days = max( 0, (int) apply_filters( 'ksgc_delivery_date_max_days', 365 ) );
+
+        return [ $today->format( 'Y-m-d' ), $today->modify( '+' . $days . ' days' )->format( 'Y-m-d' ) ];
+    }
+
+    /**
+     * Garde une date AAAA-MM-JJ valide, sinon une chaîne vide.
+     */
+    private static function sanitize_delivery_date( $value ): string {
+        $value = sanitize_text_field( (string) $value );
+        if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) {
+            return '';
+        }
+        return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $value : '';
     }
 
     /**
@@ -117,6 +168,19 @@ class KSGC_Woocommerce {
             return false;
         }
 
+        $settings = get_option( 'ksgc_settings', [] );
+        $raw_date = sanitize_text_field( wp_unslash( $_POST['ksgc_delivery_date'] ?? '' ) );
+        if ( ! empty( $settings['delivery_date_enabled'] ) && $raw_date !== '' ) {
+            $date             = self::sanitize_delivery_date( $raw_date );
+            [ $min, $max ]    = self::delivery_date_bounds();
+            if ( $date === '' || $date < $min || $date > $max ) {
+                $label = $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' );
+                /* translators: %s: name of the delivery date field */
+                wc_add_notice( sprintf( __( 'La « %s » choisie n’est pas valide.', 'kafestudio-pdf-gift-cards' ), $label ), 'error' );
+                return false;
+            }
+        }
+
         return $passed;
     }
 
@@ -143,6 +207,13 @@ class KSGC_Woocommerce {
         $cart_item_data['_pcd_beneficiary'] = $beneficiary;
         $cart_item_data['_pcd_message']     = $message;
 
+        if ( ! empty( $settings['delivery_date_enabled'] ) ) {
+            $date = self::sanitize_delivery_date( wp_unslash( $_POST['ksgc_delivery_date'] ?? '' ) );
+            if ( $date !== '' ) {
+                $cart_item_data['_pcd_delivery_date'] = $date;
+            }
+        }
+
         return $cart_item_data;
     }
 
@@ -163,6 +234,16 @@ class KSGC_Woocommerce {
                 'value' => esc_html( $cart_item['_pcd_message'] ),
             ];
         }
+        if ( ! empty( $cart_item['_pcd_delivery_date'] ) ) {
+            $settings = $settings ?? get_option( 'ksgc_settings', [] );
+            $date     = DateTimeImmutable::createFromFormat( '!Y-m-d', $cart_item['_pcd_delivery_date'], wp_timezone() );
+            if ( $date ) {
+                $item_data[] = [
+                    'key'   => $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
+                    'value' => esc_html( wp_date( get_option( 'date_format' ), $date->getTimestamp() ) ),
+                ];
+            }
+        }
         return $item_data;
     }
 
@@ -181,6 +262,42 @@ class KSGC_Woocommerce {
         if ( ! empty( $values['_pcd_message'] ) ) {
             $item->add_meta_data( '_pcd_message', $values['_pcd_message'], true );
         }
+        if ( ! empty( $values['_pcd_delivery_date'] ) ) {
+            $item->add_meta_data( '_pcd_delivery_date', $values['_pcd_delivery_date'], true );
+        }
+    }
+
+    /**
+     * Libellés lisibles des données du cadeau sur la commande (au lieu de
+     * « pcd_delivery_date »).
+     */
+    public static function display_meta_key( $display_key, $meta ) {
+        $key = is_object( $meta ) ? ( $meta->key ?? '' ) : '';
+        if ( ! in_array( $key, [ '_pcd_beneficiary', '_pcd_message', '_pcd_delivery_date' ], true ) ) {
+            return $display_key;
+        }
+
+        $settings = get_option( 'ksgc_settings', [] );
+        switch ( $key ) {
+            case '_pcd_beneficiary':
+                return $settings['beneficiary_label'] ?? __( 'Bénéficiaire', 'kafestudio-pdf-gift-cards' );
+            case '_pcd_message':
+                return __( 'Message', 'kafestudio-pdf-gift-cards' );
+            default:
+                return $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' );
+        }
+    }
+
+    /**
+     * Date de remise au format du site sur la commande.
+     */
+    public static function display_meta_value( $display_value, $meta ) {
+        if ( ! is_object( $meta ) || ( $meta->key ?? '' ) !== '_pcd_delivery_date' ) {
+            return $display_value;
+        }
+
+        $date = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $meta->value, wp_timezone() );
+        return $date ? esc_html( wp_date( get_option( 'date_format' ), $date->getTimestamp() ) ) : $display_value;
     }
 
     // ── Génération PDF ────────────────────────────────────────────────────────

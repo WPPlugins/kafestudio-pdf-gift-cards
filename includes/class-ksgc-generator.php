@@ -177,6 +177,7 @@ class KSGC_Generator {
             'beneficiary_name' => 'Marie Martin',
             'custom_message'   => 'Bon anniversaire ! Profitez de ce soin avec plaisir.',
             'purchase_date'    => $today->date_i18n( get_option( 'date_format' ) ),
+            'delivery_date'    => $today->date_i18n( get_option( 'date_format' ) ),
             'expiry_date'      => $expiry ? $expiry->date_i18n( get_option( 'date_format' ) ) : '',
             'order_number'     => '#APERÇU-001',
             'voucher_code'     => 'BSPA-PREV-0000',
@@ -213,16 +214,45 @@ class KSGC_Generator {
         $settings     = get_option( 'ksgc_settings', [] );
 
         // Dates
+        $date_format  = get_option( 'date_format' );
         $order_date   = $order->get_date_created();
-        $purchase_fmt = $order_date ? $order_date->date_i18n( get_option( 'date_format' ) ) : '';
-        $expiry_date  = '';
+        $purchase_fmt = $order_date ? $order_date->date_i18n( $date_format ) : '';
+        $delivery     = self::delivery_date( $item );
 
-        if ( $order_date ) {
-            $expiry = self::expiry_date( $template, $order_date );
-            if ( $expiry ) {
-                $expiry_date = $expiry->date_i18n( get_option( 'date_format' ) );
-            }
+        // Point de départ de la validité : la date de remise choisie par
+        // l'acheteur si le réglage le prévoit, sinon la date d'achat.
+        $start = $order_date;
+        if ( $delivery && ( $settings['expiry_from_delivery'] ?? true ) ) {
+            $start = $delivery;
         }
+
+        /**
+         * Filtre la date à partir de laquelle la validité de la carte est calculée.
+         *
+         * @since 1.1.8
+         *
+         * @param DateTimeInterface|null $start    Date de départ (date de remise ou date d'achat).
+         * @param WC_Order               $order    Commande.
+         * @param WC_Order_Item_Product  $item     Article de commande.
+         * @param object                 $template Template associé au produit.
+         */
+        $start  = apply_filters( 'ksgc_expiry_start_date', $start, $order, $item, $template );
+        $expiry = $start instanceof DateTimeInterface ? self::expiry_date( $template, $start ) : null;
+
+        /**
+         * Filtre la date d'expiration affichée sur la carte, article par article.
+         *
+         * Renvoyer null pour ne pas afficher de date d'expiration.
+         *
+         * @since 1.1.8
+         *
+         * @param DateTimeInterface|null $expiry   Date calculée selon le réglage du template.
+         * @param WC_Order               $order    Commande.
+         * @param WC_Order_Item_Product  $item     Article de commande.
+         * @param object                 $template Template associé au produit.
+         */
+        $expiry      = apply_filters( 'ksgc_expiry_date', $expiry, $order, $item, $template );
+        $expiry_date = $expiry instanceof DateTimeInterface ? self::format_date( $expiry, $date_format ) : '';
 
         // Image produit
         $product_image_path = '';
@@ -240,12 +270,13 @@ class KSGC_Generator {
             $logo_path = get_attached_file( $logo_id ) ?: '';
         }
 
-        return [
+        $values = [
             'product_name'      => $product ? $product->get_name() : '',
             'client_name'       => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
             'beneficiary_name'  => $item->get_meta( '_pcd_beneficiary' ) ?: '',
             'custom_message'    => $item->get_meta( '_pcd_message' ) ?: '',
             'purchase_date'     => $purchase_fmt,
+            'delivery_date'     => $delivery ? self::format_date( $delivery, $date_format ) : '',
             'expiry_date'       => $expiry_date,
             'order_number'      => $order->get_order_number(),
             'voucher_code'      => $voucher_code,
@@ -254,6 +285,54 @@ class KSGC_Generator {
             'site_logo'         => $logo_path,
             'qr_code'           => '', // généré dynamiquement dans build_pdf()
         ];
+
+        /**
+         * Filtre les valeurs écrites sur la carte, article par article.
+         *
+         * Les clés sont celles des champs de l'éditeur (product_name, expiry_date…).
+         * Les champs texte attendent une chaîne déjà mise en forme. Changer
+         * voucher_code ne change que le code imprimé (et le QR code) : le code
+         * enregistré en base et dans la note de commande reste celui d'origine.
+         *
+         * @since 1.1.8
+         *
+         * @param array                 $values   Valeurs des champs.
+         * @param WC_Order              $order    Commande.
+         * @param WC_Order_Item_Product $item     Article de commande.
+         * @param object                $template Template associé au produit.
+         */
+        $filtered = apply_filters( 'ksgc_field_values', $values, $order, $item, $template );
+
+        return is_array( $filtered ) ? $filtered : $values;
+    }
+
+    /**
+     * Date de remise choisie par l'acheteur pour cet article (méta _pcd_delivery_date,
+     * au format AAAA-MM-JJ), à minuit dans le fuseau du site. null si absente ou invalide.
+     */
+    public static function delivery_date( WC_Order_Item_Product $item ): ?WC_DateTime {
+        $raw = (string) $item->get_meta( '_pcd_delivery_date' );
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $raw ) ) {
+            return null;
+        }
+
+        [ $y, $m, $d ] = array_map( 'intval', explode( '-', $raw ) );
+        if ( ! checkdate( $m, $d, $y ) ) {
+            return null;
+        }
+
+        $date = new WC_DateTime( $raw . ' 00:00:00', wp_timezone() );
+        $date->setTimezone( wp_timezone() );
+        return $date;
+    }
+
+    /**
+     * Date dans le format du site et la langue courante, quel que soit le type
+     * renvoyé par un filtre (DateTime, DateTimeImmutable ou WC_DateTime).
+     * Le jour imprimé est celui du fuseau porté par la date elle-même.
+     */
+    private static function format_date( DateTimeInterface $date, string $format ): string {
+        return (string) wp_date( $format, $date->getTimestamp(), $date->getTimezone() );
     }
 
     /**
@@ -461,10 +540,12 @@ class KSGC_Generator {
 
         if ( $mode === 'end_of_year' ) {
             $years = absint( $template->expiry_years ?? 3 );
-            $end   = clone $from;
+            // Résultat de chaque appel conservé : un filtre peut fournir une
+            // DateTimeImmutable, dont les méthodes renvoient une nouvelle date.
             // setDate() avant setTime() : le 31 décembre à 23h59m59s.
-            $end->setDate( (int) $from->format( 'Y' ) + $years, 12, 31 );
-            $end->setTime( 23, 59, 59 );
+            $end = clone $from;
+            $end = $end->setDate( (int) $from->format( 'Y' ) + $years, 12, 31 );
+            $end = $end->setTime( 23, 59, 59 );
             return $end;
         }
 
@@ -474,8 +555,8 @@ class KSGC_Generator {
         }
 
         $end = clone $from;
-        $end->modify( '+' . $months . ' months' );
-        return $end;
+        $end = $end->modify( '+' . $months . ' months' );
+        return $end ?: null;
     }
 
     private static function hex_to_rgb( string $hex ): array {

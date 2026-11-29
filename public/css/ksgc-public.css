@@ -73,3 +73,15 @@
 /* Section PDF dans Mon compte */
 .ksgc-gift-section { margin-top: 24px; }
 .ksgc-gift-section h2 { font-size: 16px; margin-bottom: 12px; }
+
+.ksgc-gift-fields input[type="date"] {
+    border-color: #f0d5b8 !important;
+    background: #fff !important;
+    max-width: 220px;
+}
+
+.ksgc-gift-fields input[type="date"]:focus {
+    border-color: #c8a882 !important;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(200, 168, 130, .25);
+}

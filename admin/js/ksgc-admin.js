@@ -148,6 +148,9 @@
                 beneficiary_label:  $('#ksgc-beneficiary-label').val(),
                 message_label:      $('#ksgc-message-label').val(),
                 message_max_chars:  $('#ksgc-message-max-chars').val(),
+                delivery_date_enabled: $('#ksgc-delivery-date-enabled').is(':checked') ? 1 : 0,
+                delivery_date_label:   $('#ksgc-delivery-date-label').val(),
+                expiry_from_delivery:  $('#ksgc-expiry-from-delivery').is(':checked') ? 1 : 0,
                 plugin_language:    langAfter,
             }, function (resp) {
                 if (resp.success) {

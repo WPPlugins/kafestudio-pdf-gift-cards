@@ -8,6 +8,9 @@ $s = wp_parse_args( $settings, [
     'beneficiary_label' => 'Prénom du bénéficiaire',
     'message_label'     => 'Message personnalisé',
     'message_max_chars' => 150,
+    'delivery_date_enabled' => false,
+    'delivery_date_label'   => __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
+    'expiry_from_delivery'  => true,
     'plugin_language'   => '',
 ] );
 ?>
@@ -39,6 +42,32 @@ $s = wp_parse_args( $settings, [
                     <td>
                         <input type="number" id="ksgc-message-max-chars" value="<?php echo esc_attr( $s['message_max_chars'] ); ?>" min="50" max="500" class="small-text">
                         <span><?php esc_html_e( 'caractères maximum', 'kafestudio-pdf-gift-cards' ); ?></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Date de remise', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" id="ksgc-delivery-date-enabled" <?php checked( $s['delivery_date_enabled'] ); ?>>
+                            <?php esc_html_e( "Proposer à l'acheteur de choisir une date de remise du cadeau (facultative).", 'kafestudio-pdf-gift-cards' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( "Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie peut être placée sur la carte avec le champ « Date de remise ».", 'kafestudio-pdf-gift-cards' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Label "Date de remise"', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="text" id="ksgc-delivery-date-label" value="<?php echo esc_attr( $s['delivery_date_label'] ); ?>" class="regular-text">
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( "Calcul de l'expiration", 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" id="ksgc-expiry-from-delivery" <?php checked( $s['expiry_from_delivery'] ); ?>>
+                            <?php esc_html_e( "Calculer la date d'expiration à partir de la date de remise, quand l'acheteur en a choisi une.", 'kafestudio-pdf-gift-cards' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( "Sans date de remise, la validité court à partir de la date d'achat, selon le réglage du template.", 'kafestudio-pdf-gift-cards' ); ?></p>
                     </td>
                 </tr>
             </table>

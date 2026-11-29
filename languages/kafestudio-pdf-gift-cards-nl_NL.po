@@ -586,3 +586,48 @@ msgid "31 déc. de l'année d'achat + %d an"
 msgid_plural "31 déc. de l'année d'achat + %d ans"
 msgstr[0] "31 dec. van het aankoopjaar + %d jaar"
 msgstr[1] "31 dec. van het aankoopjaar + %d jaar"
+
+msgid "Date de remise"
+msgstr "Overhandigingsdatum"
+
+msgid "Date de remise du cadeau"
+msgstr "Datum van overhandiging"
+
+msgid ""
+"Proposer à l'acheteur de choisir une date de remise du cadeau (facultative)."
+msgstr ""
+"De koper een datum laten kiezen waarop het cadeau wordt overhandigd "
+"(optioneel)."
+
+msgid ""
+"Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie"
+" peut être placée sur la carte avec le champ « Date de remise »."
+msgstr ""
+"De pdf wordt nog steeds direct na de aankoop naar de koper gestuurd. De "
+"gekozen datum kan met het veld ‘Overhandigingsdatum’ op de kaart worden "
+"geplaatst."
+
+msgid "Label \"Date de remise\""
+msgstr "Label ‘Overhandigingsdatum’"
+
+msgid "Calcul de l'expiration"
+msgstr "Berekening van de vervaldatum"
+
+msgid ""
+"Calculer la date d'expiration à partir de la date de remise, quand "
+"l'acheteur en a choisi une."
+msgstr ""
+"De vervaldatum berekenen vanaf de overhandigingsdatum als de koper er een "
+"heeft gekozen."
+
+msgid ""
+"Sans date de remise, la validité court à partir de la date d'achat, selon le"
+" réglage du template."
+msgstr ""
+"Zonder overhandigingsdatum loopt de geldigheid vanaf de aankoopdatum, "
+"volgens de instelling van de sjabloon."
+
+#. translators: %s: name of the delivery date field
+#, php-format
+msgid "La « %s » choisie n’est pas valide."
+msgstr "De gekozen ‘%s’ is niet geldig."

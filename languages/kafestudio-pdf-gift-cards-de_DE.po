@@ -591,3 +591,47 @@ msgid "31 déc. de l'année d'achat + %d an"
 msgid_plural "31 déc. de l'année d'achat + %d ans"
 msgstr[0] "31. Dez. des Kaufjahres + %d Jahr"
 msgstr[1] "31. Dez. des Kaufjahres + %d Jahre"
+
+msgid "Date de remise"
+msgstr "Übergabedatum"
+
+msgid "Date de remise du cadeau"
+msgstr "Übergabedatum des Geschenks"
+
+msgid ""
+"Proposer à l'acheteur de choisir une date de remise du cadeau (facultative)."
+msgstr ""
+"Den Käufer ein Übergabedatum für das Geschenk wählen lassen (optional)."
+
+msgid ""
+"Le PDF est toujours envoyé à l'acheteur juste après l'achat. La date choisie"
+" peut être placée sur la carte avec le champ « Date de remise »."
+msgstr ""
+"Das PDF wird weiterhin direkt nach dem Kauf an den Käufer gesendet. Das "
+"gewählte Datum kann mit dem Feld „Übergabedatum“ auf die Karte gesetzt "
+"werden."
+
+msgid "Label \"Date de remise\""
+msgstr "Bezeichnung „Übergabedatum“"
+
+msgid "Calcul de l'expiration"
+msgstr "Berechnung des Ablaufdatums"
+
+msgid ""
+"Calculer la date d'expiration à partir de la date de remise, quand "
+"l'acheteur en a choisi une."
+msgstr ""
+"Das Ablaufdatum ab dem Übergabedatum berechnen, wenn der Käufer eines "
+"gewählt hat."
+
+msgid ""
+"Sans date de remise, la validité court à partir de la date d'achat, selon le"
+" réglage du template."
+msgstr ""
+"Ohne Übergabedatum gilt die Gültigkeit ab dem Kaufdatum, gemäß der "
+"Einstellung der Vorlage."
+
+#. translators: %s: name of the delivery date field
+#, php-format
+msgid "La « %s » choisie n’est pas valide."
+msgstr "Das gewählte „%s“ ist ungültig."
