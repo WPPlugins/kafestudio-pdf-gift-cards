@@ -572,19 +572,46 @@ class KSGC_Admin {
     }
 
     /**
-     * Retourne la liste des produits publiés (pour la modal d'aperçu).
+     * Arguments de wc_get_products() pour les produits qu'on peut associer à un template.
+     *
+     * Tous les types de produits (simples, variables, réservations…) et tous les statuts
+     * d'un produit pas encore supprimé : un produit peut être préparé en brouillon ou en
+     * privé avant sa mise en ligne. Les variations ne sont pas listées : l'association se
+     * fait sur le produit parent.
+     *
+     * Filtres :
+     * - `ksgc_association_product_statuses` : statuts listés ;
+     * - `ksgc_association_product_types` : types listés (tableau vide = tous les types).
+     */
+    public static function association_product_query(): array {
+        $statuses = (array) apply_filters(
+            'ksgc_association_product_statuses',
+            [ 'publish', 'future', 'draft', 'pending', 'private' ]
+        );
+        $types = (array) apply_filters( 'ksgc_association_product_types', [] );
+
+        $args = [
+            'limit'   => -1,
+            'status'  => $statuses,
+            'orderby' => 'title',
+            'order'   => 'ASC',
+        ];
+        if ( $types ) {
+            $args['type'] = $types;
+        }
+        return $args;
+    }
+
+    /**
+     * Retourne la liste des produits associables (pour la modal d'aperçu).
      */
     public static function ajax_get_products(): void {
         self::verify_nonce();
 
         $search = sanitize_text_field( $_POST['search'] ?? '' );
 
-        $args = [
-            'status'  => 'publish',
-            'limit'   => 60,
-            'orderby' => 'title',
-            'order'   => 'ASC',
-        ];
+        $args = self::association_product_query();
+        $args['limit'] = 60;
         if ( $search ) $args['s'] = $search;
 
         $products = wc_get_products( $args );

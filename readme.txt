@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.8
+Stable tag: 1.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,14 @@ The delivery date is stored on the order item as `_pcd_delivery_date` (YYYY-MM-D
 
 Yes, both simple and variable WooCommerce products are supported.
 
+= Can I associate a product that is not published yet? =
+
+Yes. The Associations screen lists draft, private, pending and scheduled products too, with their status. The template stays associated when you publish the product.
+
+= Which product types can I associate? =
+
+All of them, including bookable products from WooCommerce Bookings. Variations are not listed one by one: associate the variable product and every variation uses its template. To list fewer types, use the `ksgc_association_product_types` filter, for example `add_filter( 'ksgc_association_product_types', fn() => [ 'simple', 'variable' ] );`.
+
 = Is it compatible with WooCommerce HPOS? =
 
 Yes, the plugin fully supports WooCommerce High Performance Order Storage (HPOS / custom order tables).
@@ -139,6 +147,11 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.1.9 — 2026-12-04 =
+* Fix: The Associations screen only listed published simple and variable products. Draft, private, pending and scheduled products are now listed too, with their status, so a gift card product can be prepared before it goes live
+* Fix: Products of other types — such as WooCommerce Bookings bookable products — were missing from the Associations screen and from the preview product picker
+* New: Developer filters `ksgc_association_product_statuses` and `ksgc_association_product_types` to choose which products are listed
 
 = 1.1.8 — 2026-11-29 =
 * New: Optional "delivery date" field on the product page (Settings › Front-office fields). The buyer still receives the PDF right after the purchase; the chosen date can be printed on the card and, if you wish, the expiry date is counted from it instead of from the purchase date
@@ -206,6 +219,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.9 =
+Draft, private and bookable products can now be associated with a template. Recommended if your Associations screen looks empty.
 
 = 1.1.8 =
 Adds an optional delivery date chosen by the buyer, an expiry date counted from it, and filters to set the expiry date per order item.

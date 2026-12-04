@@ -4,14 +4,9 @@ defined( 'ABSPATH' ) || exit;
 $templates    = KSGC_Database::get_templates();
 $associations = KSGC_Database::get_all_associations();
 
-// Récupérer tous les produits WooCommerce
-$products = wc_get_products( [
-    'limit'   => -1,
-    'status'  => 'publish',
-    'orderby' => 'title',
-    'order'   => 'ASC',
-    'type'    => [ 'simple', 'variable' ],
-] );
+// Récupérer les produits WooCommerce : tous les types (réservations comprises)
+// et les produits pas encore en ligne, pour pouvoir les préparer avant publication.
+$products = wc_get_products( KSGC_Admin::association_product_query() );
 
 // Grouper par catégorie
 $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] );
@@ -96,7 +91,15 @@ $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] )
                 <td><input type="checkbox" class="ksgc-row-check" data-product-id="<?php echo esc_attr( $pid ); ?>"></td>
                 <td class="ksgc-thumb"><?php echo $thumb; // phpcs:ignore ?></td>
                 <td>
-                    <strong><?php echo esc_html( $product->get_name() ); ?></strong><br>
+                    <strong><?php echo esc_html( $product->get_name() ); ?></strong>
+                    <?php
+                    $ksgc_status = $product->get_status();
+                    if ( 'publish' !== $ksgc_status ) :
+                        $ksgc_status_obj = get_post_status_object( $ksgc_status );
+                        ?>
+                        <span class="ksgc-badge ksgc-badge-orange"><?php echo esc_html( $ksgc_status_obj ? $ksgc_status_obj->label : $ksgc_status ); ?></span>
+                    <?php endif; ?>
+                    <br>
                     <small style="color:#888;"><?php echo esc_html( $product->get_sku() ? 'Ref. ' . $product->get_sku() : '#' . $pid ); ?></small>
                 </td>
                 <td><?php echo wp_kses_post( $cats ); ?></td>
