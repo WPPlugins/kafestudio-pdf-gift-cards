@@ -8,40 +8,45 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 $vendor = __DIR__;
 
-// ── 1. FPDF (classe de base pour FPDI) ────────────────────────────────────────
-$fpdf_file = $vendor . '/fpdf/fpdf/fpdf.php';
-if ( ! class_exists( 'FPDF', false ) && file_exists( $fpdf_file ) ) {
-    // Les fichiers de polices sont dans le même dossier que fpdf.php
-    // (pas dans un sous-dossier font/) — on corrige le chemin avant le chargement.
-    if ( ! defined( 'FPDF_FONTPATH' ) ) {
-        define( 'FPDF_FONTPATH', dirname( $fpdf_file ) . DIRECTORY_SEPARATOR );
-    }
-    require_once $fpdf_file;
+// ── 1. tFPDF (FPDF avec polices TrueType Unicode, classe de base pour FPDI) ──
+// Les polices de base (Helvetica, Times, Courier) sont dans tfpdf/font/ :
+// la classe KSGC_Pdf y pointe elle-même, sans dépendre de FPDF_FONTPATH.
+$tfpdf_file = $vendor . '/tfpdf/tfpdf.php';
+if ( ! class_exists( 'tFPDF', false ) && file_exists( $tfpdf_file ) ) {
+    require_once $tfpdf_file;
+}
+if ( ! class_exists( 'TTFontFile', false ) && file_exists( $vendor . '/tfpdf/font/unifont/ttfonts.php' ) ) {
+    require_once $vendor . '/tfpdf/font/unifont/ttfonts.php';
 }
 
-// ── 2. FPDI (autoloader officiel + chargement immédiat de la classe principale) ──
+// ── 2. FPDI, variante tFPDF (autoloader officiel + chargement immédiat) ──────
 $fpdi_autoload = $vendor . '/setasign/fpdi/src/autoload.php';
 if ( file_exists( $fpdi_autoload ) ) {
     require_once $fpdi_autoload;
-    // Charger explicitement Fpdi.php pour que class_exists(..., false) soit fiable
-    $fpdi_main = $vendor . '/setasign/fpdi/src/Fpdi.php';
-    if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) && file_exists( $fpdi_main ) ) {
+    // Charger explicitement la classe pour que class_exists(..., false) soit fiable
+    $fpdi_main = $vendor . '/setasign/fpdi/src/Tfpdf/Fpdi.php';
+    if ( class_exists( 'tFPDF', false ) && ! class_exists( 'setasign\Fpdi\Tfpdf\Fpdi', false ) && file_exists( $fpdi_main ) ) {
         require_once $fpdi_main;
     }
 }
 
-// ── 3. chillerlan/php-qrcode (PSR-4 autoloader) ──────────────────────────────
-$qr_src = $vendor . '/chillerlan/php-qrcode/src';
-if ( ! class_exists( 'chillerlan\\QRCode\\QRCode', false ) && is_dir( $qr_src ) ) {
-    spl_autoload_register( function ( string $class ) use ( $qr_src ): void {
-        $prefix = 'chillerlan\\QRCode\\';
-        if ( strncmp( $class, $prefix, strlen( $prefix ) ) !== 0 ) {
+// ── 3. chillerlan/php-qrcode et chillerlan/php-settings-container (PSR-4) ────
+$chillerlan = [
+    'chillerlan\\QRCode\\'   => $vendor . '/chillerlan/php-qrcode/src',
+    'chillerlan\\Settings\\' => $vendor . '/chillerlan/php-settings-container/src',
+];
+if ( ! class_exists( 'chillerlan\\QRCode\\QRCode', false ) ) {
+    spl_autoload_register( function ( string $class ) use ( $chillerlan ): void {
+        foreach ( $chillerlan as $prefix => $dir ) {
+            if ( strncmp( $class, $prefix, strlen( $prefix ) ) !== 0 ) {
+                continue;
+            }
+            $relative = str_replace( '\\', DIRECTORY_SEPARATOR, substr( $class, strlen( $prefix ) ) );
+            $file     = $dir . DIRECTORY_SEPARATOR . $relative . '.php';
+            if ( file_exists( $file ) ) {
+                require_once $file;
+            }
             return;
-        }
-        $relative = str_replace( '\\', DIRECTORY_SEPARATOR, substr( $class, strlen( $prefix ) ) );
-        $file = $qr_src . DIRECTORY_SEPARATOR . $relative . '.php';
-        if ( file_exists( $file ) ) {
-            require_once $file;
         }
     } );
 }

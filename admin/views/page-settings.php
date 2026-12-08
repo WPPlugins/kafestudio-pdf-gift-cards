@@ -161,9 +161,9 @@ $s = wp_parse_args( $settings, [
                         <td><?php echo esc_html( KSGC_VERSION ); ?></td>
                     </tr>
                     <tr>
-                        <th>FPDI / FPDF</th>
+                        <th>FPDI / tFPDF</th>
                         <td>
-                            <?php if ( class_exists( 'setasign\Fpdi\Fpdi' ) ) : ?>
+                            <?php if ( class_exists( 'setasign\Fpdi\Tfpdf\Fpdi' ) && class_exists( 'TTFontFile' ) ) : ?>
                                 <span style="color:#00a32a;">✓ Installé</span>
                             <?php else : ?>
                                 <span style="color:#d63638;">✗ Manquant</span>

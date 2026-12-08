@@ -103,7 +103,7 @@ $templates = KSGC_Database::get_templates();
                             printf(
                                 /* translators: %d: number of full years after the year of purchase */
                                 esc_html( _n( '31 déc. de l\'année d\'achat + %d an', '31 déc. de l\'année d\'achat + %d ans', $years, 'kafestudio-pdf-gift-cards' ) ),
-                                $years
+                                (int) $years
                             );
                             ?>
                         <?php else : ?>

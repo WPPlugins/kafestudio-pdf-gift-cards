@@ -1,11 +1,10 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-use setasign\Fpdi\Fpdi;
-
 /**
  * Moteur de génération PDF.
- * Utilise FPDI (pour importer le template PDF existant) + FPDF (pour écrire par-dessus).
+ * Utilise FPDI (pour importer le template PDF existant) + tFPDF (pour écrire par-dessus),
+ * via KSGC_Pdf.
  */
 class KSGC_Generator {
 
@@ -19,16 +18,9 @@ class KSGC_Generator {
     public static function generate( int $order_id, int $order_item_id ): int|WP_Error {
 
         // ── 1. Charger les dépendances (lazy — une seule fois) ────────────────
-        $autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
-        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
-            if ( ! file_exists( $autoload ) ) {
-                return new WP_Error( 'fpdi_missing', 'Vendor manquant : ' . $autoload . ' introuvable.' );
-            }
-            require_once $autoload;
-        }
-
-        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
-            return new WP_Error( 'fpdi_missing', 'FPDI n\'a pas pu être chargé depuis vendor/autoload.php.' );
+        $loaded = self::load_engine();
+        if ( is_wp_error( $loaded ) ) {
+            return $loaded;
         }
 
         // ── 2. Récupérer la commande et la ligne ──────────────────────────────
@@ -130,13 +122,9 @@ class KSGC_Generator {
     public static function preview( int $template_id, int $product_id, ?array $field_mappings_override = null ): string|WP_Error {
 
         // ── 1. Dépendances ────────────────────────────────────────────────────
-        $autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
-        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
-            if ( ! file_exists( $autoload ) ) return new WP_Error( 'fpdi_missing', 'Vendor manquant.' );
-            require_once $autoload;
-        }
-        if ( ! class_exists( 'setasign\Fpdi\Fpdi', false ) ) {
-            return new WP_Error( 'fpdi_missing', "FPDI n'a pas pu être chargé." );
+        $loaded = self::load_engine();
+        if ( is_wp_error( $loaded ) ) {
+            return $loaded;
         }
 
         // ── 2. Template ───────────────────────────────────────────────────────
@@ -198,6 +186,27 @@ class KSGC_Generator {
         // Le contrôleur AJAX encode en base64 ; le JS crée un Blob côté client.
         // On évite ainsi tout problème d'accès HTTP aux fichiers temporaires.
         return $output;
+    }
+
+    /**
+     * Charge les bibliothèques PDF de vendor/ (une seule fois, à la demande).
+     *
+     * @return true|WP_Error
+     */
+    public static function load_engine(): bool|WP_Error {
+        if ( ! class_exists( 'setasign\Fpdi\Tfpdf\Fpdi', false ) ) {
+            $autoload = KSGC_PLUGIN_DIR . 'vendor/autoload.php';
+            if ( ! file_exists( $autoload ) ) {
+                return new WP_Error( 'fpdi_missing', 'Vendor manquant : ' . $autoload . ' introuvable.' );
+            }
+            require_once $autoload;
+        }
+
+        if ( ! class_exists( 'setasign\Fpdi\Tfpdf\Fpdi', false ) || ! class_exists( 'TTFontFile', false ) ) {
+            return new WP_Error( 'fpdi_missing', "FPDI / tFPDF n'ont pas pu être chargés depuis vendor/autoload.php." );
+        }
+
+        return true;
     }
 
     /**
@@ -359,7 +368,7 @@ class KSGC_Generator {
      */
     private static function build_pdf( string $source_pdf, array $mappings, array $values ): string|WP_Error {
         try {
-            $pdf = new Fpdi();
+            $pdf = new KSGC_Pdf();
 
             // Désactiver le saut de page automatique de FPDF.
             // Par défaut FPDF crée une nouvelle page si Cell() dépasse le seuil de
@@ -398,19 +407,31 @@ class KSGC_Generator {
                             $value = html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES, 'UTF-8' );
                         }
 
-                        $font_name  = $field['font']   ?? 'helvetica';
+                        $font_name  = strtolower( (string) ( $field['font'] ?? 'helvetica' ) );
                         $font_size  = absint( $field['size']  ?? 12 );
                         $color      = self::hex_to_rgb( $field['color'] ?? '#000000' );
                         $align      = strtoupper( $field['align'] ?? 'L' );
                         $bold       = ! empty( $field['bold'] ) ? 'B' : '';
                         $italic     = ! empty( $field['italic'] ) ? 'I' : '';
 
-                        // FPDF : police en majuscule, encodage WinAnsi (CP1252)
                         $font_map = [ 'helvetica' => 'Helvetica', 'times' => 'Times', 'courier' => 'Courier' ];
-                        $fpdf_font = $font_map[ strtolower( $font_name ) ] ?? 'Helvetica';
-                        $value_enc = self::to_pdf_encoding( $value );
+                        if ( ! isset( $font_map[ $font_name ] ) ) {
+                            $font_name = 'helvetica';
+                        }
+                        $value = self::normalize_text( (string) $value );
 
-                        $pdf->SetFont( $fpdf_font, $bold . $italic, $font_size );
+                        // Polices de base : encodage WinAnsi (CP1252). Un texte qui en
+                        // sort (ő, ł, č, grec, cyrillique…) passe par la police TrueType
+                        // correspondante ; sinon ces lettres sortaient en « ? ».
+                        $unicode = self::needs_unicode_font( $value ) ? self::unicode_font( $pdf, $font_name, $bold . $italic ) : null;
+                        if ( $unicode ) {
+                            $pdf->SetFont( $unicode, $bold . $italic, $font_size );
+                            $value_enc = $value;
+                        } else {
+                            $pdf->SetFont( $font_map[ $font_name ], $bold . $italic, $font_size );
+                            $value_enc = self::to_pdf_encoding( $value );
+                        }
+
                         $pdf->SetTextColor( $color[0], $color[1], $color[2] );
                         $pdf->SetXY( $x, $y );
 
@@ -429,20 +450,20 @@ class KSGC_Generator {
 
                     } elseif ( $type === 'image' ) {
 
-                        $img_path = '';
+                        $h = ( $field['height'] ?? $field['width'] ?? 0.2 ) * $size['height'];
 
                         if ( $key === 'qr_code' ) {
-                            $img_path = self::generate_qr( $values['voucher_code'] ?? '' );
-                        } else {
-                            $img_path = $values[ $key ] ?? '';
+                            $code = (string) ( $values['voucher_code'] ?? '' );
+                            $png  = self::generate_qr( $code );
+                            if ( $png !== '' ) {
+                                $pdf->png_from_string( $png, md5( $code ), $x, $y, $w, $h );
+                            }
+                            continue;
                         }
 
+                        $img_path = $values[ $key ] ?? '';
                         if ( $img_path && file_exists( $img_path ) ) {
-                            $h = ( $field['height'] ?? $field['width'] ?? 0.2 ) * $size['height'];
-                            $pdf->Image( $img_path, $x, $y, $w, $h, '', '', '', false, 150 );
-                            if ( $key === 'qr_code' ) {
-                                wp_delete_file( $img_path ); // cleanup temp QR PNG
-                            }
+                            $pdf->Image( $img_path, $x, $y, $w, $h );
                         }
                     }
                 }
@@ -456,8 +477,9 @@ class KSGC_Generator {
     }
 
     /**
-     * Génère un QR code et retourne le chemin du fichier temporaire.
-     * Utilise chillerlan/php-qrcode (inclus dans vendor/chillerlan/php-qrcode).
+     * Génère un QR code et retourne le contenu binaire du PNG ('' en cas d'échec).
+     * Utilise chillerlan/php-qrcode (vendor/chillerlan/php-qrcode) ; aucun
+     * fichier n'est écrit.
      */
     private static function generate_qr( string $content ): string {
         if ( empty( $content ) ) return '';
@@ -467,10 +489,6 @@ class KSGC_Generator {
         }
 
         try {
-            $tmp_base = tempnam( sys_get_temp_dir(), 'ksgc_qr' );
-            $tmp      = $tmp_base . '.png';
-            wp_delete_file( $tmp_base ); // remove empty base file created by tempnam
-
             $options = new \chillerlan\QRCode\QROptions( [
                 'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
                 'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_M,
@@ -478,9 +496,9 @@ class KSGC_Generator {
                 'imageBase64'=> false,
             ] );
 
-            ( new \chillerlan\QRCode\QRCode( $options ) )->render( $content, $tmp );
+            $png = ( new \chillerlan\QRCode\QRCode( $options ) )->render( $content );
 
-            return file_exists( $tmp ) ? $tmp : '';
+            return is_string( $png ) && str_starts_with( $png, "\x89PNG" ) ? $png : '';
         } catch ( \Throwable $e ) {
             return '';
         }
@@ -498,6 +516,105 @@ class KSGC_Generator {
         $converted = @mb_convert_encoding( $value, 'Windows-1252', 'UTF-8' );
 
         return is_string( $converted ) ? $converted : $value;
+    }
+
+    /**
+     * UTF-8 valide et composé (NFC) : « o » suivi d'un double accent aigu
+     * combinant devient « ő », que la police sait afficher.
+     */
+    private static function normalize_text( string $value ): string {
+        $value = mb_scrub( $value, 'UTF-8' );
+
+        if ( class_exists( 'Normalizer' ) ) {
+            $normalized = Normalizer::normalize( $value, Normalizer::FORM_C );
+            if ( is_string( $normalized ) ) {
+                $value = $normalized;
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * Le texte contient-il un caractère absent de CP1252, donc des polices de base ?
+     *
+     * Un texte qui tient en CP1252 garde la police de base : les cartes déjà
+     * en service ne changent pas d'un pixel.
+     */
+    private static function needs_unicode_font( string $value ): bool {
+        /**
+         * Force la police TrueType pour tous les textes, même ceux que les
+         * polices de base savent écrire. Utile avec une police personnalisée
+         * (filtre ksgc_unicode_fonts) pour garder la même police partout.
+         *
+         * @since 1.2.0
+         *
+         * @param bool $always Faux par défaut.
+         */
+        if ( apply_filters( 'ksgc_always_unicode_font', false ) ) {
+            return true;
+        }
+
+        $converted = @mb_convert_encoding( $value, 'Windows-1252', 'UTF-8' );
+
+        return ! is_string( $converted ) || mb_convert_encoding( $converted, 'UTF-8', 'Windows-1252' ) !== $value;
+    }
+
+    /**
+     * Déclare dans le document la police TrueType qui remplace une police de
+     * base et renvoie son nom de famille, ou null si elle est indisponible
+     * (le texte repart alors en police de base).
+     *
+     * Par défaut : Liberation Sans, Serif et Mono (SIL Open Font License 1.1),
+     * dont les chasses sont celles d'Helvetica, Times et Courier : un nom
+     * hongrois occupe la même largeur et garde la mise en page du modèle.
+     */
+    private static function unicode_font( KSGC_Pdf $pdf, string $font, string $style ): ?string {
+        static $fonts = null;
+
+        if ( $fonts === null ) {
+            $dir      = KSGC_PLUGIN_DIR . 'fonts/liberation/';
+            $families = [ 'helvetica' => 'LiberationSans', 'times' => 'LiberationSerif', 'courier' => 'LiberationMono' ];
+            $defaults = [];
+            foreach ( $families as $key => $file ) {
+                $defaults[ $key ] = [
+                    ''   => $dir . $file . '-Regular.ttf',
+                    'B'  => $dir . $file . '-Bold.ttf',
+                    'I'  => $dir . $file . '-Italic.ttf',
+                    'BI' => $dir . $file . '-BoldItalic.ttf',
+                ];
+            }
+
+            /**
+             * Filtre les polices TrueType utilisées pour les textes que les
+             * polices de base ne savent pas écrire (ő, ł, č, ș, grec, cyrillique…).
+             *
+             * Tableau [ police de l'éditeur => [ style => chemin absolu d'un .ttf ] ] ;
+             * polices de l'éditeur : helvetica, times, courier ; styles : '' (normal),
+             * 'B', 'I', 'BI'. Un style absent retombe sur le style normal. Seules
+             * les polices à contours TrueType (.ttf) sont acceptées.
+             *
+             * @since 1.2.0
+             *
+             * @param array $defaults Polices Liberation livrées avec le plugin.
+             */
+            $fonts = apply_filters( 'ksgc_unicode_fonts', $defaults );
+            $fonts = is_array( $fonts ) ? $fonts : $defaults;
+        }
+
+        $file = $fonts[ $font ][ $style ] ?? $fonts[ $font ][''] ?? '';
+        if ( ! is_string( $file ) || $file === '' || ! is_readable( $file ) ) {
+            return null;
+        }
+
+        $family = 'ksgc-' . $font;
+        try {
+            $pdf->AddFont( $family, $style, $file, true );
+        } catch ( \Throwable $e ) {
+            return null;
+        }
+
+        return $family;
     }
 
     /**

@@ -2,9 +2,9 @@
 Contributors: fabiendst, kafestudio
 Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.9
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,13 @@ French, English, German (Deutsch), Spanish (Espanol), Dutch (Nederlands)
 * WooCommerce 8.0+
 * PHP 8.0+
 
+= Bundled libraries and fonts =
+
+* [FPDI](https://www.setasign.com/products/fpdi/about/) by Setasign — MIT
+* [tFPDF](http://www.fpdf.org/en/script/script92.php) by Ian Back and Tycho Veltmeijer, based on FPDF by Olivier Plathey — LGPL
+* [php-qrcode](https://github.com/chillerlan/php-qrcode) and [php-settings-container](https://github.com/chillerlan/php-settings-container) by Smiley — MIT
+* [Liberation fonts](https://github.com/liberationfonts/liberation-fonts) 2.1.5 (Sans, Serif, Mono) by Red Hat — SIL Open Font License 1.1, see `fonts/liberation/LICENSE`
+
 == Installation ==
 
 1. Upload the `pdf-gift-card` folder to `/wp-content/plugins/`
@@ -129,6 +136,27 @@ Yes. The Associations screen lists draft, private, pending and scheduled product
 
 All of them, including bookable products from WooCommerce Bookings. Variations are not listed one by one: associate the variable product and every variation uses its template. To list fewer types, use the `ksgc_association_product_types` filter, for example `add_filter( 'ksgc_association_product_types', fn() => [ 'simple', 'variable' ] );`.
 
+= Which languages can be printed on the card? =
+
+Any language written with the Latin, Greek or Cyrillic alphabets: Hungarian (ő, ű), Polish (ł, ą, ś), Czech (č, ř, ů), Romanian (ș, ț), Turkish, the Nordic and Baltic languages, Greek, Russian, Ukrainian and more.
+
+Text that the standard PDF fonts can write (English, French, German, Spanish…) is printed with Helvetica, Times or Courier, as chosen in the editor. When a text contains other letters, that text is printed with the matching Liberation font (Sans, Serif or Mono), bundled with the plugin. Liberation fonts have the same character widths as Helvetica, Times and Courier, so the layout of your template does not move.
+
+Chinese, Japanese, Korean, Arabic and Hebrew are not covered by the bundled fonts.
+
+= Can I use my own font? =
+
+Yes, with a TrueType font file (.ttf) and two filters. `ksgc_unicode_fonts` sets the font file used for each editor font and style, and `ksgc_always_unicode_font` uses it for every text instead of only the texts the standard fonts cannot write. Put the file in your uploads folder or in your theme, not in the plugin folder, which is replaced on each update. Example:
+
+`add_filter( 'ksgc_unicode_fonts', function ( $fonts ) {
+    $dir = wp_upload_dir()['basedir'] . '/fonts/';
+    $fonts['helvetica'] = [ '' => $dir . 'MyFont-Regular.ttf', 'B' => $dir . 'MyFont-Bold.ttf' ];
+    return $fonts;
+} );
+add_filter( 'ksgc_always_unicode_font', '__return_true' );`
+
+Styles are '' (regular), 'B', 'I' and 'BI'; a missing style falls back to the regular file. Fonts with PostScript outlines (most .otf files) are not supported.
+
 = Is it compatible with WooCommerce HPOS? =
 
 Yes, the plugin fully supports WooCommerce High Performance Order Storage (HPOS / custom order tables).
@@ -147,6 +175,13 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.2.0 — 2026-12-08 =
+* Fix: Letters outside Western European languages printed as "?" on the generated card — Hungarian ő and ű, Polish ł, ą and ś, Czech č, ř and ů, Romanian ș and ț, Greek, Cyrillic… The standard PDF fonts only cover the Windows-1252 character set. Such texts are now printed with the bundled Liberation fonts, which have the same character widths as Helvetica, Times and Courier: the layout does not move, and texts that already printed correctly keep the standard fonts
+* Fix (Pro): The QR code field printed nothing: a library the QR code generator needs was missing
+* Improved: The QR code is generated in memory; no temporary file is written to the server
+* New: Developer filters `ksgc_unicode_fonts` and `ksgc_always_unicode_font` to print the card with your own TrueType font
+* Tested with WordPress 7.2 and WooCommerce 11.3
 
 = 1.1.9 — 2026-12-04 =
 * Fix: The Associations screen only listed published simple and variable products. Draft, private, pending and scheduled products are now listed too, with their status, so a gift card product can be prepared before it goes live
@@ -219,6 +254,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Hungarian, Polish, Czech, Romanian, Greek, Cyrillic and other letters no longer print as "?" on the gift card. Also fixes the QR code field (Pro). Recommended for all users.
 
 = 1.1.9 =
 Draft, private and bookable products can now be associated with a template. Recommended if your Associations screen looks empty.

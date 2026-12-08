@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Gift Cards for WooCommerce
  * Description:       Automatically generate personalized PDF gift cards for WooCommerce orders with a Drag & Drop template editor.
- * Version:           1.1.9
+ * Version:           1.2.0
  * Author:            KafeStudio
  * Author URI:        https://kafestudio.fr
  * License:           GPL-2.0+
@@ -12,14 +12,13 @@
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * WC requires at least: 8.0
- * Tested up to:      7.1
- * WC tested up to:   11.2
+ * WC tested up to:   11.3
  */
 
 defined( 'ABSPATH' ) || exit;
 
 // ── Constantes ────────────────────────────────────────────────────────────────
-define( 'KSGC_VERSION',         '1.1.9' );
+define( 'KSGC_VERSION',         '1.2.0' );
 define( 'KSGC_PLUGIN_FILE',     __FILE__ );
 define( 'KSGC_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'KSGC_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
