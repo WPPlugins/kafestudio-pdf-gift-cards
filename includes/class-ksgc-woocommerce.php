@@ -39,6 +39,60 @@ class KSGC_Woocommerce {
      * Affiche les champs "bénéficiaire" et "message" sur la page produit
      * uniquement si le produit est associé à un template.
      */
+    /**
+     * Libellé d'un champ cadeau de la fiche produit : celui saisi dans les
+     * réglages, sinon le libellé par défaut, traduit dans la langue du site.
+     *
+     * Jusqu'à la 1.2.0, l'activation enregistrait les libellés par défaut en
+     * français : un site anglais affichait « Prénom du bénéficiaire ». Un
+     * libellé égal à ces chaînes d'origine est donc traité comme non modifié.
+     *
+     * @param string $key beneficiary_label, message_label ou delivery_date_label.
+     */
+    public static function field_label( string $key ): string {
+        $defaults = self::default_labels();
+        if ( ! isset( $defaults[ $key ] ) ) {
+            return '';
+        }
+
+        $settings = get_option( 'ksgc_settings', [] );
+        $stored   = trim( (string) ( $settings[ $key ] ?? '' ) );
+
+        if ( $stored === '' || $stored === $defaults[ $key ][0] ) {
+            return $defaults[ $key ][1];
+        }
+
+        return $stored;
+    }
+
+    /**
+     * Libellés par défaut : [ chaîne source française, chaîne traduite ].
+     *
+     * @return array<string, string[]>
+     */
+    public static function default_labels(): array {
+        return [
+            'beneficiary_label'   => [ 'Prénom du bénéficiaire', __( 'Prénom du bénéficiaire', 'kafestudio-pdf-gift-cards' ) ],
+            'message_label'       => [ 'Message personnalisé', __( 'Message personnalisé', 'kafestudio-pdf-gift-cards' ) ],
+            'delivery_date_label' => [ 'Date de remise du cadeau', __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ) ],
+        ];
+    }
+
+    /**
+     * Valeur à enregistrer pour un libellé saisi dans les réglages : vide s'il
+     * est égal au libellé par défaut (dans n'importe quelle langue livrée ou
+     * dans celle de l'administrateur), pour qu'il suive la langue du site.
+     */
+    public static function label_to_store( string $key, string $value ): string {
+        $value    = trim( $value );
+        $defaults = self::default_labels();
+        if ( ! isset( $defaults[ $key ] ) || in_array( $value, $defaults[ $key ], true ) ) {
+            return '';
+        }
+
+        return $value;
+    }
+
     public static function render_gift_fields(): void {
         global $product;
 
@@ -50,8 +104,8 @@ class KSGC_Woocommerce {
         if ( ! $template_id ) return;
 
         $settings = get_option( 'ksgc_settings', [] );
-        $bene_lbl = $settings['beneficiary_label'] ?? __( 'Prénom du bénéficiaire', 'kafestudio-pdf-gift-cards' );
-        $msg_lbl  = $settings['message_label']     ?? __( 'Message personnalisé', 'kafestudio-pdf-gift-cards' );
+        $bene_lbl = self::field_label( 'beneficiary_label' );
+        $msg_lbl  = self::field_label( 'message_label' );
         $max_char = absint( $settings['message_max_chars'] ?? 150 );
 
         wp_nonce_field( 'ksgc_gift_fields', '_pcd_nonce' );
@@ -93,7 +147,7 @@ class KSGC_Woocommerce {
                 <?php [ $min, $max ] = self::delivery_date_bounds(); ?>
                 <p class="form-row form-row-wide">
                     <label for="ksgc_delivery_date">
-                        <?php echo esc_html( $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ) ); ?>
+                        <?php echo esc_html( self::field_label( 'delivery_date_label' ) ); ?>
                         <span style="font-weight:400; color:#888;"> (<?php esc_html_e( 'optionnel', 'kafestudio-pdf-gift-cards' ); ?>)</span>
                     </label>
                     <input type="date"
@@ -161,7 +215,7 @@ class KSGC_Woocommerce {
 
         if ( trim( $beneficiary ) === '' ) {
             $settings = get_option( 'ksgc_settings', [] );
-            $label    = $settings['beneficiary_label'] ?? __( 'Prénom du bénéficiaire', 'kafestudio-pdf-gift-cards' );
+            $label    = self::field_label( 'beneficiary_label' );
 
             /* translators: %s: name of the recipient field */
             wc_add_notice( sprintf( __( 'Merci de renseigner « %s » pour votre carte cadeau.', 'kafestudio-pdf-gift-cards' ), $label ), 'error' );
@@ -174,7 +228,7 @@ class KSGC_Woocommerce {
             $date             = self::sanitize_delivery_date( $raw_date );
             [ $min, $max ]    = self::delivery_date_bounds();
             if ( $date === '' || $date < $min || $date > $max ) {
-                $label = $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' );
+                $label = self::field_label( 'delivery_date_label' );
                 /* translators: %s: name of the delivery date field */
                 wc_add_notice( sprintf( __( 'La « %s » choisie n’est pas valide.', 'kafestudio-pdf-gift-cards' ), $label ), 'error' );
                 return false;
@@ -224,7 +278,7 @@ class KSGC_Woocommerce {
         if ( ! empty( $cart_item['_pcd_beneficiary'] ) ) {
             $settings = get_option( 'ksgc_settings', [] );
             $item_data[] = [
-                'key'   => $settings['beneficiary_label'] ?? __( 'Bénéficiaire', 'kafestudio-pdf-gift-cards' ),
+                'key'   => self::field_label( 'beneficiary_label' ),
                 'value' => esc_html( $cart_item['_pcd_beneficiary'] ),
             ];
         }
@@ -239,7 +293,7 @@ class KSGC_Woocommerce {
             $date     = DateTimeImmutable::createFromFormat( '!Y-m-d', $cart_item['_pcd_delivery_date'], wp_timezone() );
             if ( $date ) {
                 $item_data[] = [
-                    'key'   => $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
+                    'key'   => self::field_label( 'delivery_date_label' ),
                     'value' => esc_html( wp_date( get_option( 'date_format' ), $date->getTimestamp() ) ),
                 ];
             }
@@ -277,14 +331,13 @@ class KSGC_Woocommerce {
             return $display_key;
         }
 
-        $settings = get_option( 'ksgc_settings', [] );
         switch ( $key ) {
             case '_pcd_beneficiary':
-                return $settings['beneficiary_label'] ?? __( 'Bénéficiaire', 'kafestudio-pdf-gift-cards' );
+                return self::field_label( 'beneficiary_label' );
             case '_pcd_message':
                 return __( 'Message', 'kafestudio-pdf-gift-cards' );
             default:
-                return $settings['delivery_date_label'] ?? __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' );
+                return self::field_label( 'delivery_date_label' );
         }
     }
 

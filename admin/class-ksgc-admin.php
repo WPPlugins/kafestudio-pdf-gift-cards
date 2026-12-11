@@ -488,11 +488,11 @@ class KSGC_Admin {
         $settings = [
             'delete_after_days' => absint( $_POST['delete_after_days'] ?? 365 ),
             'separate_email'    => (bool) ( $_POST['separate_email'] ?? false ),
-            'beneficiary_label' => sanitize_text_field( $_POST['beneficiary_label'] ?? 'Prénom du bénéficiaire' ),
-            'message_label'     => sanitize_text_field( $_POST['message_label'] ?? 'Message personnalisé' ),
+            'beneficiary_label' => KSGC_WooCommerce::label_to_store( 'beneficiary_label', sanitize_text_field( wp_unslash( $_POST['beneficiary_label'] ?? '' ) ) ),
+            'message_label'     => KSGC_WooCommerce::label_to_store( 'message_label', sanitize_text_field( wp_unslash( $_POST['message_label'] ?? '' ) ) ),
             'message_max_chars' => absint( $_POST['message_max_chars'] ?? 150 ),
             'delivery_date_enabled' => ! empty( $_POST['delivery_date_enabled'] ),
-            'delivery_date_label'   => sanitize_text_field( wp_unslash( $_POST['delivery_date_label'] ?? '' ) ) ?: __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
+            'delivery_date_label'   => KSGC_WooCommerce::label_to_store( 'delivery_date_label', sanitize_text_field( wp_unslash( $_POST['delivery_date_label'] ?? '' ) ) ),
             'expiry_from_delivery'  => ! empty( $_POST['expiry_from_delivery'] ),
             'plugin_language'   => ( function( $v ) {
                 $allowed = [ '', 'en_US', 'fr_FR', 'de_DE', 'es_ES', 'nl_NL' ];

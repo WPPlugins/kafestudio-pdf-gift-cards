@@ -1,10 +1,10 @@
 === PDF Gift Cards for WooCommerce ===
 Contributors: fabiendst, kafestudio
-Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, coupon
+Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, gift certificate
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,7 +95,13 @@ Yes. Any PDF created in Canva, Adobe Illustrator, Affinity Designer or any other
 
 = Can the customer fill in the recipient's name themselves? =
 
-Yes. The plugin adds a "Recipient name" and "Personalized message" field on the product page, which the customer fills in before adding to cart. These values are then injected into the PDF.
+Yes. On every product associated with a template, the plugin adds a "Recipient's first name" field (required) and a "Personalized message" field (optional) above the Add to cart button. You can rename both fields and set the message length in **PDF Gift Cards → Settings**, where you can also offer an optional gift delivery date.
+
+The values are shown in the cart and on the order screen in your admin. To print them on the card, open your template in the editor and place the "Recipient name" and "Personalized message" fields where you want them. They are not added to the WooCommerce emails: the card itself, attached to the email, carries them.
+
+= Can the voucher code be entered as a coupon at checkout? =
+
+No. The voucher code printed on the card identifies the gift card and its order: it is not a WooCommerce coupon, so the coupon field of the cart and checkout says it does not exist. The card is meant to be presented and redeemed at your shop or venue. To find the order behind a code, search for the order number printed on the card, or open the order: the "PDF Gift Cards" box lists each card with its voucher code.
 
 = Is the generated PDF attached to the WooCommerce order email? =
 
@@ -176,6 +182,10 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 
 == Changelog ==
 
+= 1.2.1 — 2026-12-11 =
+* Fix: The gift card fields on the product page were labelled in French ("Prénom du bénéficiaire", "Message personnalisé") on sites in other languages. Default labels now follow the site language; labels you changed in the settings are kept
+* Docs: FAQ on where the recipient name and message appear, and on the voucher code, which is not a WooCommerce coupon
+
 = 1.2.0 — 2026-12-08 =
 * Fix: Letters outside Western European languages printed as "?" on the generated card — Hungarian ő and ű, Polish ł, ą and ś, Czech č, ř and ů, Romanian ș and ț, Greek, Cyrillic… The standard PDF fonts only cover the Windows-1252 character set. Such texts are now printed with the bundled Liberation fonts, which have the same character widths as Helvetica, Times and Courier: the layout does not move, and texts that already printed correctly keep the standard fonts
 * Fix (Pro): The QR code field printed nothing: a library the QR code generator needs was missing
@@ -254,6 +264,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+The gift card fields on the product page are now labelled in your site's language instead of French. Recommended for all users.
 
 = 1.2.0 =
 Hungarian, Polish, Czech, Romanian, Greek, Cyrillic and other letters no longer print as "?" on the gift card. Also fixes the QR code field (Pro). Recommended for all users.

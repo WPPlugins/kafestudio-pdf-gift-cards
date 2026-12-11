@@ -5,14 +5,14 @@ $settings = get_option( 'ksgc_settings', [] );
 $s = wp_parse_args( $settings, [
     'delete_after_days' => 365,
     'separate_email'    => false,
-    'beneficiary_label' => 'Prénom du bénéficiaire',
-    'message_label'     => 'Message personnalisé',
     'message_max_chars' => 150,
     'delivery_date_enabled' => false,
-    'delivery_date_label'   => __( 'Date de remise du cadeau', 'kafestudio-pdf-gift-cards' ),
     'expiry_from_delivery'  => true,
     'plugin_language'   => '',
 ] );
+foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ksgc_label_key ) {
+    $s[ $ksgc_label_key ] = KSGC_WooCommerce::field_label( $ksgc_label_key );
+}
 ?>
 <div class="wrap ksgc-wrap">
     <h1>⚙️ <?php esc_html_e( 'Réglages — PDF Gift Card', 'kafestudio-pdf-gift-cards' ); ?></h1>

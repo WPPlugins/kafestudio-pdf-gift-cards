@@ -117,8 +117,8 @@ class KSGC_Activator {
         $defaults = [
             'delete_after_days'  => 365,
             'separate_email'     => false,
-            'beneficiary_label'  => 'Prénom du bénéficiaire',
-            'message_label'      => 'Message personnalisé',
+            'beneficiary_label'  => '',
+            'message_label'      => '',
             'message_max_chars'  => 150,
         ];
 
