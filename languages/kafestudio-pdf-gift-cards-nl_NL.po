@@ -631,3 +631,164 @@ msgstr ""
 #, php-format
 msgid "La « %s » choisie n’est pas valide."
 msgstr "De gekozen ‘%s’ is niet geldig."
+
+msgid "Accès refusé."
+msgstr "Toegang geweigerd."
+
+msgid "Achetée le"
+msgstr "Gekocht op"
+
+msgid "Activer les coupons WooCommerce dans les réglages"
+msgstr "WooCommerce-kortingsbonnen inschakelen in de instellingen"
+
+msgid "Aucune carte n'a encore été émise."
+msgstr "Er is nog geen cadeaukaart uitgegeven."
+
+msgid "Aucune carte ne correspond à cette recherche."
+msgstr "Geen cadeaukaart komt overeen met deze zoekopdracht."
+
+#, php-format
+msgid "Carte cadeau — commande n° %s"
+msgstr "Cadeaukaart — bestelling nr. %s"
+
+msgid "Cartes cadeaux"
+msgstr "Cadeaukaarten"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Code ou n° de commande"
+msgstr "Code of bestelnummer"
+
+msgid "Codes des cartes"
+msgstr "Codes van de cadeaukaarten"
+
+msgid "Commande"
+msgstr "Bestelling"
+
+msgid "Commande annulée"
+msgstr "Bestelling geannuleerd"
+
+msgid "Coupon WooCommerce"
+msgstr "WooCommerce-kortingsbon"
+
+msgid "Coupon WooCommerce :"
+msgstr "WooCommerce-kortingsbon:"
+
+msgid "Coupon WooCommerce créé."
+msgstr "WooCommerce-kortingsbon aangemaakt."
+
+msgid "Coupon supprimé"
+msgstr "Kortingsbon verwijderd"
+
+msgid "Créer le coupon"
+msgstr "Kortingsbon aanmaken"
+
+msgid ""
+"Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être"
+" utilisé dans votre boutique en ligne."
+msgstr ""
+"Voor elke cadeaukaart een WooCommerce-kortingsbon aanmaken, zodat de code in"
+" uw webwinkel kan worden gebruikt."
+
+#, php-format
+msgid "Erreur lors de la sauvegarde : %s"
+msgstr "Fout bij het opslaan: %s"
+
+msgid "Erreur lors de la sauvegarde."
+msgstr "Fout bij het opslaan."
+
+msgid "Expire le"
+msgstr "Verloopt op"
+
+msgid "Expirée"
+msgstr "Verlopen"
+
+msgid ""
+"Le coupon n'a pas pu être créé : la commande ou la valeur de la carte est "
+"introuvable."
+msgstr ""
+"De kortingsbon kon niet worden aangemaakt: de bestelling of de waarde van de"
+" cadeaukaart is niet gevonden."
+
+msgid ""
+"Les tables du plugin n'ont pas pu être créées. La sauvegarde des templates "
+"est impossible tant que ce problème persiste."
+msgstr ""
+"De tabellen van de plugin konden niet worden aangemaakt. Sjablonen kunnen "
+"pas worden opgeslagen als dit probleem is opgelost."
+
+msgid ""
+"Les tables du plugin sont absentes de la base de données. Désactivez puis "
+"réactivez le plugin pour les recréer."
+msgstr ""
+"De tabellen van de plugin ontbreken in de database. Deactiveer en "
+"heractiveer de plugin om ze opnieuw aan te maken."
+
+#, php-format
+msgid ""
+"Lettres et chiffres, 10 au plus. Exemple de code : %s. Laissez vide pour des"
+" codes sans préfixe. Les cartes déjà émises gardent leur code."
+msgstr ""
+"Letters en cijfers, maximaal 10. Voorbeeldcode: %s. Laat leeg voor codes "
+"zonder voorvoegsel. Reeds uitgegeven kaarten behouden hun code."
+
+#, php-format
+msgid "Merci de renseigner « %s » pour votre carte cadeau."
+msgstr "Vul „%s” in voor uw cadeaukaart."
+
+msgid "Non utilisée"
+msgstr "Niet gebruikt"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PDF supprimé après la durée de conservation (RGPD)"
+msgstr "PDF verwijderd na de bewaartermijn (AVG)"
+
+msgid "Pas de coupon"
+msgstr "Geen kortingsbon"
+
+msgid "Préfixe des codes"
+msgstr "Voorvoegsel van de codes"
+
+msgid "Rechercher"
+msgstr "Zoeken"
+
+msgid "Rechercher un code ou une commande"
+msgstr "Zoek een code of een bestelling"
+
+msgid ""
+"Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, "
+"jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de "
+"l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou"
+" remboursée."
+msgstr ""
+"Vaste korting op de winkelwagen gelijk aan de waarde van de kaart, eenmalig "
+"te gebruiken, tot de vervaldatum van de kaart. Een bedrag dat bij die "
+"aankoop niet wordt besteed, vervalt. De kortingsbon gaat naar de prullenbak "
+"als de bestelling wordt geannuleerd of terugbetaald."
+
+msgid ""
+"Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes"
+" cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter."
+msgstr ""
+"Als uw kaarten ook in uw fysieke winkel worden ingewisseld, controleer dan "
+"bij „Cadeaukaarten” of een kaart niet al online is gebruikt voordat u die "
+"accepteert."
+
+msgid ""
+"Toutes les cartes émises, les plus récentes en premier. Quand une carte a un"
+" coupon WooCommerce, son état indique si elle a déjà servi en ligne."
+msgstr ""
+"Alle uitgegeven cadeaukaarten, nieuwste eerst. Als een kaart een "
+"WooCommerce-kortingsbon heeft, toont de status of die al online is gebruikt."
+
+msgid "Utilisation"
+msgstr "Gebruik"
+
+msgid "Utilisée"
+msgstr "Gebruikt"
+
+msgid "Valeur"
+msgstr "Waarde"

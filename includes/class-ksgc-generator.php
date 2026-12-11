@@ -11,11 +11,13 @@ class KSGC_Generator {
     /**
      * Point d'entrée principal.
      *
-     * @param int $order_id       ID de la commande WooCommerce
-     * @param int $order_item_id  ID de la ligne de commande
-     * @return int|WP_Error       ID du PDF généré ou WP_Error
+     * @param int $order_id           ID de la commande WooCommerce
+     * @param int $order_item_id      ID de la ligne de commande
+     * @param int $previous_coupon_id Coupon WooCommerce de la carte remplacée
+     *                                (régénération) : il prend le nouveau code.
+     * @return int|WP_Error           ID du PDF généré ou WP_Error
      */
-    public static function generate( int $order_id, int $order_item_id ): int|WP_Error {
+    public static function generate( int $order_id, int $order_item_id, int $previous_coupon_id = 0 ): int|WP_Error {
 
         // ── 1. Charger les dépendances (lazy — une seule fois) ────────────────
         $loaded = self::load_engine();
@@ -63,7 +65,8 @@ class KSGC_Generator {
 
         // ── 5. Résoudre les valeurs des champs ────────────────────────────────
         $voucher_code = KSGC_Voucher::generate();
-        $values       = self::resolve_field_values( $order, $item, $template, $voucher_code );
+        $expiry       = self::card_expiry( $order, $item, $template );
+        $values       = self::resolve_field_values( $order, $item, $template, $voucher_code, $expiry );
 
         // ── 6. Générer le PDF ─────────────────────────────────────────────────
         $mappings = json_decode( $template->field_mappings, true ) ?: [];
@@ -93,10 +96,19 @@ class KSGC_Generator {
             'voucher_code'  => $voucher_code,
             'pdf_path'      => $pdf_file,
             'status'        => 'generated',
+            'amount'        => self::item_amount( $item ),
+            'currency'      => $order->get_currency(),
+            'expires_at'    => $expiry ? wp_date( 'Y-m-d', $expiry->getTimestamp() ) : null,
         ] );
 
         if ( ! $generated_id ) {
             return new WP_Error( 'db_failed', "Erreur lors de l'enregistrement en base de données." );
+        }
+
+        // Le coupon doit exister avant l'envoi de l'email de commande, qui
+        // part juste après (priorité 10).
+        if ( $previous_coupon_id || KSGC_Coupons::enabled() ) {
+            KSGC_Coupons::create_for_card( $generated_id, $previous_coupon_id );
         }
 
         // Log dans les notes de commande
@@ -216,52 +228,18 @@ class KSGC_Generator {
         WC_Order $order,
         WC_Order_Item_Product $item,
         object $template,
-        string $voucher_code
+        string $voucher_code,
+        ?DateTimeInterface $expiry
     ): array {
 
         $product      = $item->get_product();
-        $settings     = get_option( 'ksgc_settings', [] );
 
         // Dates
         $date_format  = get_option( 'date_format' );
         $order_date   = $order->get_date_created();
         $purchase_fmt = $order_date ? $order_date->date_i18n( $date_format ) : '';
         $delivery     = self::delivery_date( $item );
-
-        // Point de départ de la validité : la date de remise choisie par
-        // l'acheteur si le réglage le prévoit, sinon la date d'achat.
-        $start = $order_date;
-        if ( $delivery && ( $settings['expiry_from_delivery'] ?? true ) ) {
-            $start = $delivery;
-        }
-
-        /**
-         * Filtre la date à partir de laquelle la validité de la carte est calculée.
-         *
-         * @since 1.1.8
-         *
-         * @param DateTimeInterface|null $start    Date de départ (date de remise ou date d'achat).
-         * @param WC_Order               $order    Commande.
-         * @param WC_Order_Item_Product  $item     Article de commande.
-         * @param object                 $template Template associé au produit.
-         */
-        $start  = apply_filters( 'ksgc_expiry_start_date', $start, $order, $item, $template );
-        $expiry = $start instanceof DateTimeInterface ? self::expiry_date( $template, $start ) : null;
-
-        /**
-         * Filtre la date d'expiration affichée sur la carte, article par article.
-         *
-         * Renvoyer null pour ne pas afficher de date d'expiration.
-         *
-         * @since 1.1.8
-         *
-         * @param DateTimeInterface|null $expiry   Date calculée selon le réglage du template.
-         * @param WC_Order               $order    Commande.
-         * @param WC_Order_Item_Product  $item     Article de commande.
-         * @param object                 $template Template associé au produit.
-         */
-        $expiry      = apply_filters( 'ksgc_expiry_date', $expiry, $order, $item, $template );
-        $expiry_date = $expiry instanceof DateTimeInterface ? self::format_date( $expiry, $date_format ) : '';
+        $expiry_date  = $expiry ? self::format_date( $expiry, $date_format ) : '';
 
         // Image produit
         $product_image_path = '';
@@ -316,6 +294,54 @@ class KSGC_Generator {
     }
 
     /**
+     * Date d'expiration de la carte d'un article : réglage du template, à partir
+     * de la date de remise ou de la date d'achat, puis filtres. null = sans
+     * expiration.
+     */
+    public static function card_expiry( WC_Order $order, WC_Order_Item_Product $item, object $template ): ?DateTimeInterface {
+        $settings   = get_option( 'ksgc_settings', [] );
+        $order_date = $order->get_date_created();
+        $delivery   = self::delivery_date( $item );
+
+        // Point de départ de la validité : la date de remise choisie par
+        // l'acheteur si le réglage le prévoit, sinon la date d'achat.
+        $start = $order_date;
+        if ( $delivery && ( $settings['expiry_from_delivery'] ?? true ) ) {
+            $start = $delivery;
+        }
+
+        /**
+         * Filtre la date à partir de laquelle la validité de la carte est calculée.
+         *
+         * @since 1.1.8
+         *
+         * @param DateTimeInterface|null $start    Date de départ (date de remise ou date d'achat).
+         * @param WC_Order               $order    Commande.
+         * @param WC_Order_Item_Product  $item     Article de commande.
+         * @param object                 $template Template associé au produit.
+         */
+        $start  = apply_filters( 'ksgc_expiry_start_date', $start, $order, $item, $template );
+        $expiry = $start instanceof DateTimeInterface ? self::expiry_date( $template, $start ) : null;
+
+        /**
+         * Filtre la date d'expiration affichée sur la carte, article par article.
+         * Depuis la 1.3.0, c'est aussi la date d'expiration du coupon WooCommerce.
+         *
+         * Renvoyer null pour ne pas afficher de date d'expiration.
+         *
+         * @since 1.1.8
+         *
+         * @param DateTimeInterface|null $expiry   Date calculée selon le réglage du template.
+         * @param WC_Order               $order    Commande.
+         * @param WC_Order_Item_Product  $item     Article de commande.
+         * @param object                 $template Template associé au produit.
+         */
+        $expiry = apply_filters( 'ksgc_expiry_date', $expiry, $order, $item, $template );
+
+        return $expiry instanceof DateTimeInterface ? $expiry : null;
+    }
+
+    /**
      * Date de remise choisie par l'acheteur pour cet article (méta _pcd_delivery_date,
      * au format AAAA-MM-JJ), à minuit dans le fuseau du site. null si absente ou invalide.
      */
@@ -350,12 +376,22 @@ class KSGC_Generator {
      * get_total() renvoie le total de la ligne hors taxes et multiplié par la
      * quantité : une carte à 50 € commandée en double affichait « 100,00 € »,
      * et un montant hors taxes là où le bénéficiaire attend la valeur réelle.
+     * Voir item_amount() pour les codes de réduction.
      */
     private static function format_item_price( WC_Order $order, WC_Order_Item_Product $item ): string {
-        $qty   = max( 1, (int) $item->get_quantity() );
-        $total = (float) $item->get_total() + (float) $item->get_total_tax();
+        return wc_price( self::item_amount( $item ), [ 'currency' => $order->get_currency() ] );
+    }
 
-        return wc_price( $total / $qty, [ 'currency' => $order->get_currency() ] );
+    /**
+     * Valeur d'une carte : prix unitaire, taxes comprises, avant les codes de
+     * réduction de la commande. Une carte de 50 € achetée avec un code de
+     * réduction, ou payée avec une autre carte, vaut toujours 50 €.
+     */
+    public static function item_amount( WC_Order_Item_Product $item ): float {
+        $qty   = max( 1, (int) $item->get_quantity() );
+        $total = (float) $item->get_subtotal() + (float) $item->get_subtotal_tax();
+
+        return round( $total / $qty, wc_get_price_decimals() );
     }
 
     /**

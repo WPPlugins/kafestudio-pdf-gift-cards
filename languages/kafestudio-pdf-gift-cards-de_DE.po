@@ -635,3 +635,165 @@ msgstr ""
 #, php-format
 msgid "La « %s » choisie n’est pas valide."
 msgstr "Das gewählte „%s“ ist ungültig."
+
+msgid "Accès refusé."
+msgstr "Zugriff verweigert."
+
+msgid "Achetée le"
+msgstr "Gekauft am"
+
+msgid "Activer les coupons WooCommerce dans les réglages"
+msgstr "WooCommerce-Gutscheine in den Einstellungen aktivieren"
+
+msgid "Aucune carte n'a encore été émise."
+msgstr "Es wurde noch keine Geschenkkarte ausgestellt."
+
+msgid "Aucune carte ne correspond à cette recherche."
+msgstr "Keine Geschenkkarte entspricht dieser Suche."
+
+#, php-format
+msgid "Carte cadeau — commande n° %s"
+msgstr "Geschenkkarte — Bestellung Nr. %s"
+
+msgid "Cartes cadeaux"
+msgstr "Geschenkkarten"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Code ou n° de commande"
+msgstr "Code oder Bestellnummer"
+
+msgid "Codes des cartes"
+msgstr "Codes der Geschenkkarten"
+
+msgid "Commande"
+msgstr "Bestellung"
+
+msgid "Commande annulée"
+msgstr "Bestellung storniert"
+
+msgid "Coupon WooCommerce"
+msgstr "WooCommerce-Gutschein"
+
+msgid "Coupon WooCommerce :"
+msgstr "WooCommerce-Gutschein:"
+
+msgid "Coupon WooCommerce créé."
+msgstr "WooCommerce-Gutschein erstellt."
+
+msgid "Coupon supprimé"
+msgstr "Gutschein gelöscht"
+
+msgid "Créer le coupon"
+msgstr "Gutschein erstellen"
+
+msgid ""
+"Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être"
+" utilisé dans votre boutique en ligne."
+msgstr ""
+"Für jede Geschenkkarte einen WooCommerce-Gutschein erstellen, damit ihr Code"
+" in Ihrem Online-Shop eingelöst werden kann."
+
+#, php-format
+msgid "Erreur lors de la sauvegarde : %s"
+msgstr "Fehler beim Speichern: %s"
+
+msgid "Erreur lors de la sauvegarde."
+msgstr "Fehler beim Speichern."
+
+msgid "Expire le"
+msgstr "Gültig bis"
+
+msgid "Expirée"
+msgstr "Abgelaufen"
+
+msgid ""
+"Le coupon n'a pas pu être créé : la commande ou la valeur de la carte est "
+"introuvable."
+msgstr ""
+"Der Gutschein konnte nicht erstellt werden: Bestellung oder Wert der "
+"Geschenkkarte nicht gefunden."
+
+msgid ""
+"Les tables du plugin n'ont pas pu être créées. La sauvegarde des templates "
+"est impossible tant que ce problème persiste."
+msgstr ""
+"Die Tabellen des Plugins konnten nicht erstellt werden. Vorlagen können erst"
+" gespeichert werden, wenn dieses Problem behoben ist."
+
+msgid ""
+"Les tables du plugin sont absentes de la base de données. Désactivez puis "
+"réactivez le plugin pour les recréer."
+msgstr ""
+"Die Tabellen des Plugins fehlen in der Datenbank. Deaktivieren und "
+"reaktivieren Sie das Plugin, um sie neu zu erstellen."
+
+#, php-format
+msgid ""
+"Lettres et chiffres, 10 au plus. Exemple de code : %s. Laissez vide pour des"
+" codes sans préfixe. Les cartes déjà émises gardent leur code."
+msgstr ""
+"Buchstaben und Ziffern, höchstens 10. Beispielcode: %s. Leer lassen für "
+"Codes ohne Präfix. Bereits ausgestellte Karten behalten ihren Code."
+
+#, php-format
+msgid "Merci de renseigner « %s » pour votre carte cadeau."
+msgstr "Bitte geben Sie „%s“ für Ihre Geschenkkarte an."
+
+msgid "Non utilisée"
+msgstr "Nicht eingelöst"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PDF supprimé après la durée de conservation (RGPD)"
+msgstr "PDF nach Ablauf der Aufbewahrungsfrist gelöscht (DSGVO)"
+
+msgid "Pas de coupon"
+msgstr "Kein Gutschein"
+
+msgid "Préfixe des codes"
+msgstr "Code-Präfix"
+
+msgid "Rechercher"
+msgstr "Suchen"
+
+msgid "Rechercher un code ou une commande"
+msgstr "Code oder Bestellung suchen"
+
+msgid ""
+"Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, "
+"jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de "
+"l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou"
+" remboursée."
+msgstr ""
+"Fester Warenkorbrabatt in Höhe des Kartenwerts, einmal einlösbar, bis zum "
+"Ablaufdatum der Karte. Ein beim Einkauf nicht genutzter Betrag verfällt. Der"
+" Gutschein wird in den Papierkorb verschoben, wenn die Bestellung storniert "
+"oder erstattet wird."
+
+msgid ""
+"Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes"
+" cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter."
+msgstr ""
+"Wenn Ihre Karten auch im Ladengeschäft eingelöst werden, prüfen Sie unter "
+"„Geschenkkarten“, ob eine Karte nicht bereits online genutzt wurde, bevor "
+"Sie sie annehmen."
+
+msgid ""
+"Toutes les cartes émises, les plus récentes en premier. Quand une carte a un"
+" coupon WooCommerce, son état indique si elle a déjà servi en ligne."
+msgstr ""
+"Alle ausgestellten Geschenkkarten, die neuesten zuerst. Hat eine Karte einen"
+" WooCommerce-Gutschein, zeigt ihr Status, ob sie bereits online eingelöst "
+"wurde."
+
+msgid "Utilisation"
+msgstr "Einlösung"
+
+msgid "Utilisée"
+msgstr "Eingelöst"
+
+msgid "Valeur"
+msgstr "Wert"

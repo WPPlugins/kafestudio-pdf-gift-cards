@@ -617,3 +617,163 @@ msgstr ""
 #, php-format
 msgid "La « %s » choisie n’est pas valide."
 msgstr "The chosen “%s” is not valid."
+
+msgid "Accès refusé."
+msgstr "Access denied."
+
+msgid "Achetée le"
+msgstr "Purchased"
+
+msgid "Activer les coupons WooCommerce dans les réglages"
+msgstr "Enable WooCommerce coupons in the settings"
+
+msgid "Aucune carte n'a encore été émise."
+msgstr "No gift card has been issued yet."
+
+msgid "Aucune carte ne correspond à cette recherche."
+msgstr "No gift card matches this search."
+
+#, php-format
+msgid "Carte cadeau — commande n° %s"
+msgstr "Gift card — order #%s"
+
+msgid "Cartes cadeaux"
+msgstr "Gift cards"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Code ou n° de commande"
+msgstr "Code or order number"
+
+msgid "Codes des cartes"
+msgstr "Gift card codes"
+
+msgid "Commande"
+msgstr "Order"
+
+msgid "Commande annulée"
+msgstr "Order cancelled"
+
+msgid "Coupon WooCommerce"
+msgstr "WooCommerce coupon"
+
+msgid "Coupon WooCommerce :"
+msgstr "WooCommerce coupon:"
+
+msgid "Coupon WooCommerce créé."
+msgstr "WooCommerce coupon created."
+
+msgid "Coupon supprimé"
+msgstr "Coupon deleted"
+
+msgid "Créer le coupon"
+msgstr "Create coupon"
+
+msgid ""
+"Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être"
+" utilisé dans votre boutique en ligne."
+msgstr ""
+"Create a WooCommerce coupon for each gift card, so its code can be used in "
+"your online store."
+
+#, php-format
+msgid "Erreur lors de la sauvegarde : %s"
+msgstr "Error while saving: %s"
+
+msgid "Erreur lors de la sauvegarde."
+msgstr "Error while saving."
+
+msgid "Expire le"
+msgstr "Expires"
+
+msgid "Expirée"
+msgstr "Expired"
+
+msgid ""
+"Le coupon n'a pas pu être créé : la commande ou la valeur de la carte est "
+"introuvable."
+msgstr ""
+"The coupon could not be created: the order or the value of the gift card "
+"could not be found."
+
+msgid ""
+"Les tables du plugin n'ont pas pu être créées. La sauvegarde des templates "
+"est impossible tant que ce problème persiste."
+msgstr ""
+"The plugin tables could not be created. Templates cannot be saved until this"
+" problem is fixed."
+
+msgid ""
+"Les tables du plugin sont absentes de la base de données. Désactivez puis "
+"réactivez le plugin pour les recréer."
+msgstr ""
+"The plugin tables are missing from the database. Deactivate and reactivate "
+"the plugin to create them again."
+
+#, php-format
+msgid ""
+"Lettres et chiffres, 10 au plus. Exemple de code : %s. Laissez vide pour des"
+" codes sans préfixe. Les cartes déjà émises gardent leur code."
+msgstr ""
+"Letters and digits, 10 at most. Example code: %s. Leave empty for codes "
+"without a prefix. Cards already issued keep their code."
+
+#, php-format
+msgid "Merci de renseigner « %s » pour votre carte cadeau."
+msgstr "Please fill in “%s” for your gift card."
+
+msgid "Non utilisée"
+msgstr "Not used"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PDF supprimé après la durée de conservation (RGPD)"
+msgstr "PDF deleted after the retention period (GDPR)"
+
+msgid "Pas de coupon"
+msgstr "No coupon"
+
+msgid "Préfixe des codes"
+msgstr "Code prefix"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Rechercher un code ou une commande"
+msgstr "Search a code or an order"
+
+msgid ""
+"Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, "
+"jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de "
+"l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou"
+" remboursée."
+msgstr ""
+"Fixed cart discount equal to the value of the gift card, single use, until "
+"the expiry date of the gift card. Any amount not spent in that purchase is "
+"lost. The coupon is moved to the trash if the order is cancelled or "
+"refunded."
+
+msgid ""
+"Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes"
+" cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter."
+msgstr ""
+"If your gift cards are also redeemed in your physical shop, check in “Gift "
+"cards” that a card has not already been used online before accepting it."
+
+msgid ""
+"Toutes les cartes émises, les plus récentes en premier. Quand une carte a un"
+" coupon WooCommerce, son état indique si elle a déjà servi en ligne."
+msgstr ""
+"Every gift card issued, newest first. When a gift card has a WooCommerce "
+"coupon, its status shows whether it has already been used online."
+
+msgid "Utilisation"
+msgstr "Use"
+
+msgid "Utilisée"
+msgstr "Used"
+
+msgid "Valeur"
+msgstr "Value"

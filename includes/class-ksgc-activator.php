@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 class KSGC_Activator {
 
-    const DB_VERSION = '1.3';
+    const DB_VERSION = '1.4';
 
     public static function activate(): void {
         self::install_schema();
@@ -60,10 +60,15 @@ class KSGC_Activator {
             voucher_code varchar(32) NOT NULL,
             pdf_path varchar(1000) NOT NULL,
             status varchar(20) NOT NULL DEFAULT 'generated',
+            amount decimal(19,4) DEFAULT NULL,
+            currency varchar(3) NOT NULL DEFAULT '',
+            expires_at date DEFAULT NULL,
+            coupon_id bigint(20) unsigned NOT NULL DEFAULT 0,
             generated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             KEY order_id (order_id),
             KEY order_item_id (order_item_id),
+            KEY coupon_id (coupon_id),
             UNIQUE KEY voucher_code (voucher_code)
         ) $charset;";
 
@@ -120,6 +125,8 @@ class KSGC_Activator {
             'beneficiary_label'  => '',
             'message_label'      => '',
             'message_max_chars'  => 150,
+            'voucher_prefix'     => KSGC_Voucher::DEFAULT_PREFIX,
+            'create_coupons'     => false,
         ];
 
         if ( ! get_option( 'ksgc_settings' ) ) {
@@ -151,12 +158,34 @@ class KSGC_Activator {
     }
 
     /**
+     * Réglages ajoutés après coup, pour les sites déjà installés.
+     *
+     * 1.3.0 : les codes commençaient toujours par « BSPA- ». Le préfixe devient
+     * un réglage ; un site existant garde « BSPA » pour que ses nouvelles cartes
+     * ressemblent aux précédentes.
+     */
+    private static function migrate_settings( string $installed ): void {
+        $settings = get_option( 'ksgc_settings' );
+        if ( ! is_array( $settings ) || $installed === '' ) {
+            return;
+        }
+
+        if ( version_compare( $installed, '1.4', '<' ) && ! isset( $settings['voucher_prefix'] ) ) {
+            $settings['voucher_prefix'] = 'BSPA';
+            update_option( 'ksgc_settings', $settings );
+        }
+    }
+
+    /**
      * Vérifie et migre la BDD si nécessaire (appelé sur plugins_loaded).
      */
     public static function maybe_upgrade(): void {
-        if ( get_option( 'ksgc_db_version' ) === self::DB_VERSION ) {
+        $installed = get_option( 'ksgc_db_version' );
+        if ( $installed === self::DB_VERSION ) {
             return;
         }
+
+        self::migrate_settings( (string) $installed );
 
         // Tant que la création échoue, on ne réessaie qu'une fois toutes les 5 min
         // pour ne pas marteler la base à chaque requête.

@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, gift cer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ It lets store owners upload their own PDF design and dynamically populate it wit
 2. **Drag & drop** dynamic fields onto your template
 3. **Associate** the template with any WooCommerce product
 4. When an order is placed, the **PDF is automatically generated** and attached to the confirmation email
+5. Optionally, each card gets a **WooCommerce coupon** with the same code, so it can be spent in your online store
 
 = Available dynamic fields =
 
@@ -44,6 +45,9 @@ It lets store owners upload their own PDF design and dynamically populate it wit
 * All text fields
 * PDF preview with real product data
 * Product associations
+* WooCommerce coupon for each card (optional): the code printed on the card works at checkout
+* Gift cards screen: every card with its code, order, value, expiry date and whether it has been used
+* Your own code prefix
 * Multilingual admin: English, French, German, Spanish, Dutch
 
 = Upgrade to Pro =
@@ -101,7 +105,21 @@ The values are shown in the cart and on the order screen in your admin. To print
 
 = Can the voucher code be entered as a coupon at checkout? =
 
-No. The voucher code printed on the card identifies the gift card and its order: it is not a WooCommerce coupon, so the coupon field of the cart and checkout says it does not exist. The card is meant to be presented and redeemed at your shop or venue. To find the order behind a code, search for the order number printed on the card, or open the order: the "PDF Gift Cards" box lists each card with its voucher code.
+Yes, since version 1.3.0, once you tick **Create a WooCommerce coupon for each gift card** in **PDF Gift Cards → Settings**. Each new card then gets a coupon with the same code: a fixed cart discount equal to the value of the card, single use, valid until the expiry date of the card. Any amount not spent in that purchase is lost. The coupon is moved to the trash if the order is cancelled or refunded.
+
+Cards issued before you ticked the option have no coupon: open **PDF Gift Cards → Gift cards** and click **Create coupon** on the card.
+
+Without the option, the code only identifies the card, to be redeemed at your shop or venue, and the coupon field at checkout says it does not exist.
+
+= How do I find a gift card and check whether it has been used? =
+
+Open **PDF Gift Cards → Gift cards**. It lists every card issued, newest first, with its code, order, recipient, value, purchase date and expiry date. Search by code or by order number. When the card has a WooCommerce coupon, the Use column shows whether it has been used and in which order.
+
+The PDF file is deleted after the retention period set in the settings (GDPR), but the card stays in the list.
+
+= Can I change the code prefix? =
+
+Yes, in **PDF Gift Cards → Settings → Gift card codes**: letters and digits, 10 at most, or nothing for codes without a prefix. New sites start with GIFT. Sites installed before version 1.3.0 keep BSPA until you change it. Cards already issued keep their code. Developers can also use the `ksgc_voucher_prefix` filter.
 
 = Is the generated PDF attached to the WooCommerce order email? =
 
@@ -169,7 +187,7 @@ Yes, the plugin fully supports WooCommerce High Performance Order Storage (HPOS 
 
 = What's the difference between Free and Pro? =
 
-The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited templates, image fields (logo, product photo, QR code), and priority support.
+The Free plan allows 1 template with text fields, and includes the WooCommerce coupons and the Gift cards screen. The Pro plan unlocks unlimited templates, image fields (logo, product photo, QR code), and priority support.
 
 == Screenshots ==
 
@@ -181,6 +199,14 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.3.0 — 2026-12-11 =
+* New: Optional WooCommerce coupon for each gift card, with the code printed on the card: fixed cart discount equal to the value of the card, single use, valid until the card's expiry date. Moved to the trash if the order is cancelled or refunded. "Regenerate & Resend" gives the new code to the same coupon, which keeps its usage
+* New: "Gift cards" screen listing every card: code, order, product, recipient, value, purchase date, expiry date, coupon use, PDF. Search by code or order number. Cards issued earlier can get their coupon from there
+* New: Code prefix setting. New sites start with GIFT; existing sites keep BSPA until they change it. Filter `ksgc_voucher_prefix`
+* New: Action `ksgc_before_coupon_save` to add restrictions to the coupon
+* Changed: The value of the card is the price of the product before discount codes: a card bought with a discount code, or paid with another gift card, keeps its full value
+* Changed: The GDPR clean-up deletes the PDF file but keeps the card in the list, so its code and value can still be checked
 
 = 1.2.1 — 2026-12-11 =
 * Fix: The gift card fields on the product page were labelled in French ("Prénom du bénéficiaire", "Message personnalisé") on sites in other languages. Default labels now follow the site language; labels you changed in the settings are kept
@@ -264,6 +290,9 @@ The Free plan allows 1 template with text fields. The Pro plan unlocks unlimited
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Gift card codes can now be used at checkout: tick "Create a WooCommerce coupon for each gift card" in the settings. New "Gift cards" screen listing every card and whether it has been used.
 
 = 1.2.1 =
 The gift card fields on the product page are now labelled in your site's language instead of French. Recommended for all users.

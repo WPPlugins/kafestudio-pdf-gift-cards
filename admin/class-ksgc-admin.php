@@ -17,6 +17,9 @@ class KSGC_Admin {
         add_action( 'wp_ajax_ksgc_get_products',      [ __CLASS__, 'ajax_get_products' ] );
         add_action( 'wp_ajax_ksgc_generate_preview',  [ __CLASS__, 'ajax_generate_preview' ] );
 
+        // Écran « Cartes cadeaux » : créer le coupon d'une carte qui n'en a pas
+        add_action( 'admin_post_ksgc_create_coupon', [ __CLASS__, 'handle_create_coupon' ] );
+
         // Métabox sur la fiche commande
         add_action( 'add_meta_boxes', [ __CLASS__, 'register_order_metabox' ] );
 
@@ -67,6 +70,15 @@ class KSGC_Admin {
             'manage_woocommerce',
             'ksgc-associations',
             [ __CLASS__, 'page_associations' ]
+        );
+
+        add_submenu_page(
+            'ksgc-templates',
+            __( 'Cartes cadeaux', 'kafestudio-pdf-gift-cards' ),
+            __( 'Cartes cadeaux', 'kafestudio-pdf-gift-cards' ),
+            'manage_woocommerce',
+            'ksgc-cards',
+            [ __CLASS__, 'page_cards' ]
         );
 
         add_submenu_page(
@@ -279,6 +291,37 @@ class KSGC_Admin {
         require_once KSGC_PLUGIN_DIR . 'admin/views/page-settings.php';
     }
 
+    public static function page_cards(): void {
+        require_once KSGC_PLUGIN_DIR . 'admin/views/page-cards.php';
+    }
+
+    /**
+     * Crée le coupon WooCommerce d'une carte depuis l'écran « Cartes cadeaux »
+     * (cartes générées avant l'activation de l'option, ou avant la 1.3.0).
+     */
+    public static function handle_create_coupon(): void {
+        check_admin_referer( 'ksgc_create_coupon' );
+        $card_id = absint( $_GET['card'] ?? 0 );
+
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( esc_html__( 'Accès refusé.', 'kafestudio-pdf-gift-cards' ) );
+        }
+
+        $card   = KSGC_Database::get_generated( $card_id );
+        $result = 'failed';
+        if ( $card && ! (int) $card->coupon_id && $card->status !== 'cancelled' ) {
+            $result = KSGC_Coupons::create_for_card( $card_id ) ? 'created' : 'failed';
+        }
+
+        wp_safe_redirect(
+            add_query_arg(
+                [ 'page' => 'ksgc-cards', 'ksgc_coupon' => $result ],
+                admin_url( 'admin.php' )
+            )
+        );
+        exit;
+    }
+
     // ── Métabox commande ──────────────────────────────────────────────────────
 
     public static function register_order_metabox(): void {
@@ -310,7 +353,13 @@ class KSGC_Admin {
                 echo '<strong>' . esc_html( $pdf->template_name ?: 'Carte cadeau' ) . '</strong><br>';
                 echo '<small>Voucher : <code>' . esc_html( $pdf->voucher_code ) . '</code></small><br>';
                 echo '<small>' . esc_html( date_i18n( 'd/m/Y H:i', strtotime( $pdf->generated_at ) ) ) . '</small><br>';
-                echo '<a href="' . esc_url( ksgc_download_url( (int) $pdf->id ) ) . '" target="_blank" class="button button-small" style="margin-top:6px;">📄 PDF</a>';
+                if ( (int) $pdf->coupon_id ) {
+                    $state = KSGC_Coupons::state( $pdf );
+                    echo '<small>' . esc_html__( 'Coupon WooCommerce :', 'kafestudio-pdf-gift-cards' ) . ' ' . esc_html( $state['label'] ) . '</small><br>';
+                }
+                if ( $pdf->pdf_path !== '' ) {
+                    echo '<a href="' . esc_url( ksgc_download_url( (int) $pdf->id ) ) . '" target="_blank" class="button button-small" style="margin-top:6px;">📄 PDF</a>';
+                }
                 echo '</div>';
             }
         }
@@ -494,6 +543,8 @@ class KSGC_Admin {
             'delivery_date_enabled' => ! empty( $_POST['delivery_date_enabled'] ),
             'delivery_date_label'   => KSGC_WooCommerce::label_to_store( 'delivery_date_label', sanitize_text_field( wp_unslash( $_POST['delivery_date_label'] ?? '' ) ) ),
             'expiry_from_delivery'  => ! empty( $_POST['expiry_from_delivery'] ),
+            'voucher_prefix'        => KSGC_Voucher::sanitize_prefix( sanitize_text_field( wp_unslash( $_POST['voucher_prefix'] ?? '' ) ) ),
+            'create_coupons'        => ! empty( $_POST['create_coupons'] ),
             'plugin_language'   => ( function( $v ) {
                 $allowed = [ '', 'en_US', 'fr_FR', 'de_DE', 'es_ES', 'nl_NL' ];
                 return in_array( $v, $allowed, true ) ? $v : 'en_US';
@@ -524,14 +575,19 @@ class KSGC_Admin {
             $template_id = KSGC_Database::get_association( $product_id );
             if ( ! $template_id ) continue;
 
-            // Supprimer l'ancien PDF
-            $existing = KSGC_Database::get_generated_for_order_item( (int) $item_id );
+            // Supprimer l'ancien PDF. Son coupon éventuel est repris par la
+            // nouvelle carte : il prend le nouveau code et garde son historique.
+            $previous_coupon = 0;
+            $existing        = KSGC_Database::get_generated_for_order_item( (int) $item_id );
             if ( $existing ) {
-                wp_delete_file( $existing->pdf_path );
+                if ( $existing->pdf_path !== '' ) {
+                    wp_delete_file( $existing->pdf_path );
+                }
+                $previous_coupon = (int) ( $existing->coupon_id ?? 0 );
                 KSGC_Database::delete_generated( (int) $existing->id );
             }
 
-            $result = KSGC_Generator::generate( $order_id, (int) $item_id );
+            $result = KSGC_Generator::generate( $order_id, (int) $item_id, $previous_coupon );
 
             if ( is_wp_error( $result ) ) {
                 $errors[] = $result->get_error_message();

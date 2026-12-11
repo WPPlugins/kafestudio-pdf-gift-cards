@@ -8,6 +8,8 @@ $s = wp_parse_args( $settings, [
     'message_max_chars' => 150,
     'delivery_date_enabled' => false,
     'expiry_from_delivery'  => true,
+    'voucher_prefix'        => KSGC_Voucher::DEFAULT_PREFIX,
+    'create_coupons'        => false,
     'plugin_language'   => '',
 ] );
 foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ksgc_label_key ) {
@@ -68,6 +70,41 @@ foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ks
                             <?php esc_html_e( "Calculer la date d'expiration à partir de la date de remise, quand l'acheteur en a choisi une.", 'kafestudio-pdf-gift-cards' ); ?>
                         </label>
                         <p class="description"><?php esc_html_e( "Sans date de remise, la validité court à partir de la date d'achat, selon le réglage du template.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ksgc-settings-card">
+            <h2><?php esc_html_e( 'Codes des cartes', 'kafestudio-pdf-gift-cards' ); ?></h2>
+
+            <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( 'Préfixe des codes', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <input type="text" id="ksgc-voucher-prefix" value="<?php echo esc_attr( $s['voucher_prefix'] ); ?>" maxlength="10" class="regular-text" style="text-transform:uppercase;">
+                        <p class="description">
+                            <?php
+                            echo esc_html(
+                                sprintf(
+                                    /* translators: %s: example code */
+                                    __( 'Lettres et chiffres, 10 au plus. Exemple de code : %s. Laissez vide pour des codes sans préfixe. Les cartes déjà émises gardent leur code.', 'kafestudio-pdf-gift-cards' ),
+                                    ( KSGC_Voucher::prefix() !== '' ? KSGC_Voucher::prefix() . '-' : '' ) . 'K7M2-QX9P'
+                                )
+                            );
+                            ?>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Coupon WooCommerce', 'kafestudio-pdf-gift-cards' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" id="ksgc-create-coupons" <?php checked( $s['create_coupons'] ); ?>>
+                            <?php esc_html_e( 'Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être utilisé dans votre boutique en ligne.', 'kafestudio-pdf-gift-cards' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( "Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou remboursée.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                        <p class="description"><?php esc_html_e( "Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter.", 'kafestudio-pdf-gift-cards' ); ?></p>
                     </td>
                 </tr>
             </table>

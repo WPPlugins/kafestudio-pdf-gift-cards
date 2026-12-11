@@ -159,6 +159,68 @@ class KSGC_Database {
         ) ?: null;
     }
 
+    public static function update_generated( int $id, array $data ): bool {
+        global $wpdb;
+        return $wpdb->update( $wpdb->prefix . 'ksgc_generated', $data, [ 'id' => $id ] ) !== false;
+    }
+
+    /**
+     * Cartes pour l'écran « Cartes cadeaux », les plus récentes d'abord.
+     *
+     * @param string $search Code (partiel) ou numéro de commande (« 123 » ou « #123 »).
+     */
+    public static function get_cards( string $search, int $per_page, int $offset ): array {
+        global $wpdb;
+        $search = trim( $search );
+
+        if ( $search === '' ) {
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT * FROM {$wpdb->prefix}ksgc_generated ORDER BY generated_at DESC, id DESC LIMIT %d OFFSET %d",
+                    $per_page,
+                    $offset
+                )
+            );
+        } else {
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT * FROM {$wpdb->prefix}ksgc_generated WHERE voucher_code LIKE %s OR order_id = %d ORDER BY generated_at DESC, id DESC LIMIT %d OFFSET %d",
+                    '%' . $wpdb->esc_like( $search ) . '%',
+                    self::search_order_id( $search ),
+                    $per_page,
+                    $offset
+                )
+            );
+        }
+
+        return $rows ?: [];
+    }
+
+    public static function count_cards( string $search ): int {
+        global $wpdb;
+        $search = trim( $search );
+
+        if ( $search === '' ) {
+            return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ksgc_generated" );
+        }
+
+        return (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$wpdb->prefix}ksgc_generated WHERE voucher_code LIKE %s OR order_id = %d",
+                '%' . $wpdb->esc_like( $search ) . '%',
+                self::search_order_id( $search )
+            )
+        );
+    }
+
+    /**
+     * Numéro de commande cherché, 0 si la recherche n'en est pas un.
+     */
+    private static function search_order_id( string $search ): int {
+        $number = ltrim( $search, '#' );
+        return ctype_digit( $number ) ? (int) $number : 0;
+    }
+
     public static function delete_generated( int $id ): bool {
         global $wpdb;
         return (bool) $wpdb->delete( $wpdb->prefix . 'ksgc_generated', [ 'id' => $id ] );
@@ -166,6 +228,10 @@ class KSGC_Database {
 
     /**
      * Supprimer les PDFs expirés (RGPD) — appelé par WP-Cron.
+     *
+     * Seul le fichier PDF (nom, message…) est supprimé. La ligne reste : son code,
+     * sa valeur et son coupon doivent rester consultables tant que la carte est
+     * valable, et elle ne contient pas de donnée personnelle.
      */
     public static function delete_expired( int $days ): void {
         global $wpdb;
@@ -173,14 +239,14 @@ class KSGC_Database {
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT * FROM {$wpdb->prefix}ksgc_generated
-                 WHERE generated_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
+                 WHERE pdf_path <> '' AND generated_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
                 $days
             )
         );
 
         foreach ( $rows as $row ) {
             wp_delete_file( $row->pdf_path );
-            $wpdb->delete( $wpdb->prefix . 'ksgc_generated', [ 'id' => $row->id ] );
+            $wpdb->update( $wpdb->prefix . 'ksgc_generated', [ 'pdf_path' => '' ], [ 'id' => $row->id ] );
         }
     }
 }

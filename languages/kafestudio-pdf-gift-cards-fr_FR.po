@@ -592,3 +592,141 @@ msgstr ""
 #, php-format
 msgid "La « %s » choisie n’est pas valide."
 msgstr "La « %s » choisie n’est pas valide."
+
+msgid "Accès refusé."
+msgstr ""
+
+msgid "Achetée le"
+msgstr ""
+
+msgid "Activer les coupons WooCommerce dans les réglages"
+msgstr ""
+
+msgid "Aucune carte n'a encore été émise."
+msgstr ""
+
+msgid "Aucune carte ne correspond à cette recherche."
+msgstr ""
+
+msgid "Carte cadeau — commande n° %s"
+msgstr ""
+
+msgid "Cartes cadeaux"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Code ou n° de commande"
+msgstr ""
+
+msgid "Codes des cartes"
+msgstr ""
+
+msgid "Commande"
+msgstr ""
+
+msgid "Commande annulée"
+msgstr ""
+
+msgid "Coupon WooCommerce"
+msgstr ""
+
+msgid "Coupon WooCommerce :"
+msgstr ""
+
+msgid "Coupon WooCommerce créé."
+msgstr ""
+
+msgid "Coupon supprimé"
+msgstr ""
+
+msgid "Créer le coupon"
+msgstr ""
+
+msgid ""
+"Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être"
+" utilisé dans votre boutique en ligne."
+msgstr ""
+
+msgid "Erreur lors de la sauvegarde : %s"
+msgstr ""
+
+msgid "Erreur lors de la sauvegarde."
+msgstr ""
+
+msgid "Expire le"
+msgstr ""
+
+msgid "Expirée"
+msgstr ""
+
+msgid ""
+"Le coupon n'a pas pu être créé : la commande ou la valeur de la carte est "
+"introuvable."
+msgstr ""
+
+msgid ""
+"Les tables du plugin n'ont pas pu être créées. La sauvegarde des templates "
+"est impossible tant que ce problème persiste."
+msgstr ""
+
+msgid ""
+"Les tables du plugin sont absentes de la base de données. Désactivez puis "
+"réactivez le plugin pour les recréer."
+msgstr ""
+
+msgid ""
+"Lettres et chiffres, 10 au plus. Exemple de code : %s. Laissez vide pour des"
+" codes sans préfixe. Les cartes déjà émises gardent leur code."
+msgstr ""
+
+msgid "Merci de renseigner « %s » pour votre carte cadeau."
+msgstr ""
+
+msgid "Non utilisée"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "PDF supprimé après la durée de conservation (RGPD)"
+msgstr ""
+
+msgid "Pas de coupon"
+msgstr ""
+
+msgid "Préfixe des codes"
+msgstr ""
+
+msgid "Rechercher"
+msgstr ""
+
+msgid "Rechercher un code ou une commande"
+msgstr ""
+
+msgid ""
+"Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, "
+"jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de "
+"l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou"
+" remboursée."
+msgstr ""
+
+msgid ""
+"Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes"
+" cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter."
+msgstr ""
+
+msgid ""
+"Toutes les cartes émises, les plus récentes en premier. Quand une carte a un"
+" coupon WooCommerce, son état indique si elle a déjà servi en ligne."
+msgstr ""
+
+msgid "Utilisation"
+msgstr ""
+
+msgid "Utilisée"
+msgstr ""
+
+msgid "Valeur"
+msgstr ""

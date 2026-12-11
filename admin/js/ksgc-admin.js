@@ -151,6 +151,8 @@
                 delivery_date_enabled: $('#ksgc-delivery-date-enabled').is(':checked') ? 1 : 0,
                 delivery_date_label:   $('#ksgc-delivery-date-label').val(),
                 expiry_from_delivery:  $('#ksgc-expiry-from-delivery').is(':checked') ? 1 : 0,
+                voucher_prefix:        $('#ksgc-voucher-prefix').val(),
+                create_coupons:        $('#ksgc-create-coupons').is(':checked') ? 1 : 0,
                 plugin_language:    langAfter,
             }, function (resp) {
                 if (resp.success) {
