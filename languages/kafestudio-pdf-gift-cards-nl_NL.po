@@ -727,9 +727,6 @@ msgstr "Standaard"
 msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
 msgstr "De PDF van een kaart die nog geldig is, blijft bewaard tot de kaart verloopt, zodat de koper hem opnieuw kan downloaden."
 
-msgid "The Pro version is a separate plugin package that adds:"
-msgstr "De Pro-versie is een apart pluginpakket met daarnaast:"
-
 msgid "image fields in the editor: site logo, product photo and QR code of the card"
 msgstr "afbeeldingsvelden in de editor: logo van de site, productfoto en QR-code van de kaart"
 
@@ -738,12 +735,6 @@ msgstr "een andere taal voor de plugin dan die van de site"
 
 msgid "priority email support"
 msgstr "ondersteuning per e-mail met voorrang"
-
-msgid "See the Pro version (14-day trial)"
-msgstr "Bekijk de Pro-versie (14 dagen proberen)"
-
-msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
-msgstr "De betaalpagina wordt gehost door Freemius, onze wederverkoper. Uw sjablonen, kaarten en instellingen blijven bewaard."
 
 msgid "Gift card %s cancelled: this item is no longer paid."
 msgstr "Cadeaukaart %s geannuleerd: dit artikel is niet meer betaald."
@@ -774,3 +765,444 @@ msgstr "%1$d van %2$d sjabloon gebruikt."
 
 msgid "unlimited templates (the free version has one)"
 msgstr "onbeperkt aantal sjablonen (de gratis versie heeft er één)"
+
+msgid "With the Pro version, a card can be spent in several goes and checked in your shop by scanning its QR code."
+msgstr "Met de Pro-versie kan een kaart in meerdere keren worden besteed en in uw winkel worden gecontroleerd door de QR-code te scannen."
+
+msgid "See what it adds"
+msgstr "Bekijk wat dit toevoegt"
+
+msgid "The Pro version is a separate plugin package for shops that redeem their cards at the counter as well as online."
+msgstr "De Pro-versie is een afzonderlijk pluginpakket voor winkels die hun kaarten zowel aan de kassa als online inwisselen."
+
+msgid "Try Pro free for 14 days"
+msgstr "Probeer Pro 14 dagen gratis"
+
+msgid "Buy Pro"
+msgstr "Pro kopen"
+
+msgid "No payment card is needed for the trial. Your templates, cards and settings are kept."
+msgstr "Voor de proefperiode is geen betaalkaart nodig. Uw sjablonen, kaarten en instellingen blijven behouden."
+
+msgid "Page of a gift card on a phone: remaining balance, amount to deduct and history"
+msgstr "Pagina van een cadeaukaart op een telefoon: resterend saldo, af te schrijven bedrag en geschiedenis"
+
+msgid "In your shop: scan, deduct, done"
+msgstr "In uw winkel: scannen, afschrijven, klaar"
+
+msgid "A card can be spent in several goes, at the counter and online: what is left stays on it."
+msgstr "Een kaart kan in meerdere keren worden besteed, aan de kassa en online: wat overblijft, blijft erop staan."
+
+msgid "Scan the QR code of the card with any phone to see its balance, then deduct an amount."
+msgstr "Scan de QR-code van de kaart met een willekeurige telefoon om het saldo te zien en schrijf een bedrag af."
+
+msgid "Every use is recorded, with its date and who made it."
+msgstr "Elk gebruik wordt vastgelegd, met de datum en wie het heeft gedaan."
+
+msgid "A “Gift card team” role for your staff, with no access to the administration."
+msgstr "Een rol „Cadeaukaartenteam” voor uw medewerkers, zonder toegang tot het beheer."
+
+msgid "Product page of a gift card: amount, recipient, message and sending date"
+msgstr "Productpagina van een cadeaukaart: bedrag, ontvanger, bericht en verzenddatum"
+
+msgid "On your site: a gift for the right person, on the right day"
+msgstr "Op uw site: een cadeau voor de juiste persoon, op de juiste dag"
+
+msgid "The buyer chooses the amount, between the limits you set."
+msgstr "De koper kiest het bedrag, binnen de grenzen die u instelt."
+
+msgid "The card is emailed to the recipient on the chosen date, a birthday for example."
+msgstr "De kaart wordt op de gekozen datum naar de ontvanger gemaild, bijvoorbeeld op een verjaardag."
+
+msgid "A reminder can leave before a card expires, if something is left on it."
+msgstr "Voordat een kaart verloopt, kan een herinnering worden verstuurd als er nog saldo op staat."
+
+msgid "Also in Pro"
+msgstr "Ook in Pro"
+
+msgid "Prices"
+msgstr "Prijzen"
+
+msgid "One site, per year"
+msgstr "Eén site, per jaar"
+
+msgid "Unlimited sites, per year"
+msgstr "Onbeperkt aantal sites, per jaar"
+
+msgid "One site, paid once"
+msgstr "Eén site, eenmalige betaling"
+
+msgid "Prices before tax. The payment page is hosted by Freemius, our reseller; the price it shows is the one that applies."
+msgstr "Prijzen exclusief belasting. De betaalpagina wordt gehost door Freemius, onze wederverkoper; de prijs die daar staat, is de geldende prijs."
+
+msgid "You have already issued more than ten gift cards with this plugin. If it is useful to you, a short review on WordPress.org helps other shops find it."
+msgstr "U hebt met deze plugin al meer dan tien cadeaukaarten uitgegeven. Als u er iets aan hebt, helpt een korte beoordeling op WordPress.org andere winkels om de plugin te vinden."
+
+msgid "Write a review"
+msgstr "Een beoordeling schrijven"
+
+msgid "Do not ask again"
+msgstr "Niet meer vragen"
+
+msgid "Gift card amount"
+msgstr "Bedrag van de cadeaukaart"
+
+msgid "The buyer chooses the amount of the card (the product must be associated with a PDF template)"
+msgstr "De koper kiest het bedrag van de kaart (het product moet aan een PDF-sjabloon gekoppeld zijn)"
+
+msgid "Minimum amount"
+msgstr "Minimumbedrag"
+
+msgid "Maximum amount"
+msgstr "Maximumbedrag"
+
+msgid "Suggested amounts"
+msgstr "Voorgestelde bedragen"
+
+msgid "Separated by spaces or commas, 8 at most."
+msgstr "Gescheiden door spaties of komma’s, maximaal 8."
+
+msgid "From %s"
+msgstr "Vanaf %s"
+
+msgid "Amount of the card"
+msgstr "Bedrag van de kaart"
+
+msgid "required"
+msgstr "verplicht"
+
+msgid "Between %1$s and %2$s"
+msgstr "Tussen %1$s en %2$s"
+
+msgid "Please enter a valid amount for the gift card. %s."
+msgstr "Vul een geldig bedrag in voor de cadeaukaart. %s."
+
+msgid "Chosen amount"
+msgstr "Gekozen bedrag"
+
+msgid "This gift card can only be used for purchases in %s."
+msgstr "Deze cadeaukaart kan alleen worden gebruikt voor aankopen in %s."
+
+msgid "This gift card has already been fully used."
+msgstr "Deze cadeaukaart is al volledig gebruikt."
+
+msgid "%s left"
+msgstr "Nog %s"
+
+msgid "The gift card used for this order no longer has enough balance. Please place a new order."
+msgstr "De cadeaukaart die voor deze bestelling is gebruikt, heeft niet genoeg saldo meer. Plaats een nieuwe bestelling."
+
+msgid "The balance of your gift card has changed since you applied it. Please remove the gift card from your order, then apply it again."
+msgstr "Het saldo van uw cadeaukaart is gewijzigd sinds u deze hebt toegepast. Verwijder de cadeaukaart uit uw bestelling en pas deze opnieuw toe."
+
+msgid "Part of this order was paid with a gift card. The partial refund did not put anything back on the card: if needed, do it from the Gift cards screen."
+msgstr "Een deel van deze bestelling is met een cadeaukaart betaald. De gedeeltelijke terugbetaling heeft niets op de kaart teruggezet: doe dit zo nodig via het scherm Cadeaukaarten."
+
+msgid "The balance of gift card %1$s no longer covers the discount of this order: %2$s is missing."
+msgstr "Het saldo van cadeaukaart %1$s dekt de korting van deze bestelling niet meer: er ontbreekt %2$s."
+
+msgid "Used in the shop"
+msgstr "Gebruikt in de winkel"
+
+msgid "Given back"
+msgstr "Teruggezet"
+
+msgid "Online order"
+msgstr "Onlinebestelling"
+
+msgid "Online order cancelled"
+msgstr "Onlinebestelling geannuleerd"
+
+msgid "How should the card reach the recipient?"
+msgstr "Hoe moet de kaart bij de ontvanger komen?"
+
+msgid "I give it myself: I receive it by email, to print or forward"
+msgstr "Ik geef hem zelf: ik ontvang hem per e-mail om af te drukken of door te sturen"
+
+msgid "Email it to the recipient on the date of my choice"
+msgstr "Naar de ontvanger mailen op een datum naar keuze"
+
+msgid "Email address of the recipient"
+msgstr "E-mailadres van de ontvanger"
+
+msgid "It leaves on the date chosen in “%s”, or right away without a date."
+msgstr "De kaart wordt verzonden op de datum die bij „%s” is gekozen, of meteen als er geen datum is."
+
+msgid "Send it on"
+msgstr "Verzenden op"
+
+msgid "Please enter the email address of the recipient, or choose to give the card yourself."
+msgstr "Vul het e-mailadres van de ontvanger in, of kies ervoor de kaart zelf te geven."
+
+msgid "Please choose a valid sending date."
+msgstr "Kies een geldige verzenddatum."
+
+msgid "Emailed to"
+msgstr "Gemaild naar"
+
+msgid "Gift card %1$s emailed to %2$s."
+msgstr "Cadeaukaart %1$s gemaild naar %2$s."
+
+msgid "Gift card %1$s could not be emailed to %2$s. Check the address, then send it again from the page of the card."
+msgstr "Cadeaukaart %1$s kon niet naar %2$s worden gemaild. Controleer het adres en verzend de kaart opnieuw vanaf de pagina van de kaart."
+
+msgid "Hello %s,"
+msgstr "Hallo %s,"
+
+msgid "Hello,"
+msgstr "Hallo,"
+
+msgid "%1$s is offering you a gift card from %2$s. You will find it attached to this email."
+msgstr "%1$s geeft u een cadeaukaart van %2$s. U vindt de kaart in de bijlage van deze e-mail."
+
+msgid "You have received a gift card from %s. You will find it attached to this email."
+msgstr "U hebt een cadeaukaart van %s ontvangen. U vindt de kaart in de bijlage van deze e-mail."
+
+msgid "A gift card from %s for you"
+msgstr "Een cadeaukaart van %s voor u"
+
+msgid "You have received a gift card"
+msgstr "U hebt een cadeaukaart ontvangen"
+
+msgid "Card code"
+msgstr "Kaartcode"
+
+msgid "Balance"
+msgstr "Saldo"
+
+msgid "Valid until %s"
+msgstr "Geldig tot en met %s"
+
+msgid "To use this card online, type its code in the coupon field of your cart."
+msgstr "Om deze kaart online te gebruiken, voert u de code in het couponveld van uw winkelwagen in."
+
+msgid "Go to the shop"
+msgstr "Naar de winkel"
+
+msgid "Your gift card from %1$s can be used until %2$s, and something is left on it."
+msgstr "Uw cadeaukaart van %1$s is te gebruiken tot en met %2$s en er staat nog saldo op."
+
+msgid "Your gift card from %s expires soon"
+msgstr "Uw cadeaukaart van %s verloopt binnenkort"
+
+msgid "Your gift card expires soon"
+msgstr "Uw cadeaukaart verloopt binnenkort"
+
+msgid "Expiry reminder for gift card %1$s sent to %2$s."
+msgstr "Vervalherinnering voor cadeaukaart %1$s verzonden naar %2$s."
+
+msgid "Card %1$s was emailed to %2$s on %3$s."
+msgstr "Kaart %1$s is op %3$s naar %2$s gemaild."
+
+msgid "Card %1$s will be emailed to %2$s on %3$s."
+msgstr "Kaart %1$s wordt op %3$s naar %2$s gemaild."
+
+msgid "Email planned: %s"
+msgstr "E-mail gepland: %s"
+
+msgid "Emailed on %s"
+msgstr "Gemaild op %s"
+
+msgid "Email not sent"
+msgstr "E-mail niet verzonden"
+
+msgid "Email being sent"
+msgstr "E-mail wordt verzonden"
+
+msgid "These cards could not be emailed to their recipient. Open them to check the address and send them again:"
+msgstr "Deze kaarten konden niet naar de ontvanger worden gemaild. Open ze om het adres te controleren en ze opnieuw te verzenden:"
+
+msgid "Will be emailed to %1$s on %2$s"
+msgstr "Wordt op %2$s naar %1$s gemaild"
+
+msgid "Emailed to %1$s on %2$s"
+msgstr "Op %2$s naar %1$s gemaild"
+
+msgid "Email the card to someone"
+msgstr "De kaart naar iemand mailen"
+
+msgid "Send again"
+msgstr "Opnieuw verzenden"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Saved: the card will leave on the chosen date."
+msgstr "Opgeslagen: de kaart wordt op de gekozen datum verzonden."
+
+msgid "The card has been emailed."
+msgstr "De kaart is gemaild."
+
+msgid "The email could not be sent. It will be tried again in an hour."
+msgstr "De e-mail kon niet worden verzonden. Over een uur wordt het opnieuw geprobeerd."
+
+msgid "Please enter a valid address and a date before the card expires."
+msgstr "Vul een geldig adres in en een datum voordat de kaart verloopt."
+
+msgid "Gift cards sent by email"
+msgstr "Per e-mail verzonden cadeaukaarten"
+
+msgid "The email address of gift cards still to be sent was kept. It can be erased once they are sent or cancelled."
+msgstr "Het e-mailadres van nog te verzenden cadeaukaarten is bewaard. Het kan worden gewist zodra ze zijn verzonden of geannuleerd."
+
+msgid "Discount on the cart equal to the balance of the card, until its expiry date. What is not spent stays on the card. The coupon goes to the trash if the order that bought the card is cancelled or refunded."
+msgstr "Korting op de winkelwagen gelijk aan het saldo van de kaart, tot de vervaldatum. Wat niet wordt besteed, blijft op de kaart staan. De coupon gaat naar de prullenbak als de bestelling waarmee de kaart is gekocht, wordt geannuleerd of terugbetaald."
+
+msgid "Balance, scan and sending"
+msgstr "Saldo, scannen en verzenden"
+
+msgid "A card can be spent in several goes, in your shop and online."
+msgstr "Een kaart kan in meerdere keren worden besteed, in uw winkel en online."
+
+msgid "What is not spent stays on the card until it expires. Online, the WooCommerce coupon of the card follows the balance: the coupon option must be ticked. If an order is cancelled or fully refunded, the amount goes back on the card."
+msgstr "Wat niet wordt besteed, blijft op de kaart staan tot deze verloopt. Online volgt de WooCommerce-coupon van de kaart het saldo: de couponoptie moet zijn aangevinkt. Als een bestelling wordt geannuleerd of volledig wordt terugbetaald, komt het bedrag terug op de kaart."
+
+msgid "This also applies to cards already issued, unless their coupon has been used."
+msgstr "Dit geldt ook voor al uitgegeven kaarten, tenzij hun coupon al is gebruikt."
+
+msgid "QR code"
+msgstr "QR-code"
+
+msgid "Opens the page of the card (phone camera)"
+msgstr "Opent de pagina van de kaart (camera van de telefoon)"
+
+msgid "Contains only the code (barcode scanner)"
+msgstr "Bevat alleen de code (barcodescanner)"
+
+msgid "Your team sees the balance and deducts an amount. Anyone else who scans the card sees only its balance and expiry date. Place the “QR code” field on your template. Applies to new cards."
+msgstr "Uw team ziet het saldo en schrijft een bedrag af. Ieder ander die de kaart scant, ziet alleen het saldo en de vervaldatum. Plaats het veld „QR-code” op uw sjabloon. Geldt voor nieuwe kaarten."
+
+msgid "Sending"
+msgstr "Verzenden"
+
+msgid "Let the buyer have the card emailed to the recipient, on the date of their choice."
+msgstr "Laat de koper de kaart op een datum naar keuze naar de ontvanger mailen."
+
+msgid "The buyer always receives a copy right away. The email leaves around 8 a.m. on the chosen date."
+msgstr "De koper ontvangt altijd meteen een kopie. De e-mail wordt op de gekozen datum rond 8.00 uur verzonden."
+
+msgid "Reminder"
+msgstr "Herinnering"
+
+msgid "days before the card expires (0: no reminder)"
+msgstr "dagen voordat de kaart verloopt (0: geen herinnering)"
+
+msgid "One email per card, only if something is left on it, to the recipient if the card was emailed to them, otherwise to the buyer. Turn it on only if you record the uses in your shop on the page of the card."
+msgstr "Eén e-mail per kaart, alleen als er nog saldo op staat: naar de ontvanger als de kaart naar hem of haar is gemaild, anders naar de koper. Schakel dit alleen in als u het gebruik in uw winkel op de pagina van de kaart registreert."
+
+msgid "Gift card team"
+msgstr "Cadeaukaartenteam"
+
+msgid "Balance and history"
+msgstr "Saldo en geschiedenis"
+
+msgid "Check a card"
+msgstr "Een kaart controleren"
+
+msgid "Open this page on the phone or tablet of your counter: scan the QR code of the card, or type its code. Give your staff the “Gift card team” role: it opens this page and nothing else."
+msgstr "Open deze pagina op de telefoon of tablet bij uw kassa: scan de QR-code van de kaart of typ de code. Geef uw medewerkers de rol „Cadeaukaartenteam”: die geeft alleen toegang tot deze pagina."
+
+msgid "Too many attempts"
+msgstr "Te veel pogingen"
+
+msgid "Too many unknown codes. Please try again in a few minutes."
+msgstr "Te veel onbekende codes. Probeer het over enkele minuten opnieuw."
+
+msgid "Unknown code"
+msgstr "Onbekende code"
+
+msgid "No gift card has this code. Check it character by character: codes never contain the letters O and I, nor the digits 0 and 1."
+msgstr "Geen enkele cadeaukaart heeft deze code. Controleer de code teken voor teken: codes bevatten nooit de letters O en I, en ook niet de cijfers 0 en 1."
+
+msgid "Valid"
+msgstr "Geldig"
+
+msgid "Fully used"
+msgstr "Volledig gebruikt"
+
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+msgid "No end date"
+msgstr "Geen einddatum"
+
+msgid "Since %s"
+msgstr "Sinds %s"
+
+msgid "Initial value"
+msgstr "Oorspronkelijke waarde"
+
+msgid "Show this card when you pay."
+msgstr "Toon deze kaart bij het betalen."
+
+msgid "Shop team: log in"
+msgstr "Winkelteam: inloggen"
+
+msgid "Bought by"
+msgstr "Gekocht door"
+
+msgid "Confirm?"
+msgstr "Bevestigen?"
+
+msgid "Note (optional)"
+msgstr "Notitie (optioneel)"
+
+msgid "Amount to deduct"
+msgstr "Af te schrijven bedrag"
+
+msgid "Deduct this amount"
+msgstr "Dit bedrag afschrijven"
+
+msgid "Use the whole balance (%s)"
+msgstr "Het volledige saldo gebruiken (%s)"
+
+msgid "History"
+msgstr "Geschiedenis"
+
+msgid "Give an amount back"
+msgstr "Een bedrag teruggeven"
+
+msgid "Amount to put back on the card"
+msgstr "Bedrag om op de kaart terug te zetten"
+
+msgid "Give back"
+msgstr "Teruggeven"
+
+msgid "Open in the administration"
+msgstr "Openen in het beheer"
+
+msgid "Done: the card is now fully used."
+msgstr "Klaar: de kaart is nu volledig gebruikt."
+
+msgid "Done: the amount has been deducted."
+msgstr "Klaar: het bedrag is afgeschreven."
+
+msgid "The amount is back on the card."
+msgstr "Het bedrag staat weer op de kaart."
+
+msgid "Nothing was changed: the card can no longer be used, its balance has just changed, or this action was already recorded. Check the balance below."
+msgstr "Er is niets gewijzigd: de kaart kan niet meer worden gebruikt, het saldo is net veranderd of deze actie was al geregistreerd. Controleer het saldo hieronder."
+
+msgid "Please enter an amount, for example 12.50."
+msgstr "Vul een bedrag in, bijvoorbeeld 12,50."
+
+msgid "This amount is higher than the balance. Use the whole balance and ask for the difference."
+msgstr "Dit bedrag is hoger dan het saldo. Gebruik het volledige saldo en vraag het verschil."
+
+msgid "Scan the QR code of the card with your phone camera, or type its code below."
+msgstr "Scan de QR-code van de kaart met de camera van uw telefoon of typ de code hieronder."
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Scan with the camera"
+msgstr "Scannen met de camera"
+
+msgid "The camera could not be opened. Use the camera app of your phone instead."
+msgstr "De camera kon niet worden geopend. Gebruik de camera-app van uw telefoon."
+
+msgid "Could not be emailed to %1$s"
+msgstr "Kon niet naar %1$s worden gemaild"
+
+msgid "Three sites, per year"
+msgstr "Drie sites, per jaar"

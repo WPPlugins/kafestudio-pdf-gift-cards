@@ -26,7 +26,11 @@ class KSGC_Admin {
         // Alerte si les tables n'ont pas pu être créées
         add_action( 'admin_notices', [ __CLASS__, 'render_db_error_notice' ] );
 
-        // Présentation de la version Pro : une page, et un lien sur l'écran des extensions
+        add_action( 'admin_post_ksgc_review', [ 'KSGC_Review', 'handle' ] );
+
+        // Présentation de la version Pro : une page, une ligne sur l'écran des cartes et un
+        // lien sur l'écran des extensions
+        add_action( 'ksgc_cards_screen_top', [ __CLASS__, 'render_pro_hint' ] );
         add_action( 'admin_menu', [ __CLASS__, 'register_upgrade_page' ], 20 );
         add_filter( 'plugin_action_links_' . KSGC_PLUGIN_BASENAME, [ __CLASS__, 'add_upgrade_link' ] );
     }
@@ -122,6 +126,16 @@ class KSGC_Admin {
             'manage_woocommerce',
             'ksgc-upgrade',
             [ __CLASS__, 'page_upgrade' ]
+        );
+    }
+
+    /** Une ligne, une seule, là où l'on suit l'utilisation des cartes. */
+    public static function render_pro_hint(): void {
+        printf(
+            '<p class="description ksgc-pro-hint">%s <a href="%s">%s</a></p>',
+            esc_html__( 'With the Pro version, a card can be spent in several goes and checked in your shop by scanning its QR code.', 'kafestudio-pdf-gift-cards' ),
+            esc_url( admin_url( 'admin.php?page=ksgc-upgrade' ) ),
+            esc_html__( 'See what it adds', 'kafestudio-pdf-gift-cards' )
         );
     }
 

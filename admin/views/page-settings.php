@@ -102,7 +102,16 @@ foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ks
                             <input type="checkbox" id="ksgc-create-coupons" <?php checked( $s['create_coupons'] ); ?>>
                             <?php esc_html_e( 'Créer un coupon WooCommerce pour chaque carte, pour que son code puisse être utilisé dans votre boutique en ligne.', 'kafestudio-pdf-gift-cards' ); ?>
                         </label>
-                        <p class="description"><?php esc_html_e( "Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou remboursée.", 'kafestudio-pdf-gift-cards' ); ?></p>
+                        <p class="description"><?php
+                            /**
+                             * Explication du coupon des cartes.
+                             *
+                             * @since 1.4.0
+                             *
+                             * @param string $text Texte affiché sous la case.
+                             */
+                            echo esc_html( apply_filters( 'ksgc_coupon_help', __( "Réduction fixe sur le panier égale à la valeur de la carte, un seul usage, jusqu'à la date d'expiration de la carte. Le montant non dépensé lors de l'achat est perdu. Le coupon va à la corbeille si la commande est annulée ou remboursée.", 'kafestudio-pdf-gift-cards' ) ) );
+                        ?></p>
                         <p class="description"><?php esc_html_e( "Si vos cartes s'utilisent aussi en boutique physique, vérifiez dans « Cartes cadeaux » qu'une carte n'a pas déjà servi en ligne avant de l'accepter.", 'kafestudio-pdf-gift-cards' ); ?></p>
                     </td>
                 </tr>

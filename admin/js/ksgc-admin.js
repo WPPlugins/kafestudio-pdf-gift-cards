@@ -149,6 +149,16 @@
     function initSettings() {
         if (!$('#ksgc-save-settings').length) return;
 
+        // Réglages ajoutés par l'action « ksgc_settings_cards » : champs portant data-ksgc-setting.
+        function collectExtraSettings() {
+            const extra = {};
+            $('[data-ksgc-setting]').each(function () {
+                const $f = $(this);
+                extra[$f.data('ksgc-setting')] = $f.is(':checkbox') ? ($f.is(':checked') ? 1 : 0) : $f.val();
+            });
+            return extra;
+        }
+
         $('#ksgc-save-settings').on('click', function () {
             const $btn        = $(this).prop('disabled', true);
             const $lang       = $('#ksgc-plugin-language');
@@ -170,6 +180,7 @@
                 voucher_prefix:        $('#ksgc-voucher-prefix').val(),
                 create_coupons:        $('#ksgc-create-coupons').is(':checked') ? 1 : 0,
                 plugin_language:    langAfter,
+                extra:              collectExtraSettings(),
             }, function (resp) {
                 if (resp.success) {
                     if (langChanged) {

@@ -204,6 +204,12 @@ class KSGC_Database {
         return $rows ?: [];
     }
 
+    /** Date de la première carte émise, null s'il n'y en a aucune. */
+    public static function first_card_date(): ?string {
+        global $wpdb;
+        return $wpdb->get_var( "SELECT MIN(generated_at) FROM {$wpdb->prefix}ksgc_generated" ) ?: null;
+    }
+
     public static function count_cards( string $search ): int {
         global $wpdb;
         $search = trim( $search );

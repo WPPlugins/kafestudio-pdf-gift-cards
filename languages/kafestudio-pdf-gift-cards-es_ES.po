@@ -727,9 +727,6 @@ msgstr "Estándar"
 msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
 msgstr "El PDF de una tarjeta todavía válida se conserva hasta que caduca, para que el comprador pueda descargarlo de nuevo."
 
-msgid "The Pro version is a separate plugin package that adds:"
-msgstr "La versión Pro es un paquete aparte del plugin que añade:"
-
 msgid "image fields in the editor: site logo, product photo and QR code of the card"
 msgstr "campos de imagen en el editor: logotipo del sitio, foto del producto y código QR de la tarjeta"
 
@@ -738,12 +735,6 @@ msgstr "un idioma del plugin distinto al del sitio"
 
 msgid "priority email support"
 msgstr "asistencia prioritaria por correo electrónico"
-
-msgid "See the Pro version (14-day trial)"
-msgstr "Ver la versión Pro (prueba de 14 días)"
-
-msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
-msgstr "La página de pago está alojada por Freemius, nuestro revendedor. Se conservan sus plantillas, tarjetas y ajustes."
 
 msgid "Gift card %s cancelled: this item is no longer paid."
 msgstr "Tarjeta regalo %s cancelada: este artículo ya no está pagado."
@@ -774,3 +765,444 @@ msgstr "%1$d de %2$d plantilla utilizada."
 
 msgid "unlimited templates (the free version has one)"
 msgstr "plantillas ilimitadas (la versión gratuita tiene una)"
+
+msgid "With the Pro version, a card can be spent in several goes and checked in your shop by scanning its QR code."
+msgstr "Con la versión Pro, una tarjeta puede gastarse en varias veces y comprobarse en su tienda escaneando su código QR."
+
+msgid "See what it adds"
+msgstr "Ver qué añade"
+
+msgid "The Pro version is a separate plugin package for shops that redeem their cards at the counter as well as online."
+msgstr "La versión Pro es un paquete aparte para tiendas que aceptan sus tarjetas tanto en el mostrador como en línea."
+
+msgid "Try Pro free for 14 days"
+msgstr "Probar Pro gratis durante 14 días"
+
+msgid "Buy Pro"
+msgstr "Comprar Pro"
+
+msgid "No payment card is needed for the trial. Your templates, cards and settings are kept."
+msgstr "La prueba no requiere tarjeta bancaria. Se conservan sus plantillas, tarjetas y ajustes."
+
+msgid "Page of a gift card on a phone: remaining balance, amount to deduct and history"
+msgstr "Página de una tarjeta regalo en un teléfono: saldo restante, importe a descontar e historial"
+
+msgid "In your shop: scan, deduct, done"
+msgstr "En su tienda: escanear, descontar y listo"
+
+msgid "A card can be spent in several goes, at the counter and online: what is left stays on it."
+msgstr "Una tarjeta puede gastarse en varias veces, en el mostrador y en línea: lo que queda permanece en ella."
+
+msgid "Scan the QR code of the card with any phone to see its balance, then deduct an amount."
+msgstr "Escanee el código QR de la tarjeta con cualquier teléfono para ver su saldo y descuente un importe."
+
+msgid "Every use is recorded, with its date and who made it."
+msgstr "Cada uso queda registrado, con su fecha y quién lo hizo."
+
+msgid "A “Gift card team” role for your staff, with no access to the administration."
+msgstr "Un rol «Equipo de tarjetas regalo» para su personal, sin acceso a la administración."
+
+msgid "Product page of a gift card: amount, recipient, message and sending date"
+msgstr "Página de producto de una tarjeta regalo: importe, beneficiario, mensaje y fecha de envío"
+
+msgid "On your site: a gift for the right person, on the right day"
+msgstr "En su sitio: un regalo para la persona adecuada, el día adecuado"
+
+msgid "The buyer chooses the amount, between the limits you set."
+msgstr "El comprador elige el importe, dentro de los límites que usted fija."
+
+msgid "The card is emailed to the recipient on the chosen date, a birthday for example."
+msgstr "La tarjeta se envía por correo electrónico al beneficiario en la fecha elegida, un cumpleaños por ejemplo."
+
+msgid "A reminder can leave before a card expires, if something is left on it."
+msgstr "Puede enviarse un recordatorio antes de que caduque una tarjeta, si aún queda saldo."
+
+msgid "Also in Pro"
+msgstr "También en Pro"
+
+msgid "Prices"
+msgstr "Precios"
+
+msgid "One site, per year"
+msgstr "Un sitio, al año"
+
+msgid "Unlimited sites, per year"
+msgstr "Sitios ilimitados, al año"
+
+msgid "One site, paid once"
+msgstr "Un sitio, pago único"
+
+msgid "Prices before tax. The payment page is hosted by Freemius, our reseller; the price it shows is the one that applies."
+msgstr "Precios sin impuestos. La página de pago está alojada por Freemius, nuestro revendedor; el precio que muestra es el que se aplica."
+
+msgid "You have already issued more than ten gift cards with this plugin. If it is useful to you, a short review on WordPress.org helps other shops find it."
+msgstr "Ya ha emitido más de diez tarjetas regalo con este plugin. Si le resulta útil, una breve reseña en WordPress.org ayuda a otras tiendas a encontrarlo."
+
+msgid "Write a review"
+msgstr "Escribir una reseña"
+
+msgid "Do not ask again"
+msgstr "No volver a preguntar"
+
+msgid "Gift card amount"
+msgstr "Importe de la tarjeta regalo"
+
+msgid "The buyer chooses the amount of the card (the product must be associated with a PDF template)"
+msgstr "El comprador elige el importe de la tarjeta (el producto debe estar asociado a una plantilla PDF)"
+
+msgid "Minimum amount"
+msgstr "Importe mínimo"
+
+msgid "Maximum amount"
+msgstr "Importe máximo"
+
+msgid "Suggested amounts"
+msgstr "Importes sugeridos"
+
+msgid "Separated by spaces or commas, 8 at most."
+msgstr "Separados por espacios o comas, 8 como máximo."
+
+msgid "From %s"
+msgstr "Desde %s"
+
+msgid "Amount of the card"
+msgstr "Importe de la tarjeta"
+
+msgid "required"
+msgstr "obligatorio"
+
+msgid "Between %1$s and %2$s"
+msgstr "Entre %1$s y %2$s"
+
+msgid "Please enter a valid amount for the gift card. %s."
+msgstr "Indique un importe válido para la tarjeta regalo. %s."
+
+msgid "Chosen amount"
+msgstr "Importe elegido"
+
+msgid "This gift card can only be used for purchases in %s."
+msgstr "Esta tarjeta regalo solo puede usarse para compras en %s."
+
+msgid "This gift card has already been fully used."
+msgstr "Esta tarjeta regalo ya se ha usado por completo."
+
+msgid "%s left"
+msgstr "Quedan %s"
+
+msgid "The gift card used for this order no longer has enough balance. Please place a new order."
+msgstr "La tarjeta regalo usada en este pedido ya no tiene saldo suficiente. Realice un nuevo pedido."
+
+msgid "The balance of your gift card has changed since you applied it. Please remove the gift card from your order, then apply it again."
+msgstr "El saldo de su tarjeta regalo ha cambiado desde que la aplicó. Quite la tarjeta regalo de su pedido y vuelva a aplicarla."
+
+msgid "Part of this order was paid with a gift card. The partial refund did not put anything back on the card: if needed, do it from the Gift cards screen."
+msgstr "Parte de este pedido se pagó con una tarjeta regalo. El reembolso parcial no ha devuelto nada a la tarjeta: si es necesario, hágalo desde la pantalla Tarjetas regalo."
+
+msgid "The balance of gift card %1$s no longer covers the discount of this order: %2$s is missing."
+msgstr "El saldo de la tarjeta regalo %1$s ya no cubre el descuento de este pedido: faltan %2$s."
+
+msgid "Used in the shop"
+msgstr "Usada en la tienda"
+
+msgid "Given back"
+msgstr "Importe devuelto"
+
+msgid "Online order"
+msgstr "Pedido en línea"
+
+msgid "Online order cancelled"
+msgstr "Pedido en línea cancelado"
+
+msgid "How should the card reach the recipient?"
+msgstr "¿Cómo debe llegar la tarjeta al beneficiario?"
+
+msgid "I give it myself: I receive it by email, to print or forward"
+msgstr "La entrego yo: la recibo por correo electrónico, para imprimirla o reenviarla"
+
+msgid "Email it to the recipient on the date of my choice"
+msgstr "Enviarla por correo electrónico al beneficiario en la fecha que yo elija"
+
+msgid "Email address of the recipient"
+msgstr "Correo electrónico del beneficiario"
+
+msgid "It leaves on the date chosen in “%s”, or right away without a date."
+msgstr "Se envía en la fecha elegida en «%s», o de inmediato si no hay fecha."
+
+msgid "Send it on"
+msgstr "Enviar el"
+
+msgid "Please enter the email address of the recipient, or choose to give the card yourself."
+msgstr "Indique el correo electrónico del beneficiario o elija entregar la tarjeta usted mismo."
+
+msgid "Please choose a valid sending date."
+msgstr "Elija una fecha de envío válida."
+
+msgid "Emailed to"
+msgstr "Enviada a"
+
+msgid "Gift card %1$s emailed to %2$s."
+msgstr "Tarjeta regalo %1$s enviada a %2$s."
+
+msgid "Gift card %1$s could not be emailed to %2$s. Check the address, then send it again from the page of the card."
+msgstr "No se pudo enviar la tarjeta regalo %1$s a %2$s. Compruebe la dirección y vuelva a enviarla desde la página de la tarjeta."
+
+msgid "Hello %s,"
+msgstr "Hola, %s:"
+
+msgid "Hello,"
+msgstr "Hola:"
+
+msgid "%1$s is offering you a gift card from %2$s. You will find it attached to this email."
+msgstr "%1$s le regala una tarjeta de %2$s. La encontrará adjunta a este correo."
+
+msgid "You have received a gift card from %s. You will find it attached to this email."
+msgstr "Ha recibido una tarjeta regalo de %s. La encontrará adjunta a este correo."
+
+msgid "A gift card from %s for you"
+msgstr "Una tarjeta regalo de %s para usted"
+
+msgid "You have received a gift card"
+msgstr "Ha recibido una tarjeta regalo"
+
+msgid "Card code"
+msgstr "Código de la tarjeta"
+
+msgid "Balance"
+msgstr "Saldo"
+
+msgid "Valid until %s"
+msgstr "Válida hasta el %s"
+
+msgid "To use this card online, type its code in the coupon field of your cart."
+msgstr "Para usar esta tarjeta en línea, escriba su código en el campo de cupón de su carrito."
+
+msgid "Go to the shop"
+msgstr "Ir a la tienda"
+
+msgid "Your gift card from %1$s can be used until %2$s, and something is left on it."
+msgstr "Su tarjeta regalo de %1$s puede usarse hasta el %2$s y aún queda saldo."
+
+msgid "Your gift card from %s expires soon"
+msgstr "Su tarjeta regalo de %s caduca pronto"
+
+msgid "Your gift card expires soon"
+msgstr "Su tarjeta regalo caduca pronto"
+
+msgid "Expiry reminder for gift card %1$s sent to %2$s."
+msgstr "Recordatorio de caducidad de la tarjeta regalo %1$s enviado a %2$s."
+
+msgid "Card %1$s was emailed to %2$s on %3$s."
+msgstr "La tarjeta %1$s se envió a %2$s el %3$s."
+
+msgid "Card %1$s will be emailed to %2$s on %3$s."
+msgstr "La tarjeta %1$s se enviará a %2$s el %3$s."
+
+msgid "Email planned: %s"
+msgstr "Envío previsto: %s"
+
+msgid "Emailed on %s"
+msgstr "Enviada el %s"
+
+msgid "Email not sent"
+msgstr "Correo no enviado"
+
+msgid "Email being sent"
+msgstr "Envío en curso"
+
+msgid "These cards could not be emailed to their recipient. Open them to check the address and send them again:"
+msgstr "No se pudieron enviar estas tarjetas a su beneficiario. Ábralas para comprobar la dirección y volver a enviarlas:"
+
+msgid "Will be emailed to %1$s on %2$s"
+msgstr "Se enviará a %1$s el %2$s"
+
+msgid "Emailed to %1$s on %2$s"
+msgstr "Enviada a %1$s el %2$s"
+
+msgid "Email the card to someone"
+msgstr "Enviar la tarjeta por correo a alguien"
+
+msgid "Send again"
+msgstr "Volver a enviar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Saved: the card will leave on the chosen date."
+msgstr "Guardado: la tarjeta se enviará en la fecha elegida."
+
+msgid "The card has been emailed."
+msgstr "La tarjeta se ha enviado."
+
+msgid "The email could not be sent. It will be tried again in an hour."
+msgstr "No se pudo enviar el correo. Se volverá a intentar dentro de una hora."
+
+msgid "Please enter a valid address and a date before the card expires."
+msgstr "Indique una dirección válida y una fecha anterior a la caducidad de la tarjeta."
+
+msgid "Gift cards sent by email"
+msgstr "Tarjetas regalo enviadas por correo electrónico"
+
+msgid "The email address of gift cards still to be sent was kept. It can be erased once they are sent or cancelled."
+msgstr "Se ha conservado la dirección de correo de las tarjetas regalo pendientes de envío. Podrá borrarse cuando se envíen o se cancelen."
+
+msgid "Discount on the cart equal to the balance of the card, until its expiry date. What is not spent stays on the card. The coupon goes to the trash if the order that bought the card is cancelled or refunded."
+msgstr "Descuento en el carrito igual al saldo de la tarjeta, hasta su fecha de caducidad. Lo que no se gasta permanece en la tarjeta. El cupón va a la papelera si se cancela o reembolsa el pedido con el que se compró la tarjeta."
+
+msgid "Balance, scan and sending"
+msgstr "Saldo, escaneo y envío"
+
+msgid "A card can be spent in several goes, in your shop and online."
+msgstr "Una tarjeta puede gastarse en varias veces, en su tienda y en línea."
+
+msgid "What is not spent stays on the card until it expires. Online, the WooCommerce coupon of the card follows the balance: the coupon option must be ticked. If an order is cancelled or fully refunded, the amount goes back on the card."
+msgstr "Lo que no se gasta permanece en la tarjeta hasta que caduca. En línea, el cupón de WooCommerce de la tarjeta sigue el saldo: la opción de cupones debe estar marcada. Si un pedido se cancela o se reembolsa por completo, el importe vuelve a la tarjeta."
+
+msgid "This also applies to cards already issued, unless their coupon has been used."
+msgstr "Esto también se aplica a las tarjetas ya emitidas, salvo que su cupón ya se haya usado."
+
+msgid "QR code"
+msgstr "Código QR"
+
+msgid "Opens the page of the card (phone camera)"
+msgstr "Abre la página de la tarjeta (cámara del teléfono)"
+
+msgid "Contains only the code (barcode scanner)"
+msgstr "Contiene solo el código (lector de códigos de barras)"
+
+msgid "Your team sees the balance and deducts an amount. Anyone else who scans the card sees only its balance and expiry date. Place the “QR code” field on your template. Applies to new cards."
+msgstr "Su equipo ve el saldo y descuenta un importe. Cualquier otra persona que escanee la tarjeta solo ve su saldo y su fecha de caducidad. Coloque el campo «Código QR» en su plantilla. Se aplica a las tarjetas nuevas."
+
+msgid "Sending"
+msgstr "Envío"
+
+msgid "Let the buyer have the card emailed to the recipient, on the date of their choice."
+msgstr "Permitir que el comprador haga enviar la tarjeta por correo al beneficiario en la fecha que elija."
+
+msgid "The buyer always receives a copy right away. The email leaves around 8 a.m. on the chosen date."
+msgstr "El comprador siempre recibe una copia de inmediato. El correo sale hacia las 8:00 de la fecha elegida."
+
+msgid "Reminder"
+msgstr "Recordatorio"
+
+msgid "days before the card expires (0: no reminder)"
+msgstr "días antes de que caduque la tarjeta (0: sin recordatorio)"
+
+msgid "One email per card, only if something is left on it, to the recipient if the card was emailed to them, otherwise to the buyer. Turn it on only if you record the uses in your shop on the page of the card."
+msgstr "Un solo correo por tarjeta, únicamente si queda saldo: al beneficiario si se le envió la tarjeta, o si no al comprador. Actívelo solo si registra los usos en su tienda en la página de la tarjeta."
+
+msgid "Gift card team"
+msgstr "Equipo de tarjetas regalo"
+
+msgid "Balance and history"
+msgstr "Saldo e historial"
+
+msgid "Check a card"
+msgstr "Comprobar una tarjeta"
+
+msgid "Open this page on the phone or tablet of your counter: scan the QR code of the card, or type its code. Give your staff the “Gift card team” role: it opens this page and nothing else."
+msgstr "Abra esta página en el teléfono o la tableta de su mostrador: escanee el código QR de la tarjeta o escriba su código. Asigne a su personal el rol «Equipo de tarjetas regalo»: solo da acceso a esta página."
+
+msgid "Too many attempts"
+msgstr "Demasiados intentos"
+
+msgid "Too many unknown codes. Please try again in a few minutes."
+msgstr "Demasiados códigos desconocidos. Vuelva a intentarlo en unos minutos."
+
+msgid "Unknown code"
+msgstr "Código desconocido"
+
+msgid "No gift card has this code. Check it character by character: codes never contain the letters O and I, nor the digits 0 and 1."
+msgstr "Ninguna tarjeta regalo tiene este código. Compruébelo carácter por carácter: los códigos nunca contienen las letras O e I, ni las cifras 0 y 1."
+
+msgid "Valid"
+msgstr "Válida"
+
+msgid "Fully used"
+msgstr "Totalmente usada"
+
+msgid "Cancelled"
+msgstr "Cancelada"
+
+msgid "No end date"
+msgstr "Sin fecha de fin"
+
+msgid "Since %s"
+msgstr "Desde el %s"
+
+msgid "Initial value"
+msgstr "Valor inicial"
+
+msgid "Show this card when you pay."
+msgstr "Muestre esta tarjeta al pagar."
+
+msgid "Shop team: log in"
+msgstr "Equipo de la tienda: iniciar sesión"
+
+msgid "Bought by"
+msgstr "Comprada por"
+
+msgid "Confirm?"
+msgstr "¿Confirmar?"
+
+msgid "Note (optional)"
+msgstr "Nota (opcional)"
+
+msgid "Amount to deduct"
+msgstr "Importe a descontar"
+
+msgid "Deduct this amount"
+msgstr "Descontar este importe"
+
+msgid "Use the whole balance (%s)"
+msgstr "Usar todo el saldo (%s)"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Give an amount back"
+msgstr "Devolver un importe"
+
+msgid "Amount to put back on the card"
+msgstr "Importe que se devuelve a la tarjeta"
+
+msgid "Give back"
+msgstr "Devolver"
+
+msgid "Open in the administration"
+msgstr "Abrir en la administración"
+
+msgid "Done: the card is now fully used."
+msgstr "Hecho: la tarjeta está ahora totalmente usada."
+
+msgid "Done: the amount has been deducted."
+msgstr "Hecho: se ha descontado el importe."
+
+msgid "The amount is back on the card."
+msgstr "El importe vuelve a estar en la tarjeta."
+
+msgid "Nothing was changed: the card can no longer be used, its balance has just changed, or this action was already recorded. Check the balance below."
+msgstr "No se ha cambiado nada: la tarjeta ya no puede usarse, su saldo acaba de cambiar o esta acción ya estaba registrada. Compruebe el saldo a continuación."
+
+msgid "Please enter an amount, for example 12.50."
+msgstr "Indique un importe, por ejemplo 12,50."
+
+msgid "This amount is higher than the balance. Use the whole balance and ask for the difference."
+msgstr "Este importe supera el saldo. Use todo el saldo y pida la diferencia."
+
+msgid "Scan the QR code of the card with your phone camera, or type its code below."
+msgstr "Escanee el código QR de la tarjeta con la cámara de su teléfono o escriba su código a continuación."
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Scan with the camera"
+msgstr "Escanear con la cámara"
+
+msgid "The camera could not be opened. Use the camera app of your phone instead."
+msgstr "No se pudo abrir la cámara. Use la aplicación de cámara de su teléfono."
+
+msgid "Could not be emailed to %1$s"
+msgstr "No se pudo enviar a %1$s"
+
+msgid "Three sites, per year"
+msgstr "Tres sitios, al año"

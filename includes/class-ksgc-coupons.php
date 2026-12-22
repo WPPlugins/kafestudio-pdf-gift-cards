@@ -172,7 +172,7 @@ class KSGC_Coupons {
             ];
         }
 
-        $gross = wc_add_number_precision( (float) $coupon->get_amount( 'edit' ) );
+        $gross = wc_add_number_precision( (float) $coupon->get_amount() );
         self::$net_amounts[ $coupon ] = wc_remove_number_precision( self::net_amount( (int) round( $gross ), $lines ) );
 
         return $items;
@@ -295,6 +295,20 @@ class KSGC_Coupons {
      *         state : none, active, used, expired, cancelled.
      */
     public static function state( object $card ): array {
+        /**
+         * État d'une carte affiché au commerçant et pris en compte lors d'un
+         * remboursement ou d'un effacement de données.
+         *
+         * @since 1.4.0
+         *
+         * @param array  $state [ 'state' => string, 'label' => string, 'order_id' => int ]
+         * @param object $card  Ligne de la carte.
+         */
+        return (array) apply_filters( 'ksgc_card_state', self::coupon_state( $card ), $card );
+    }
+
+    /** État déduit du seul coupon WooCommerce. */
+    public static function coupon_state( object $card ): array {
         $coupon_id = (int) ( $card->coupon_id ?? 0 );
 
         if ( ! $coupon_id ) {

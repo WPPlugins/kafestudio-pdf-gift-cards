@@ -117,6 +117,16 @@ class KSGC_Woocommerce {
         ?>
         <div class="ksgc-gift-fields" style="margin: 16px 0; padding: 16px; background: #fdf6f0; border: 1px solid #f0d5b8; border-radius: 6px;">
             <h4 style="margin: 0 0 12px; color: #7a4a2a;">🎁 <?php esc_html_e( 'Personnaliser la carte cadeau', 'kafestudio-pdf-gift-cards' ); ?></h4>
+            <?php
+            /**
+             * Champs supplémentaires en tête du formulaire de la carte.
+             *
+             * @since 1.4.0
+             *
+             * @param WC_Product $product Produit affiché.
+             */
+            do_action( 'ksgc_gift_fields_start', $product );
+            ?>
 
             <p class="form-row form-row-wide">
                 <label for="ksgc_beneficiary">
@@ -164,6 +174,16 @@ class KSGC_Woocommerce {
                            value="<?php echo esc_attr( self::sanitize_delivery_date( wp_unslash( $_POST['ksgc_delivery_date'] ?? '' ) ) ); ?>">
                 </p>
             <?php endif; ?>
+            <?php
+            /**
+             * Champs supplémentaires à la fin du formulaire de la carte.
+             *
+             * @since 1.4.0
+             *
+             * @param WC_Product $product Produit affiché.
+             */
+            do_action( 'ksgc_gift_fields_end', $product );
+            ?>
         </div>
         <?php
         // phpcs:enable
@@ -172,7 +192,7 @@ class KSGC_Woocommerce {
     // ── Boutons des listes de produits ────────────────────────────────────────
 
     /** Le produit (ou le parent de la variation) porte-t-il un template ? */
-    private static function is_gift_card( WC_Product $product ): bool {
+    public static function is_gift_card( WC_Product $product ): bool {
         return (bool) KSGC_Database::get_association( $product->get_parent_id() ?: $product->get_id() );
     }
 
@@ -196,7 +216,7 @@ class KSGC_Woocommerce {
      *
      * @return string[] [ min, max ]
      */
-    private static function delivery_date_bounds(): array {
+    public static function delivery_date_bounds(): array {
         $today = new DateTimeImmutable( 'today', wp_timezone() );
 
         /**
@@ -214,7 +234,7 @@ class KSGC_Woocommerce {
     /**
      * Garde une date AAAA-MM-JJ valide, sinon une chaîne vide.
      */
-    private static function sanitize_delivery_date( $value ): string {
+    public static function sanitize_delivery_date( $value ): string {
         $value = sanitize_text_field( (string) $value );
         if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) {
             return '';

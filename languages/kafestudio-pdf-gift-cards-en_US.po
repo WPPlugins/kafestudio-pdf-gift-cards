@@ -721,9 +721,6 @@ msgstr "Standard"
 msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
 msgstr "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
 
-msgid "The Pro version is a separate plugin package that adds:"
-msgstr "The Pro version is a separate plugin package that adds:"
-
 msgid "image fields in the editor: site logo, product photo and QR code of the card"
 msgstr "image fields in the editor: site logo, product photo and QR code of the card"
 
@@ -732,12 +729,6 @@ msgstr "a language for the plugin that differs from the language of the site"
 
 msgid "priority email support"
 msgstr "priority email support"
-
-msgid "See the Pro version (14-day trial)"
-msgstr "See the Pro version (14-day trial)"
-
-msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
-msgstr "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
 
 msgid "Gift card %s cancelled: this item is no longer paid."
 msgstr "Gift card %s cancelled: this item is no longer paid."
@@ -768,3 +759,444 @@ msgstr "%1$d of %2$d template used."
 
 msgid "unlimited templates (the free version has one)"
 msgstr "unlimited templates (the free version has one)"
+
+msgid "With the Pro version, a card can be spent in several goes and checked in your shop by scanning its QR code."
+msgstr "With the Pro version, a card can be spent in several goes and checked in your shop by scanning its QR code."
+
+msgid "See what it adds"
+msgstr "See what it adds"
+
+msgid "The Pro version is a separate plugin package for shops that redeem their cards at the counter as well as online."
+msgstr "The Pro version is a separate plugin package for shops that redeem their cards at the counter as well as online."
+
+msgid "Try Pro free for 14 days"
+msgstr "Try Pro free for 14 days"
+
+msgid "Buy Pro"
+msgstr "Buy Pro"
+
+msgid "No payment card is needed for the trial. Your templates, cards and settings are kept."
+msgstr "No payment card is needed for the trial. Your templates, cards and settings are kept."
+
+msgid "Page of a gift card on a phone: remaining balance, amount to deduct and history"
+msgstr "Page of a gift card on a phone: remaining balance, amount to deduct and history"
+
+msgid "In your shop: scan, deduct, done"
+msgstr "In your shop: scan, deduct, done"
+
+msgid "A card can be spent in several goes, at the counter and online: what is left stays on it."
+msgstr "A card can be spent in several goes, at the counter and online: what is left stays on it."
+
+msgid "Scan the QR code of the card with any phone to see its balance, then deduct an amount."
+msgstr "Scan the QR code of the card with any phone to see its balance, then deduct an amount."
+
+msgid "Every use is recorded, with its date and who made it."
+msgstr "Every use is recorded, with its date and who made it."
+
+msgid "A “Gift card team” role for your staff, with no access to the administration."
+msgstr "A “Gift card team” role for your staff, with no access to the administration."
+
+msgid "Product page of a gift card: amount, recipient, message and sending date"
+msgstr "Product page of a gift card: amount, recipient, message and sending date"
+
+msgid "On your site: a gift for the right person, on the right day"
+msgstr "On your site: a gift for the right person, on the right day"
+
+msgid "The buyer chooses the amount, between the limits you set."
+msgstr "The buyer chooses the amount, between the limits you set."
+
+msgid "The card is emailed to the recipient on the chosen date, a birthday for example."
+msgstr "The card is emailed to the recipient on the chosen date, a birthday for example."
+
+msgid "A reminder can leave before a card expires, if something is left on it."
+msgstr "A reminder can leave before a card expires, if something is left on it."
+
+msgid "Also in Pro"
+msgstr "Also in Pro"
+
+msgid "Prices"
+msgstr "Prices"
+
+msgid "One site, per year"
+msgstr "One site, per year"
+
+msgid "Unlimited sites, per year"
+msgstr "Unlimited sites, per year"
+
+msgid "One site, paid once"
+msgstr "One site, paid once"
+
+msgid "Prices before tax. The payment page is hosted by Freemius, our reseller; the price it shows is the one that applies."
+msgstr "Prices before tax. The payment page is hosted by Freemius, our reseller; the price it shows is the one that applies."
+
+msgid "You have already issued more than ten gift cards with this plugin. If it is useful to you, a short review on WordPress.org helps other shops find it."
+msgstr "You have already issued more than ten gift cards with this plugin. If it is useful to you, a short review on WordPress.org helps other shops find it."
+
+msgid "Write a review"
+msgstr "Write a review"
+
+msgid "Do not ask again"
+msgstr "Do not ask again"
+
+msgid "Gift card amount"
+msgstr "Gift card amount"
+
+msgid "The buyer chooses the amount of the card (the product must be associated with a PDF template)"
+msgstr "The buyer chooses the amount of the card (the product must be associated with a PDF template)"
+
+msgid "Minimum amount"
+msgstr "Minimum amount"
+
+msgid "Maximum amount"
+msgstr "Maximum amount"
+
+msgid "Suggested amounts"
+msgstr "Suggested amounts"
+
+msgid "Separated by spaces or commas, 8 at most."
+msgstr "Separated by spaces or commas, 8 at most."
+
+msgid "From %s"
+msgstr "From %s"
+
+msgid "Amount of the card"
+msgstr "Amount of the card"
+
+msgid "required"
+msgstr "required"
+
+msgid "Between %1$s and %2$s"
+msgstr "Between %1$s and %2$s"
+
+msgid "Please enter a valid amount for the gift card. %s."
+msgstr "Please enter a valid amount for the gift card. %s."
+
+msgid "Chosen amount"
+msgstr "Chosen amount"
+
+msgid "This gift card can only be used for purchases in %s."
+msgstr "This gift card can only be used for purchases in %s."
+
+msgid "This gift card has already been fully used."
+msgstr "This gift card has already been fully used."
+
+msgid "%s left"
+msgstr "%s left"
+
+msgid "The gift card used for this order no longer has enough balance. Please place a new order."
+msgstr "The gift card used for this order no longer has enough balance. Please place a new order."
+
+msgid "The balance of your gift card has changed since you applied it. Please remove the gift card from your order, then apply it again."
+msgstr "The balance of your gift card has changed since you applied it. Please remove the gift card from your order, then apply it again."
+
+msgid "Part of this order was paid with a gift card. The partial refund did not put anything back on the card: if needed, do it from the Gift cards screen."
+msgstr "Part of this order was paid with a gift card. The partial refund did not put anything back on the card: if needed, do it from the Gift cards screen."
+
+msgid "The balance of gift card %1$s no longer covers the discount of this order: %2$s is missing."
+msgstr "The balance of gift card %1$s no longer covers the discount of this order: %2$s is missing."
+
+msgid "Used in the shop"
+msgstr "Used in the shop"
+
+msgid "Given back"
+msgstr "Given back"
+
+msgid "Online order"
+msgstr "Online order"
+
+msgid "Online order cancelled"
+msgstr "Online order cancelled"
+
+msgid "How should the card reach the recipient?"
+msgstr "How should the card reach the recipient?"
+
+msgid "I give it myself: I receive it by email, to print or forward"
+msgstr "I give it myself: I receive it by email, to print or forward"
+
+msgid "Email it to the recipient on the date of my choice"
+msgstr "Email it to the recipient on the date of my choice"
+
+msgid "Email address of the recipient"
+msgstr "Email address of the recipient"
+
+msgid "It leaves on the date chosen in “%s”, or right away without a date."
+msgstr "It leaves on the date chosen in “%s”, or right away without a date."
+
+msgid "Send it on"
+msgstr "Send it on"
+
+msgid "Please enter the email address of the recipient, or choose to give the card yourself."
+msgstr "Please enter the email address of the recipient, or choose to give the card yourself."
+
+msgid "Please choose a valid sending date."
+msgstr "Please choose a valid sending date."
+
+msgid "Emailed to"
+msgstr "Emailed to"
+
+msgid "Gift card %1$s emailed to %2$s."
+msgstr "Gift card %1$s emailed to %2$s."
+
+msgid "Gift card %1$s could not be emailed to %2$s. Check the address, then send it again from the page of the card."
+msgstr "Gift card %1$s could not be emailed to %2$s. Check the address, then send it again from the page of the card."
+
+msgid "Hello %s,"
+msgstr "Hello %s,"
+
+msgid "Hello,"
+msgstr "Hello,"
+
+msgid "%1$s is offering you a gift card from %2$s. You will find it attached to this email."
+msgstr "%1$s is offering you a gift card from %2$s. You will find it attached to this email."
+
+msgid "You have received a gift card from %s. You will find it attached to this email."
+msgstr "You have received a gift card from %s. You will find it attached to this email."
+
+msgid "A gift card from %s for you"
+msgstr "A gift card from %s for you"
+
+msgid "You have received a gift card"
+msgstr "You have received a gift card"
+
+msgid "Card code"
+msgstr "Card code"
+
+msgid "Balance"
+msgstr "Balance"
+
+msgid "Valid until %s"
+msgstr "Valid until %s"
+
+msgid "To use this card online, type its code in the coupon field of your cart."
+msgstr "To use this card online, type its code in the coupon field of your cart."
+
+msgid "Go to the shop"
+msgstr "Go to the shop"
+
+msgid "Your gift card from %1$s can be used until %2$s, and something is left on it."
+msgstr "Your gift card from %1$s can be used until %2$s, and something is left on it."
+
+msgid "Your gift card from %s expires soon"
+msgstr "Your gift card from %s expires soon"
+
+msgid "Your gift card expires soon"
+msgstr "Your gift card expires soon"
+
+msgid "Expiry reminder for gift card %1$s sent to %2$s."
+msgstr "Expiry reminder for gift card %1$s sent to %2$s."
+
+msgid "Card %1$s was emailed to %2$s on %3$s."
+msgstr "Card %1$s was emailed to %2$s on %3$s."
+
+msgid "Card %1$s will be emailed to %2$s on %3$s."
+msgstr "Card %1$s will be emailed to %2$s on %3$s."
+
+msgid "Email planned: %s"
+msgstr "Email planned: %s"
+
+msgid "Emailed on %s"
+msgstr "Emailed on %s"
+
+msgid "Email not sent"
+msgstr "Email not sent"
+
+msgid "Email being sent"
+msgstr "Email being sent"
+
+msgid "These cards could not be emailed to their recipient. Open them to check the address and send them again:"
+msgstr "These cards could not be emailed to their recipient. Open them to check the address and send them again:"
+
+msgid "Will be emailed to %1$s on %2$s"
+msgstr "Will be emailed to %1$s on %2$s"
+
+msgid "Emailed to %1$s on %2$s"
+msgstr "Emailed to %1$s on %2$s"
+
+msgid "Email the card to someone"
+msgstr "Email the card to someone"
+
+msgid "Send again"
+msgstr "Send again"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Saved: the card will leave on the chosen date."
+msgstr "Saved: the card will leave on the chosen date."
+
+msgid "The card has been emailed."
+msgstr "The card has been emailed."
+
+msgid "The email could not be sent. It will be tried again in an hour."
+msgstr "The email could not be sent. It will be tried again in an hour."
+
+msgid "Please enter a valid address and a date before the card expires."
+msgstr "Please enter a valid address and a date before the card expires."
+
+msgid "Gift cards sent by email"
+msgstr "Gift cards sent by email"
+
+msgid "The email address of gift cards still to be sent was kept. It can be erased once they are sent or cancelled."
+msgstr "The email address of gift cards still to be sent was kept. It can be erased once they are sent or cancelled."
+
+msgid "Discount on the cart equal to the balance of the card, until its expiry date. What is not spent stays on the card. The coupon goes to the trash if the order that bought the card is cancelled or refunded."
+msgstr "Discount on the cart equal to the balance of the card, until its expiry date. What is not spent stays on the card. The coupon goes to the trash if the order that bought the card is cancelled or refunded."
+
+msgid "Balance, scan and sending"
+msgstr "Balance, scan and sending"
+
+msgid "A card can be spent in several goes, in your shop and online."
+msgstr "A card can be spent in several goes, in your shop and online."
+
+msgid "What is not spent stays on the card until it expires. Online, the WooCommerce coupon of the card follows the balance: the coupon option must be ticked. If an order is cancelled or fully refunded, the amount goes back on the card."
+msgstr "What is not spent stays on the card until it expires. Online, the WooCommerce coupon of the card follows the balance: the coupon option must be ticked. If an order is cancelled or fully refunded, the amount goes back on the card."
+
+msgid "This also applies to cards already issued, unless their coupon has been used."
+msgstr "This also applies to cards already issued, unless their coupon has been used."
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "Opens the page of the card (phone camera)"
+msgstr "Opens the page of the card (phone camera)"
+
+msgid "Contains only the code (barcode scanner)"
+msgstr "Contains only the code (barcode scanner)"
+
+msgid "Your team sees the balance and deducts an amount. Anyone else who scans the card sees only its balance and expiry date. Place the “QR code” field on your template. Applies to new cards."
+msgstr "Your team sees the balance and deducts an amount. Anyone else who scans the card sees only its balance and expiry date. Place the “QR code” field on your template. Applies to new cards."
+
+msgid "Sending"
+msgstr "Sending"
+
+msgid "Let the buyer have the card emailed to the recipient, on the date of their choice."
+msgstr "Let the buyer have the card emailed to the recipient, on the date of their choice."
+
+msgid "The buyer always receives a copy right away. The email leaves around 8 a.m. on the chosen date."
+msgstr "The buyer always receives a copy right away. The email leaves around 8 a.m. on the chosen date."
+
+msgid "Reminder"
+msgstr "Reminder"
+
+msgid "days before the card expires (0: no reminder)"
+msgstr "days before the card expires (0: no reminder)"
+
+msgid "One email per card, only if something is left on it, to the recipient if the card was emailed to them, otherwise to the buyer. Turn it on only if you record the uses in your shop on the page of the card."
+msgstr "One email per card, only if something is left on it, to the recipient if the card was emailed to them, otherwise to the buyer. Turn it on only if you record the uses in your shop on the page of the card."
+
+msgid "Gift card team"
+msgstr "Gift card team"
+
+msgid "Balance and history"
+msgstr "Balance and history"
+
+msgid "Check a card"
+msgstr "Check a card"
+
+msgid "Open this page on the phone or tablet of your counter: scan the QR code of the card, or type its code. Give your staff the “Gift card team” role: it opens this page and nothing else."
+msgstr "Open this page on the phone or tablet of your counter: scan the QR code of the card, or type its code. Give your staff the “Gift card team” role: it opens this page and nothing else."
+
+msgid "Too many attempts"
+msgstr "Too many attempts"
+
+msgid "Too many unknown codes. Please try again in a few minutes."
+msgstr "Too many unknown codes. Please try again in a few minutes."
+
+msgid "Unknown code"
+msgstr "Unknown code"
+
+msgid "No gift card has this code. Check it character by character: codes never contain the letters O and I, nor the digits 0 and 1."
+msgstr "No gift card has this code. Check it character by character: codes never contain the letters O and I, nor the digits 0 and 1."
+
+msgid "Valid"
+msgstr "Valid"
+
+msgid "Fully used"
+msgstr "Fully used"
+
+msgid "Cancelled"
+msgstr "Cancelled"
+
+msgid "No end date"
+msgstr "No end date"
+
+msgid "Since %s"
+msgstr "Since %s"
+
+msgid "Initial value"
+msgstr "Initial value"
+
+msgid "Show this card when you pay."
+msgstr "Show this card when you pay."
+
+msgid "Shop team: log in"
+msgstr "Shop team: log in"
+
+msgid "Bought by"
+msgstr "Bought by"
+
+msgid "Confirm?"
+msgstr "Confirm?"
+
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+msgid "Amount to deduct"
+msgstr "Amount to deduct"
+
+msgid "Deduct this amount"
+msgstr "Deduct this amount"
+
+msgid "Use the whole balance (%s)"
+msgstr "Use the whole balance (%s)"
+
+msgid "History"
+msgstr "History"
+
+msgid "Give an amount back"
+msgstr "Give an amount back"
+
+msgid "Amount to put back on the card"
+msgstr "Amount to put back on the card"
+
+msgid "Give back"
+msgstr "Give back"
+
+msgid "Open in the administration"
+msgstr "Open in the administration"
+
+msgid "Done: the card is now fully used."
+msgstr "Done: the card is now fully used."
+
+msgid "Done: the amount has been deducted."
+msgstr "Done: the amount has been deducted."
+
+msgid "The amount is back on the card."
+msgstr "The amount is back on the card."
+
+msgid "Nothing was changed: the card can no longer be used, its balance has just changed, or this action was already recorded. Check the balance below."
+msgstr "Nothing was changed: the card can no longer be used, its balance has just changed, or this action was already recorded. Check the balance below."
+
+msgid "Please enter an amount, for example 12.50."
+msgstr "Please enter an amount, for example 12.50."
+
+msgid "This amount is higher than the balance. Use the whole balance and ask for the difference."
+msgstr "This amount is higher than the balance. Use the whole balance and ask for the difference."
+
+msgid "Scan the QR code of the card with your phone camera, or type its code below."
+msgstr "Scan the QR code of the card with your phone camera, or type its code below."
+
+msgid "Check"
+msgstr "Check"
+
+msgid "Scan with the camera"
+msgstr "Scan with the camera"
+
+msgid "The camera could not be opened. Use the camera app of your phone instead."
+msgstr "The camera could not be opened. Use the camera app of your phone instead."
+
+msgid "Could not be emailed to %1$s"
+msgstr "Could not be emailed to %1$s"
+
+msgid "Three sites, per year"
+msgstr "Three sites, per year"

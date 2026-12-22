@@ -1,10 +1,10 @@
 === PDF Gift Cards for WooCommerce ===
 Contributors: fabiendst, kafestudio
-Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, gift certificate
+Tags: woocommerce, gift card, gift certificate, voucher, pdf
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,7 +50,15 @@ It lets store owners upload their own PDF design and dynamically populate it wit
 
 = Pro version =
 
-A separate Pro package adds unlimited templates, image fields in the editor (logo, product photo, QR code), a language for the plugin that differs from the language of the site, and priority email support.
+A separate Pro package, with a free 14-day trial, adds:
+
+* Balance: a card can be spent in several goes, in your shop and online
+* Scan the QR code of a card with a phone to see its balance and deduct an amount, with a role for your staff
+* The card emailed to the recipient on the date chosen by the buyer
+* An amount chosen by the buyer, between the limits you set
+* A reminder before a card expires
+* Unlimited templates, and image fields in the editor (logo, product photo, QR code)
+* A language for the plugin that differs from the language of the site, and priority email support
 
 = Multilingual support =
 
@@ -99,7 +107,7 @@ The values are shown in the cart and on the order screen in your admin. To print
 
 = Can the voucher code be entered as a coupon at checkout? =
 
-Yes, since version 1.3.0, once you tick **Create a WooCommerce coupon for each gift card** in **PDF Gift Cards → Settings**. Each new card then gets a coupon with the same code: a fixed cart discount equal to the value of the card, single use, valid until the expiry date of the card. Any amount not spent in that purchase is lost. The coupon is moved to the trash if the order is cancelled or refunded.
+Yes, since version 1.3.0, once you tick **Create a WooCommerce coupon for each gift card** in **PDF Gift Cards → Settings**. Each new card then gets a coupon with the same code: a fixed cart discount equal to the value of the card, single use, valid until the expiry date of the card. Any amount not spent in that purchase is lost (the Pro version keeps it on the card). The coupon is moved to the trash if the order is cancelled or refunded.
 
 Cards issued before you ticked the option have no coupon: open **PDF Gift Cards → Gift cards** and click **Create coupon** on the card.
 
@@ -212,6 +220,11 @@ The "Upgrade to Pro" screen has a link to a payment page hosted by Freemius, our
 
 == Changelog ==
 
+= 1.4.0 — 2026-12-22 =
+* New: the Upgrade page shows what the Pro version adds, with screenshots, prices and a free trial.
+* New: actions and filters for developers: `ksgc_card_generated`, `ksgc_card_state`, `ksgc_qr_content`, `ksgc_coupon_help`, `ksgc_gift_fields_start`, `ksgc_gift_fields_end`, `ksgc_card_row` and `ksgc_cards_screen_top`.
+* Changed: on the Gift cards screen, a single line presents the Pro version, and a request for a review appears once, after ten cards. Both answers close it for good.
+
 = 1.3.1 — 2026-12-21 =
 * Fix: Buying several units of a gift card now gives one card, with its own code, for each unit. Orders already processed are not changed
 * Fix: For cash on delivery, the card is now sent when the order is completed, no longer before the payment
@@ -318,6 +331,9 @@ The "Upgrade to Pro" screen has a link to a payment page hosted by Freemius, our
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+New hooks for developers and a clearer presentation of the Pro version. Nothing changes in the way your cards work.
 
 = 1.3.1 =
 One card per unit bought, cash on delivery cards sent after payment, and other fixes on refunds, taxes and cached pages. Recommended for all users.

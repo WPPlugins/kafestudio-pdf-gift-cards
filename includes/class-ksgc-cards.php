@@ -198,7 +198,7 @@ class KSGC_Cards {
 
             $used = [];
             foreach ( $cards as $card ) {
-                if ( KSGC_Coupons::state( $card )['state'] === 'used' ) $used[] = (int) $card->id;
+                if ( in_array( KSGC_Coupons::state( $card )['state'], [ 'used', 'partial' ], true ) ) $used[] = (int) $card->id;
             }
 
             $changes = self::reconcile( $cards, $void ? 0 : self::due_for_item( $order, $item ), $used );

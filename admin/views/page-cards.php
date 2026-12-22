@@ -21,6 +21,8 @@ $ksgc_date_fmt = get_option( 'date_format' );
         <div class="notice notice-error is-dismissible"><p><?php esc_html_e( "Le coupon n'a pas pu être créé : la commande ou la valeur de la carte est introuvable.", 'kafestudio-pdf-gift-cards' ); ?></p></div>
     <?php endif; ?>
 
+    <?php KSGC_Review::render(); ?>
+
     <p class="description">
         <?php esc_html_e( 'Toutes les cartes émises, les plus récentes en premier. Quand une carte a un coupon WooCommerce, son état indique si elle a déjà servi en ligne.', 'kafestudio-pdf-gift-cards' ); ?>
         <?php if ( ! KSGC_Coupons::enabled() ) : ?>
@@ -34,6 +36,15 @@ $ksgc_date_fmt = get_option( 'date_format' );
         <?php endif; ?>
     </p>
 
+    <?php
+    /**
+     * Sous le titre de l'écran « Cartes cadeaux ».
+     *
+     * @since 1.4.0
+     */
+    do_action( 'ksgc_cards_screen_top' );
+    ?>
+
     <form method="get">
         <input type="hidden" name="page" value="ksgc-cards">
         <p class="search-box">
@@ -43,6 +54,7 @@ $ksgc_date_fmt = get_option( 'date_format' );
         </p>
     </form>
 
+    <div class="ksgc-cards-scroll">
     <table class="widefat striped ksgc-cards-table">
         <thead>
             <tr>
@@ -123,6 +135,17 @@ $ksgc_date_fmt = get_option( 'date_format' );
                             <?php esc_html_e( 'Créer le coupon', 'kafestudio-pdf-gift-cards' ); ?>
                         </a>
                     <?php endif; ?>
+                    <?php
+                    /**
+                     * Colonne « Utilisation » d'une carte.
+                     *
+                     * @since 1.4.0
+                     *
+                     * @param object $card  Ligne de la carte.
+                     * @param array  $state État affiché.
+                     */
+                    do_action( 'ksgc_card_row', $ksgc_card, $ksgc_state );
+                    ?>
                 </td>
                 <td>
                     <?php if ( $ksgc_card->pdf_path !== '' ) : ?>
@@ -135,6 +158,7 @@ $ksgc_date_fmt = get_option( 'date_format' );
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 
     <?php if ( $ksgc_pages > 1 ) : ?>
         <div class="tablenav"><div class="tablenav-pages">

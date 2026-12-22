@@ -146,6 +146,18 @@ class KSGC_Generator {
             )
         );
 
+        /**
+         * Une carte vient d'être émise ou régénérée, son PDF et son coupon existent.
+         *
+         * @since 1.4.0
+         *
+         * @param int                   $generated_id Ligne de la carte.
+         * @param WC_Order              $order        Commande.
+         * @param WC_Order_Item_Product $item         Article de commande.
+         * @param bool                  $is_new       false pour une carte régénérée.
+         */
+        do_action( 'ksgc_card_generated', $generated_id, $order, $item, ! $replace );
+
         return $generated_id;
     }
 
@@ -515,7 +527,14 @@ class KSGC_Generator {
                         $h = ( $field['height'] ?? $field['width'] ?? 0.2 ) * $size['height'];
 
                         if ( $key === 'qr_code' ) {
-                            $code = (string) ( $values['voucher_code'] ?? '' );
+                            /**
+                             * Contenu du QR code imprimé sur la carte : son code par défaut.
+                             *
+                             * @since 1.4.0
+                             *
+                             * @param string $content Code de la carte.
+                             */
+                            $code = (string) apply_filters( 'ksgc_qr_content', (string) ( $values['voucher_code'] ?? '' ) );
                             $png  = self::generate_qr( $code );
                             if ( $png !== '' ) {
                                 $pdf->png_from_string( $png, md5( $code ), $x, $y, $w, $h );
