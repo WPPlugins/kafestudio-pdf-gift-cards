@@ -4,7 +4,6 @@ defined( 'ABSPATH' ) || exit;
 $settings = get_option( 'ksgc_settings', [] );
 $s = wp_parse_args( $settings, [
     'delete_after_days' => 365,
-    'separate_email'    => false,
     'message_max_chars' => 150,
     'delivery_date_enabled' => false,
     'expiry_from_delivery'  => true,
@@ -111,25 +110,6 @@ foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ks
         </div>
 
         <div class="ksgc-settings-card">
-            <h2><?php esc_html_e( 'Email', 'kafestudio-pdf-gift-cards' ); ?></h2>
-
-            <table class="form-table">
-                <tr>
-                    <th><?php esc_html_e( "Email séparé pour la carte cadeau", 'kafestudio-pdf-gift-cards' ); ?></th>
-                    <td>
-                        <label>
-                            <input type="checkbox" id="ksgc-separate-email" disabled
-                                   <?php checked( $s['separate_email'] ); ?>>
-                            <?php esc_html_e( "Envoyer un email dédié en plus de l'email de confirmation standard.", 'kafestudio-pdf-gift-cards' ); ?>
-                        </label>
-                        <p class="description"><?php esc_html_e( "Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » ou « Terminée » selon le déclencheur du template).", 'kafestudio-pdf-gift-cards' ); ?></p>
-                        <p class="description"><em><?php esc_html_e( "L'email dédié n'est pas encore disponible : cette option est désactivée pour l'instant.", 'kafestudio-pdf-gift-cards' ); ?></em></p>
-                    </td>
-                </tr>
-            </table>
-        </div>
-
-        <div class="ksgc-settings-card">
             <h2><?php esc_html_e( 'RGPD — Suppression automatique', 'kafestudio-pdf-gift-cards' ); ?></h2>
 
             <table class="form-table">
@@ -139,46 +119,22 @@ foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ks
                         <input type="number" id="ksgc-delete-after-days" value="<?php echo esc_attr( $s['delete_after_days'] ); ?>" min="30" max="3650" class="small-text">
                         <span><?php esc_html_e( 'jours', 'kafestudio-pdf-gift-cards' ); ?></span>
                         <p class="description"><?php esc_html_e( 'Les fichiers PDF générés (contenant des données personnelles) seront supprimés automatiquement après cette durée. Mettez 0 pour désactiver.', 'kafestudio-pdf-gift-cards' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again.', 'kafestudio-pdf-gift-cards' ); ?></p>
                     </td>
                 </tr>
             </table>
         </div>
 
-        <div class="ksgc-settings-card">
-            <h2>🌐 <?php esc_html_e( 'Langue du plugin', 'kafestudio-pdf-gift-cards' ); ?></h2>
-
-            <table class="form-table">
-                <tr>
-                    <th><?php esc_html_e( 'Langue', 'kafestudio-pdf-gift-cards' ); ?></th>
-                    <td>
-                        <select id="ksgc-plugin-language" style="min-width:220px;"
-                                <?php disabled( ! KSGC_License::can_change_language() ); ?>>
-                            <option value="" <?php selected( $s['plugin_language'], '' ); ?>>
-                                🌐 <?php esc_html_e( 'Automatique — suit la langue de WordPress', 'kafestudio-pdf-gift-cards' ); ?>
-                            </option>
-                            <option value="fr_FR" <?php selected( $s['plugin_language'], 'fr_FR' ); ?>>🇫🇷 Français</option>
-                            <option value="en_US" <?php selected( $s['plugin_language'], 'en_US' ); ?>>🇬🇧 English</option>
-                            <option value="de_DE" <?php selected( $s['plugin_language'], 'de_DE' ); ?>>🇩🇪 Deutsch</option>
-                            <option value="es_ES" <?php selected( $s['plugin_language'], 'es_ES' ); ?>>🇪🇸 Español</option>
-                            <option value="nl_NL" <?php selected( $s['plugin_language'], 'nl_NL' ); ?>>🇳🇱 Nederlands</option>
-                        </select>
-                        <p class="description">
-                            <?php esc_html_e( "Langue utilisée pour l'interface de ce plugin. Si \"Automatique\", la langue de WordPress est utilisée.", 'kafestudio-pdf-gift-cards' ); ?>
-                        </p>
-                        <?php if ( ! KSGC_License::can_change_language() ) : ?>
-                            <p class="description">
-                                🔒
-                                <?php esc_html_e( 'Le choix de la langue est réservé à la version Pro. La version gratuite suit la langue de WordPress.', 'kafestudio-pdf-gift-cards' ); ?>
-                                <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>" target="_blank" rel="noopener noreferrer">
-                                    <?php esc_html_e( 'Voir la version Pro →', 'kafestudio-pdf-gift-cards' ); ?>
-                                </a>
-                            </p>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-            </table>
-        </div>
-
+        <?php
+        /**
+         * Cartes de réglages supplémentaires.
+         *
+         * @since 1.3.1
+         *
+         * @param array $s Réglages enregistrés.
+         */
+        do_action( 'ksgc_settings_cards', $s );
+        ?>
 
         <?php
         // L'autoloader n'est chargé qu'à la génération d'un PDF : sans ce require,
@@ -224,9 +180,7 @@ foreach ( [ 'beneficiary_label', 'message_label', 'delivery_date_label' ] as $ks
                         <td>
                             <?php
                             $dir = ksgc_upload_dir();
-                            global $wp_filesystem;
-                            WP_Filesystem();
-                            echo $wp_filesystem->is_writable( $dir )
+                            echo wp_is_writable( $dir )
                                 ? '<span style="color:#00a32a;">✓ Accessible</span> — ' . esc_html( $dir )
                                 : '<span style="color:#d63638;">✗ Non accessible</span>';
                             ?>

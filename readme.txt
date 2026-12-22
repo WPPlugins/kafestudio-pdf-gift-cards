@@ -4,7 +4,7 @@ Tags: woocommerce, gift card, pdf, voucher, gift voucher, personalized, gift cer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,14 +35,12 @@ It lets store owners upload their own PDF design and dynamically populate it wit
 * Order number
 * Unique voucher code
 * Price
-* Product image *(Pro)*
-* Site logo *(Pro)*
-* QR Code *(Pro)*
 
 = What's included in the Free plan =
 
-* 1 template
+* 1 template, usable on as many products as you need
 * All text fields
+* One card, with its own code, for each unit bought
 * PDF preview with real product data
 * Product associations
 * WooCommerce coupon for each card (optional): the code printed on the card works at checkout
@@ -50,13 +48,9 @@ It lets store owners upload their own PDF design and dynamically populate it wit
 * Your own code prefix
 * Multilingual admin: English, French, German, Spanish, Dutch
 
-= Upgrade to Pro =
+= Pro version =
 
-* **Unlimited templates**
-* Image fields (logo, product photo, QR code)
-* Plugin language selector
-* Priority email support
-* Automatic updates
+A separate Pro package adds unlimited templates, image fields in the editor (logo, product photo, QR code), a language for the plugin that differs from the language of the site, and priority email support.
 
 = Multilingual support =
 
@@ -67,7 +61,7 @@ French, English, German (Deutsch), Spanish (Espanol), Dutch (Nederlands)
 
 * Generated PDFs stored in a protected, non-public directory
 * Configurable auto-deletion of PDFs after N days
-* No personal data stored beyond what WooCommerce already holds
+* Works with the WordPress tools to export and erase personal data
 
 = Requirements =
 
@@ -123,11 +117,23 @@ Yes, in **PDF Gift Cards → Settings → Gift card codes**: letters and digits,
 
 = Is the generated PDF attached to the WooCommerce order email? =
 
-Yes. The PDF is automatically attached to the customer's order confirmation email. You can also enable a separate dedicated email.
+Yes. The PDF is automatically attached to the customer's order confirmation email.
 
-= Is this GDPR compliant? =
+= What if the customer buys several gift cards at once? =
 
-Yes. PDFs are stored in a protected, non-publicly-accessible directory. You can configure automatic deletion after a number of days (default: 365).
+Each unit gets its own card and its own code, all attached to the same email. The recipient and the message are the same for every unit of an order line: to make them different, add the product to the cart once per recipient.
+
+= When is the card sent for cash on delivery orders? =
+
+When the order is "Completed", because WooCommerce sets these orders to "Processing" before any payment. Developers can change the list of payment methods concerned with the `ksgc_pay_later_methods` filter. For bank transfers and cheques, move the order to "Processing" or "Completed" once you have received the payment.
+
+= What happens if I refund an order? =
+
+If the order is refunded, cancelled or fails, its cards are cancelled and their WooCommerce coupons go to the trash. If you refund only some items, choose their quantity in the WooCommerce refund screen: as many cards are cancelled, unused ones first. If the order is resumed, its cards become valid again with the same codes.
+
+= How long are the PDFs kept? =
+
+They are stored in a protected directory and deleted after the number of days you choose (default: 365). The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again. **Tools → Export Personal Data** and **Erase Personal Data** include the gift cards; cards that can still be used are kept.
 
 = Can the buyer choose when the gift will be handed over? =
 
@@ -185,9 +191,15 @@ Styles are '' (regular), 'B', 'I' and 'BI'; a missing style falls back to the re
 
 Yes, the plugin fully supports WooCommerce High Performance Order Storage (HPOS / custom order tables).
 
-= What's the difference between Free and Pro? =
+= What does the Pro version add? =
 
-The Free plan allows 1 template with text fields, and includes the WooCommerce coupons and the Gift cards screen. The Pro plan unlocks unlimited templates, image fields (logo, product photo, QR code), and priority support.
+The Free plan allows 1 template with text fields, and includes the WooCommerce coupons and the Gift cards screen. The Pro version adds unlimited templates, image fields in the editor (logo, product photo, QR code), a language for the plugin that differs from the language of the site, and priority support. If you already have several templates, they all keep working.
+
+== External services ==
+
+This plugin does not send any data to an external service. PDF files, codes and QR codes are produced on your own server, and all scripts and fonts are bundled.
+
+The "Upgrade to Pro" screen has a link to a payment page hosted by Freemius, our reseller. Nothing is loaded from Freemius unless you click that link. See the [Freemius terms](https://freemius.com/terms/) and [privacy policy](https://freemius.com/privacy/).
 
 == Screenshots ==
 
@@ -199,6 +211,22 @@ The Free plan allows 1 template with text fields, and includes the WooCommerce c
 6. Customer-facing gift card — what your buyer receives
 
 == Changelog ==
+
+= 1.3.1 — 2026-12-21 =
+* Fix: Buying several units of a gift card now gives one card, with its own code, for each unit. Orders already processed are not changed
+* Fix: For cash on delivery, the card is now sent when the order is completed, no longer before the payment
+* Fix: Apostrophes and quotes in the recipient name and the message no longer get a backslash
+* Fix: The recipient is now always asked for, including on pages served by a cache. "Add to cart" buttons in product lists now lead to the product page
+* Fix: "Order again" keeps the recipient and the message
+* Fix: Refunding only some items cancels the matching cards. A cancelled order that is resumed gets its cards back, with the same codes
+* Fix: "Regenerate & Resend" keeps the previous card if the new one cannot be created, and refuses unpaid, cancelled or refunded orders
+* Fix: In stores where prices are entered without tax, the coupon now takes off exactly the value of the card, tax included
+* Fix: Two simultaneous payment confirmations can no longer issue two cards for the same purchase
+* Fix: Downloads returned an empty file on some hosts
+* Fix: The PDF of a card that is still valid is no longer deleted by the automatic clean-up
+* New: Gift cards are included in the WordPress tools to export and erase personal data
+* Improved: The Associations screen handles large catalogues and only saves what you changed
+* New: Developer filters `ksgc_pay_later_methods` and `ksgc_available_fields`, action `ksgc_loaded`
 
 = 1.3.0 — 2026-12-11 =
 * New: Optional WooCommerce coupon for each gift card, with the code printed on the card: fixed cart discount equal to the value of the card, single use, valid until the card's expiry date. Moved to the trash if the order is cancelled or refunded. "Regenerate & Resend" gives the new code to the same coupon, which keeps its usage
@@ -290,6 +318,9 @@ The Free plan allows 1 template with text fields, and includes the WooCommerce c
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+One card per unit bought, cash on delivery cards sent after payment, and other fixes on refunds, taxes and cached pages. Recommended for all users.
 
 = 1.3.0 =
 Gift card codes can now be used at checkout: tick "Create a WooCommerce coupon for each gift card" in the settings. New "Gift cards" screen listing every card and whether it has been used.

@@ -80,12 +80,6 @@ msgstr ""
 msgid "Déposez le champ ici"
 msgstr ""
 
-msgid "Email"
-msgstr ""
-
-msgid "Email séparé pour la carte cadeau"
-msgstr ""
-
 msgid "Enregistrement..."
 msgstr ""
 
@@ -96,9 +90,6 @@ msgid "Enregistrer les réglages"
 msgstr ""
 
 msgid "Enregistré !"
-msgstr ""
-
-msgid "Envoyer un email dédié en plus de l'email de confirmation standard."
 msgstr ""
 
 msgid "Erreur. Veuillez réessayer."
@@ -210,10 +201,6 @@ msgstr ""
 msgid "Régénérer &amp; Renvoyer"
 msgstr ""
 
-msgid ""
-"Si désactivé, le PDF est simplement joint à l'email WooCommerce standard."
-msgstr ""
-
 msgid "Statut"
 msgstr ""
 
@@ -238,9 +225,6 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
-msgid "Tous (%d)"
-msgstr ""
-
 msgid "Tout sélectionner"
 msgstr ""
 
@@ -256,9 +240,6 @@ msgid ""
 msgstr ""
 
 msgid "Validité"
-msgstr ""
-
-msgid "Veuillez indiquer le prénom du bénéficiaire."
 msgstr ""
 
 msgid "Vos cartes cadeaux"
@@ -280,9 +261,6 @@ msgid "jours"
 msgstr ""
 
 msgid "mois"
-msgstr ""
-
-msgid "nécessite WooCommerce pour fonctionner."
 msgstr ""
 
 msgid "optionnel"
@@ -372,9 +350,6 @@ msgstr ""
 msgid "Images"
 msgstr ""
 
-msgid "Disponible en version Pro"
-msgstr ""
-
 msgid "PDF Template"
 msgstr ""
 
@@ -460,20 +435,6 @@ msgstr ""
 msgid "Générer l'aperçu"
 msgstr ""
 
-msgid "Aperçu PDF"
-msgstr ""
-
-msgid "Unlock Pro features"
-msgstr ""
-
-msgid ""
-"Image fields, dedicated email, multi-page PDF, validity period, language "
-"selector & more."
-msgstr ""
-
-msgid "Get Pro — 14-day free trial →"
-msgstr ""
-
 msgid ""
 "Déclencher à : En cours de traitement (recommandé — couvre aussi les "
 "commandes terminées)"
@@ -490,40 +451,6 @@ msgstr ""
 msgid ""
 "La carte n'est générée qu'au passage en « Terminée ». L'email « En cours de "
 "traitement » partira sans la carte."
-msgstr ""
-
-msgid ""
-"La version gratuite est limitée à un seul template. Passez en Pro pour en "
-"créer davantage."
-msgstr ""
-
-msgid "Plan gratuit"
-msgstr ""
-
-msgid "%1$d template sur %2$d utilisé."
-msgstr ""
-
-msgid ""
-"Les champs image (logo, photo produit, QR code) sont également réservés à la"
-" version Pro."
-msgstr ""
-
-msgid "Voir la version Pro →"
-msgstr ""
-
-msgid ""
-"Le choix de la langue est réservé à la version Pro. La version gratuite suit"
-" la langue de WordPress."
-msgstr ""
-
-msgid ""
-"Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » "
-"ou « Terminée » selon le déclencheur du template)."
-msgstr ""
-
-msgid ""
-"L'email dédié n'est pas encore disponible : cette option est désactivée pour"
-" l'instant."
 msgstr ""
 
 msgid "Validité : à partir de la date d'achat"
@@ -730,3 +657,78 @@ msgstr ""
 
 msgid "Valeur"
 msgstr ""
+
+msgid "requires WooCommerce to work."
+msgstr "nécessite WooCommerce pour fonctionner."
+
+msgid "File not found."
+msgstr "Fichier introuvable."
+
+msgid "Invalid or expired link."
+msgstr "Lien invalide ou expiré."
+
+msgid "Upgrade to Pro"
+msgstr "Passer à la version Pro"
+
+msgid "This order is not paid, or was cancelled or refunded: no card can be issued."
+msgstr "Cette commande n’est pas payée, ou a été annulée ou remboursée : aucune carte ne peut être émise."
+
+msgid "All products"
+msgstr "Tous les produits"
+
+msgid "Actif"
+msgstr ""
+
+msgid "Standard"
+msgstr ""
+
+msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
+msgstr "Le PDF d’une carte encore valable est gardé jusqu’à son expiration, pour que l’acheteur puisse le télécharger à nouveau."
+
+msgid "The Pro version is a separate plugin package that adds:"
+msgstr "La version Pro est une extension à part, qui ajoute :"
+
+msgid "image fields in the editor: site logo, product photo and QR code of the card"
+msgstr "les champs image dans l’éditeur : logo du site, photo du produit et QR code de la carte"
+
+msgid "a language for the plugin that differs from the language of the site"
+msgstr "une langue de l’extension différente de celle du site"
+
+msgid "priority email support"
+msgstr "une assistance prioritaire par e-mail"
+
+msgid "See the Pro version (14-day trial)"
+msgstr "Voir la version Pro (essai de 14 jours)"
+
+msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
+msgstr "La page de paiement est hébergée par Freemius, notre revendeur. Vos templates, vos cartes et vos réglages sont conservés."
+
+msgid "Gift card %s cancelled: this item is no longer paid."
+msgstr "Carte cadeau %s annulée : cet article n’est plus payé."
+
+msgid "This refund does not say which item it is for: the gift cards of this order remain valid. To cancel a card, refund its order line."
+msgstr "Ce remboursement n’indique pas l’article concerné : les cartes cadeaux de cette commande restent valables. Pour annuler une carte, remboursez sa ligne de commande."
+
+msgid "Ce PDF utilise une compression que le plugin ne sait pas lire (PDF 1.5 ou supérieur). Ré-enregistrez votre fichier au format PDF 1.4 depuis votre logiciel de création, puis téléversez-le à nouveau."
+msgstr ""
+
+msgid "Ce PDF est protégé par un mot de passe. Téléversez une version non protégée."
+msgstr ""
+
+msgid "Gift cards"
+msgstr "Cartes cadeaux"
+
+msgid "Gift cards that can still be used were kept, with their PDF, recipient and message. They can be erased once used, expired or cancelled."
+msgstr "Les cartes cadeaux encore utilisables ont été gardées, avec leur PDF, leur bénéficiaire et leur message. Elles pourront être effacées une fois utilisées, expirées ou annulées."
+
+msgid "La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage."
+msgstr "La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage."
+
+msgid "Plan gratuit"
+msgstr "Plan gratuit"
+
+msgid "%1$d template sur %2$d utilisé."
+msgstr "%1$d template sur %2$d utilisé."
+
+msgid "unlimited templates (the free version has one)"
+msgstr "des templates illimités (la version gratuite en a un)"

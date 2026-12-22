@@ -36,9 +36,6 @@ msgstr "Nog geen sjablonen."
 msgid "Aucune carte cadeau générée."
 msgstr "Geen cadeaubon gegenereerd."
 
-msgid "Automatique (langue WordPress)"
-msgstr "Automatisch (WordPress-taal)"
-
 msgid "Bénéficiaire"
 msgstr "Ontvanger"
 
@@ -81,12 +78,6 @@ msgstr "Vervaldatum"
 msgid "Déposez le champ ici"
 msgstr "Veld hier neerzetten"
 
-msgid "Email"
-msgstr "E-mail"
-
-msgid "Email séparé pour la carte cadeau"
-msgstr "Afzonderlijke e-mail voor de cadeaubon"
-
 msgid "Enregistrement..."
 msgstr "Opslaan…"
 
@@ -98,9 +89,6 @@ msgstr "Instellingen opslaan"
 
 msgid "Enregistré !"
 msgstr "Opgeslagen!"
-
-msgid "Envoyer un email dédié en plus de l'email de confirmation standard."
-msgstr "Een aparte e-mail sturen naast de standaard bevestigingsmail."
 
 msgid "Erreur. Veuillez réessayer."
 msgstr "Fout. Probeer het opnieuw."
@@ -209,17 +197,8 @@ msgstr "AVG — Automatisch verwijderen"
 msgid "Réglages"
 msgstr "Instellingen"
 
-msgid "Réglages — KafeStudio PDF Gift Cards for WooCommerce"
-msgstr "Instellingen — Dynamische PDF Cadeaubon"
-
 msgid "Régénérer &amp; Renvoyer"
 msgstr "Opnieuw genereren &amp; Verzenden"
-
-msgid ""
-"Si désactivé, le PDF est simplement joint à l'email WooCommerce standard."
-msgstr ""
-"Als uitgeschakeld, wordt de PDF eenvoudig bijgevoegd aan de standaard "
-"WooCommerce-mail."
 
 msgid "Statut"
 msgstr "Status"
@@ -246,9 +225,6 @@ msgstr "Gekoppeld PDF-sjabloon"
 msgid "Templates"
 msgstr "Sjablonen"
 
-msgid "Tous (%d)"
-msgstr "Alle (%d)"
-
 msgid "Tout sélectionner"
 msgstr "Alles selecteren"
 
@@ -267,9 +243,6 @@ msgstr ""
 
 msgid "Validité"
 msgstr "Geldigheid"
-
-msgid "Veuillez indiquer le prénom du bénéficiaire."
-msgstr "Voer de voornaam van de ontvanger in."
 
 msgid "Vos cartes cadeaux"
 msgstr "Uw cadeaubonnen"
@@ -291,9 +264,6 @@ msgstr "dagen"
 
 msgid "mois"
 msgstr "maanden"
-
-msgid "nécessite WooCommerce pour fonctionner."
-msgstr "vereist WooCommerce om te werken."
 
 msgid "optionnel"
 msgstr "optioneel"
@@ -327,9 +297,6 @@ msgstr "🔄 Opnieuw genereren & Verzenden"
 
 msgid "Alignement"
 msgstr "Uitlijning"
-
-msgid "Aperçu PDF"
-msgstr "PDF-voorbeeld"
 
 msgid "Aperçu PDF — Sélectionner un produit"
 msgstr "PDF-voorbeeld — Selecteer een product"
@@ -367,9 +334,6 @@ msgstr "Klik op een veld om de eigenschappen te bewerken."
 msgid "Couleur"
 msgstr "Kleur"
 
-msgid "Disponible en version Pro"
-msgstr "Beschikbaar in de Pro-versie"
-
 msgid "Effacer tous les champs de cette page"
 msgstr "Alle velden van deze pagina wissen"
 
@@ -391,9 +355,6 @@ msgstr "Fout bij het genereren."
 msgid "Fermer"
 msgstr "Sluiten"
 
-msgid "Get Pro — 14-day free trial →"
-msgstr "Get Pro — 14 dagen gratis proberen →"
-
 msgid ""
 "Glissez un champ · Cliquez pour sélectionner · Tirez les coins pour "
 "redimensionner"
@@ -407,13 +368,6 @@ msgstr "Hoogte (%)"
 
 msgid "Image"
 msgstr "Afbeelding"
-
-msgid ""
-"Image fields, dedicated email, multi-page PDF, validity period, language "
-"selector & more."
-msgstr ""
-"Afbeeldingsvelden, speciale e-mail, meerdere PDF-pagina's, "
-"geldigheidsperiode, taalkeuze & meer."
 
 msgid "Images"
 msgstr "Afbeeldingen"
@@ -462,9 +416,6 @@ msgstr "Grootte"
 
 msgid "Texte"
 msgstr "Tekst"
-
-msgid "Unlock Pro features"
-msgstr "Pro-functies ontgrendelen"
 
 msgid "Uploader un PDF"
 msgstr "PDF uploaden"
@@ -516,50 +467,6 @@ msgid ""
 msgstr ""
 "De kaart wordt pas aangemaakt bij “Voltooid”. De e-mail “In verwerking” "
 "wordt zonder kaart verstuurd."
-
-msgid ""
-"La version gratuite est limitée à un seul template. Passez en Pro pour en "
-"créer davantage."
-msgstr ""
-"De gratis versie is beperkt tot één sjabloon. Stap over op Pro om er meer te"
-" maken."
-
-msgid "Plan gratuit"
-msgstr "Gratis plan"
-
-msgid "%1$d template sur %2$d utilisé."
-msgstr "%1$d van %2$d sjabloon gebruikt."
-
-msgid ""
-"Les champs image (logo, photo produit, QR code) sont également réservés à la"
-" version Pro."
-msgstr ""
-"Afbeeldingsvelden (logo, productfoto, QR-code) zijn ook alleen beschikbaar "
-"in Pro."
-
-msgid "Voir la version Pro →"
-msgstr "Bekijk de Pro-versie →"
-
-msgid ""
-"Le choix de la langue est réservé à la version Pro. La version gratuite suit"
-" la langue de WordPress."
-msgstr ""
-"De taalkeuze is voorbehouden aan de Pro-versie. De gratis versie volgt de "
-"taal van WordPress."
-
-msgid ""
-"Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » "
-"ou « Terminée » selon le déclencheur du template)."
-msgstr ""
-"De pdf wordt bijgevoegd bij de standaard WooCommerce-e-mail („In "
-"behandeling” of „Voltooid”, afhankelijk van de trigger van de sjabloon)."
-
-msgid ""
-"L'email dédié n'est pas encore disponible : cette option est désactivée pour"
-" l'instant."
-msgstr ""
-"De aparte e-mail is nog niet beschikbaar: deze optie is voorlopig "
-"uitgeschakeld."
 
 msgid "Validité : à partir de la date d'achat"
 msgstr "Geldigheid: vanaf de aankoopdatum"
@@ -792,3 +699,78 @@ msgstr "Gebruikt"
 
 msgid "Valeur"
 msgstr "Waarde"
+
+msgid "requires WooCommerce to work."
+msgstr "heeft WooCommerce nodig om te werken."
+
+msgid "File not found."
+msgstr "Bestand niet gevonden."
+
+msgid "Invalid or expired link."
+msgstr "Ongeldige of verlopen link."
+
+msgid "Upgrade to Pro"
+msgstr "Overstappen op Pro"
+
+msgid "This order is not paid, or was cancelled or refunded: no card can be issued."
+msgstr "Deze bestelling is niet betaald, geannuleerd of terugbetaald: er kan geen kaart worden uitgegeven."
+
+msgid "All products"
+msgstr "Alle producten"
+
+msgid "Actif"
+msgstr "Actief"
+
+msgid "Standard"
+msgstr "Standaard"
+
+msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
+msgstr "De PDF van een kaart die nog geldig is, blijft bewaard tot de kaart verloopt, zodat de koper hem opnieuw kan downloaden."
+
+msgid "The Pro version is a separate plugin package that adds:"
+msgstr "De Pro-versie is een apart pluginpakket met daarnaast:"
+
+msgid "image fields in the editor: site logo, product photo and QR code of the card"
+msgstr "afbeeldingsvelden in de editor: logo van de site, productfoto en QR-code van de kaart"
+
+msgid "a language for the plugin that differs from the language of the site"
+msgstr "een andere taal voor de plugin dan die van de site"
+
+msgid "priority email support"
+msgstr "ondersteuning per e-mail met voorrang"
+
+msgid "See the Pro version (14-day trial)"
+msgstr "Bekijk de Pro-versie (14 dagen proberen)"
+
+msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
+msgstr "De betaalpagina wordt gehost door Freemius, onze wederverkoper. Uw sjablonen, kaarten en instellingen blijven bewaard."
+
+msgid "Gift card %s cancelled: this item is no longer paid."
+msgstr "Cadeaukaart %s geannuleerd: dit artikel is niet meer betaald."
+
+msgid "This refund does not say which item it is for: the gift cards of this order remain valid. To cancel a card, refund its order line."
+msgstr "Deze terugbetaling vermeldt niet voor welk artikel ze is: de cadeaukaarten van deze bestelling blijven geldig. Betaal de bestelregel van een kaart terug om die te annuleren."
+
+msgid "Ce PDF utilise une compression que le plugin ne sait pas lire (PDF 1.5 ou supérieur). Ré-enregistrez votre fichier au format PDF 1.4 depuis votre logiciel de création, puis téléversez-le à nouveau."
+msgstr "Deze PDF gebruikt een compressie die de plugin niet kan lezen (PDF 1.5 of hoger). Sla het bestand in uw ontwerpprogramma opnieuw op als PDF 1.4 en upload het opnieuw."
+
+msgid "Ce PDF est protégé par un mot de passe. Téléversez une version non protégée."
+msgstr "Deze PDF is beveiligd met een wachtwoord. Upload een onbeveiligde versie."
+
+msgid "Gift cards"
+msgstr "Cadeaukaarten"
+
+msgid "Gift cards that can still be used were kept, with their PDF, recipient and message. They can be erased once used, expired or cancelled."
+msgstr "Cadeaukaarten die nog bruikbaar zijn, zijn bewaard, met hun PDF, ontvanger en bericht. Ze kunnen worden gewist zodra ze gebruikt, verlopen of geannuleerd zijn."
+
+msgid "La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage."
+msgstr "De gratis versie is beperkt tot één sjabloon. Stap over op Pro om er meer te maken."
+
+msgid "Plan gratuit"
+msgstr "Gratis plan"
+
+msgid "%1$d template sur %2$d utilisé."
+msgstr "%1$d van %2$d sjabloon gebruikt."
+
+msgid "unlimited templates (the free version has one)"
+msgstr "onbeperkt aantal sjablonen (de gratis versie heeft er één)"

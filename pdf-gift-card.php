@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Gift Cards for WooCommerce
  * Description:       Automatically generate personalized PDF gift cards for WooCommerce orders with a Drag & Drop template editor.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Author:            KafeStudio
  * Author URI:        https://kafestudio.fr
  * License:           GPL-2.0+
@@ -18,59 +18,12 @@
 defined( 'ABSPATH' ) || exit;
 
 // ── Constantes ────────────────────────────────────────────────────────────────
-define( 'KSGC_VERSION',         '1.3.0' );
+define( 'KSGC_VERSION',         '1.3.1' );
 define( 'KSGC_PLUGIN_FILE',     __FILE__ );
 define( 'KSGC_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'KSGC_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
 define( 'KSGC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-// ── Freemius ───────────────────────────────────────────────────────────────────
-if ( ! function_exists( 'ksgc_fs' ) ) {
-    function ksgc_fs(): ?\Freemius {
-        global $ksgc_fs;
-        if ( ! isset( $ksgc_fs ) ) {
-            $freemius_start = KSGC_PLUGIN_DIR . 'freemius/start.php';
-            if ( ! file_exists( $freemius_start ) ) {
-                return null; // Version Lite sans Freemius
-            }
-            require_once $freemius_start;
-            $ksgc_fs = fs_dynamic_init( [
-                'id'                  => '29638',
-                'slug'                => 'pdf-gift-card',
-                'type'                => 'plugin',
-                'public_key'          => 'pk_530072fb954f18ca0d4e791784874',
-                'is_premium'          => false,
-                'is_org_compliant'    => true,
-                'premium_suffix'      => 'Pro',
-                'has_addons'          => false,
-                'has_paid_plans'      => true,
-                'trial'               => [
-                    'days'               => 14,
-                    'is_require_payment' => false,
-                ],
-                'menu'                => [
-                    'slug'    => 'ksgc-templates',
-                    'contact' => false,
-                    'support' => true,
-                ],
-            ] );
-        }
-        return $ksgc_fs ?? null;
-    }
-
-    if ( file_exists( KSGC_PLUGIN_DIR . 'freemius/start.php' ) ) {
-        ksgc_fs();
-        do_action( 'ksgc_fs_loaded' );
-
-        // ── Désinstallation via Freemius ──────────────────────────────────────
-        // Les tables et données ne sont JAMAIS supprimées pour protéger les données client.
-        // Seules les options de configuration sont nettoyées.
-        ksgc_fs()->add_action( 'after_uninstall', function () {
-            delete_option( 'ksgc_db_version' );
-            delete_option( 'ksgc_settings' );
-        } );
-    }
-}
 
 // ── Autoloader ────────────────────────────────────────────────────────────────
 spl_autoload_register( function ( string $class ) {
@@ -97,9 +50,6 @@ spl_autoload_register( function ( string $class ) {
 register_activation_hook( __FILE__, [ 'KSGC_Activator', 'activate' ] );
 register_deactivation_hook( __FILE__, function () {
     KSGC_Activator::deactivate();
-    if ( function_exists( 'ksgc_fs' ) && ksgc_fs() !== null ) {
-        ksgc_fs()->_deactivate_plugin_hook();
-    }
 } );
 
 // ── WooCommerce HPOS ──────────────────────────────────────────────────────────
@@ -125,35 +75,26 @@ function ksgc_init(): void {
         return;
     }
 
-    // ── Chargement des traductions ────────────────────────────────────────────
-    // Les deux éditions sont traduites dans les 5 langues et suivent la locale de
-    // WordPress : depuis WP 4.6 les .mo du Domain Path sont chargés tout seuls, il
-    // n'y a donc rien à faire pour ce cas. Ce que Pro ajoute, c'est de pouvoir
-    // épingler le plugin sur une langue DIFFÉRENTE de celle du site.
-    $forced = '';
-    if ( class_exists( 'KSGC_License' ) && KSGC_License::can_change_language() ) {
-        $settings = get_option( 'ksgc_settings', [] );
-        $forced   = $settings['plugin_language'] ?? '';
-    }
-
-    if ( $forced ) {
-        // Unload d'abord : WP 6.5+ enregistre le textdomain en JIT avant plugins_loaded,
-        // ce qui empêche load_textdomain() de charger un fichier différent.
-        unload_textdomain( 'kafestudio-pdf-gift-cards' );
-        load_textdomain(
-            'kafestudio-pdf-gift-cards',
-            KSGC_PLUGIN_DIR . 'languages/kafestudio-pdf-gift-cards-' . $forced . '.mo'
-        );
-    }
+    // Traductions : depuis WP 4.6 les .mo du Domain Path sont chargés tout seuls,
+    // dans la langue de WordPress.
 
     KSGC_Woocommerce::init();
     KSGC_Coupons::init();
+    KSGC_Cards::init();
+    KSGC_Privacy::init();
 
     if ( is_admin() ) {
         KSGC_Admin::init();
     } else {
         KSGC_Public::init();
     }
+
+    /**
+     * Le plugin est chargé, WooCommerce présent.
+     *
+     * @since 1.3.1
+     */
+    do_action( 'ksgc_loaded' );
 }
 
 // ── Helpers globaux ───────────────────────────────────────────────────────────
@@ -222,11 +163,11 @@ add_action( 'init', function () {
     if ( ! isset( $_GET['ksgc_download'] ) ) return;
 
     $generated_id = absint( $_GET['ksgc_download'] );
-    $nonce        = sanitize_text_field( $_GET['nonce'] ?? '' );
-    $order_key    = sanitize_text_field( $_GET['key'] ?? '' );
+    $nonce        = sanitize_text_field( wp_unslash( $_GET['nonce'] ?? '' ) );
+    $order_key    = sanitize_text_field( wp_unslash( $_GET['key'] ?? '' ) );
 
     $row = KSGC_Database::get_generated( $generated_id );
-    if ( ! $row || ! file_exists( $row->pdf_path ) ) {
+    if ( ! $row || $row->pdf_path === '' || ! is_readable( $row->pdf_path ) ) {
         wp_die( esc_html__( 'File not found.', 'kafestudio-pdf-gift-cards' ), 404 );
     }
 
@@ -264,16 +205,8 @@ add_action( 'init', function () {
     header( 'Content-Length: ' . filesize( $row->pdf_path ) );
     header( 'Cache-Control: private, no-cache' );
 
-    // Ce handler tourne sur « init », donc aussi côté boutique où les fonctions
-    // de wp-admin ne sont pas chargées : sans ce require, WP_Filesystem() est
-    // indéfinie et la réponse se termine en erreur fatale après l'envoi des
-    // en-têtes PDF — le navigateur reçoit un fichier illisible.
-    if ( ! function_exists( 'WP_Filesystem' ) ) {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-    }
-    global $wp_filesystem;
-    WP_Filesystem();
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Binary PDF stream
-    echo $wp_filesystem->get_contents( $row->pdf_path );
+    // Lecture directe : WP_Filesystem() passe par FTP sur certains hébergements et
+    // ne rendait alors qu'un fichier vide.
+    readfile( $row->pdf_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
     exit;
 } );

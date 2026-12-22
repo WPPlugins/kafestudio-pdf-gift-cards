@@ -66,19 +66,18 @@
             });
         });
 
-        // Filtre par catégorie
-        $(document).on('click', '.ksgc-cat-pill', function () {
-            $('.ksgc-cat-pill').removeClass('active');
-            $(this).addClass('active');
+        // Lignes modifiées depuis le dernier enregistrement
+        function changedSelects() {
+            return $('.ksgc-template-select').filter(function () {
+                return $(this).val() !== $(this).attr('data-saved');
+            }).toArray();
+        }
 
-            const cat = $(this).data('cat');
-            if (cat === 'all') {
-                $('.ksgc-product-row').show();
-            } else {
-                $('.ksgc-product-row').each(function () {
-                    const cats = $(this).data('cats').toString().split(',');
-                    $(this).toggle(cats.includes(String(cat)));
-                });
+        // Changer de catégorie ou de page recharge l'écran : ne pas perdre la saisie
+        $(window).on('beforeunload', function (e) {
+            if (changedSelects().length) {
+                e.preventDefault();
+                return '';
             }
         });
 
@@ -94,27 +93,45 @@
             const $btn = $(this).prop('disabled', true);
             $('#ksgc-assoc-status').text(KSGC.i18n.saving).removeClass('success error');
 
-            const associations = {};
-            $('.ksgc-template-select').each(function () {
-                associations[$(this).data('product-id')] = $(this).val();
-            });
-
-            $.post(KSGC.ajax_url, {
-                action:       'ksgc_save_associations',
-                nonce:        KSGC.nonce,
-                associations: associations,
-            }, function (resp) {
-                if (resp.success) {
-                    $('#ksgc-assoc-status').text(KSGC.i18n.saved).addClass('success');
-                } else {
-                    $('#ksgc-assoc-status').text(resp.data.message || KSGC.i18n.error).addClass('error');
-                }
-            }).fail(function () {
-                $('#ksgc-assoc-status').text(KSGC.i18n.error).addClass('error');
-            }).always(function () {
+            const done = function (text, type) {
+                $('#ksgc-assoc-status').text(text).addClass(type);
                 $btn.prop('disabled', false);
                 setTimeout(() => $('#ksgc-assoc-status').text(''), 3000);
-            });
+            };
+
+            // Seules les lignes modifiées partent, par paquets : PHP ignore sans le
+            // dire les variables au-delà de max_input_vars (1 000 par défaut).
+            const changed = changedSelects();
+            const sendNext = function () {
+                const batch = changed.splice(0, 200);
+                if (!batch.length) {
+                    done(KSGC.i18n.saved, 'success');
+                    return;
+                }
+
+                const associations = {};
+                batch.forEach(function (select) {
+                    associations[$(select).data('product-id')] = $(select).val();
+                });
+
+                $.post(KSGC.ajax_url, {
+                    action:       'ksgc_save_associations',
+                    nonce:        KSGC.nonce,
+                    associations: associations,
+                }, function (resp) {
+                    if (!resp.success) {
+                        done(resp.data.message || KSGC.i18n.error, 'error');
+                        return;
+                    }
+                    batch.forEach(function (select) {
+                        $(select).attr('data-saved', associations[$(select).data('product-id')]);
+                    });
+                    sendNext();
+                }).fail(function () {
+                    done(KSGC.i18n.error, 'error');
+                });
+            };
+            sendNext();
         });
 
         function updateRowStatus(productId, templateId) {
@@ -134,9 +151,9 @@
 
         $('#ksgc-save-settings').on('click', function () {
             const $btn        = $(this).prop('disabled', true);
-            const langBefore  = KSGC.current_language || '';
-            const langAfter   = $('#ksgc-plugin-language').val() || '';
-            const langChanged = langBefore !== langAfter;
+            const $lang       = $('#ksgc-plugin-language');
+            const langAfter   = $lang.val() || '';
+            const langChanged = $lang.length > 0 && (KSGC.current_language || '') !== langAfter;
 
             $('#ksgc-settings-status').text(KSGC.i18n.saving).removeClass('success error');
 
@@ -144,7 +161,6 @@
                 action:             'ksgc_save_settings',
                 nonce:              KSGC.nonce,
                 delete_after_days:  $('#ksgc-delete-after-days').val(),
-                separate_email:     $('#ksgc-separate-email').is(':checked') ? 1 : 0,
                 beneficiary_label:  $('#ksgc-beneficiary-label').val(),
                 message_label:      $('#ksgc-message-label').val(),
                 message_max_chars:  $('#ksgc-message-max-chars').val(),

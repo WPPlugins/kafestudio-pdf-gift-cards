@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 class KSGC_Activator {
 
-    const DB_VERSION = '1.4';
+    const DB_VERSION = '1.5';
 
     public static function activate(): void {
         self::install_schema();
@@ -28,6 +28,9 @@ class KSGC_Activator {
 
         // NOTE : ne JAMAIS mettre de DEFAULT sur une colonne TEXT/LONGTEXT.
         // MySQL rejette la table entière (erreur 1101) — seul MariaDB 10.2.1+ l'accepte.
+        // NOTE : unit_key (« ligne-unité ») vaut NULL pour les cartes d'avant la
+        // 1.3.1 : plusieurs NULL sont permis dans un index unique, l'ajout de
+        // l'index ne peut donc pas échouer sur des données existantes.
         // NOTE : dbDelta() exige "CREATE TABLE" sans "IF NOT EXISTS" (il extrait le nom
         // de la table par regex) et deux espaces après PRIMARY KEY.
         $sql_templates = "CREATE TABLE {$wpdb->prefix}ksgc_templates (
@@ -64,11 +67,14 @@ class KSGC_Activator {
             currency varchar(3) NOT NULL DEFAULT '',
             expires_at date DEFAULT NULL,
             coupon_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            unit_key varchar(40) DEFAULT NULL,
             generated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             KEY order_id (order_id),
             KEY order_item_id (order_item_id),
             KEY coupon_id (coupon_id),
+            KEY generated_at (generated_at),
+            UNIQUE KEY unit_key (unit_key),
             UNIQUE KEY voucher_code (voucher_code)
         ) $charset;";
 
@@ -118,10 +124,14 @@ class KSGC_Activator {
         return $missing;
     }
 
+    private static function has_unit_column(): bool {
+        global $wpdb;
+        return (bool) $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->prefix}ksgc_generated LIKE 'unit_key'" );
+    }
+
     private static function set_default_options(): void {
         $defaults = [
             'delete_after_days'  => 365,
-            'separate_email'     => false,
             'beneficiary_label'  => '',
             'message_label'      => '',
             'message_max_chars'  => 150,
@@ -142,6 +152,12 @@ class KSGC_Activator {
     private static function install_schema(): bool {
         $errors  = self::create_tables();
         $missing = self::missing_tables();
+
+        // Sans la colonne unit_key, aucune carte ne pourrait être enregistrée :
+        // on réessaiera au lieu de marquer le schéma à jour.
+        if ( empty( $missing ) && ! self::has_unit_column() ) {
+            $missing = [ $GLOBALS['wpdb']->prefix . 'ksgc_generated.unit_key' ];
+        }
 
         if ( empty( $missing ) ) {
             update_option( 'ksgc_db_version', self::DB_VERSION );

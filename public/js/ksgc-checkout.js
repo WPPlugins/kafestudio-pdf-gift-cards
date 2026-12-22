@@ -10,7 +10,8 @@
             const max     = parseInt($(this).attr('maxlength') || 150);
             const current = $(this).val().length;
             const $counter = $(this).siblings('.ksgc-char-counter');
-            $counter.text(current + ' / ' + max + ' caractères');
+            // Seul le nombre change : le libellé est déjà dans la langue du site.
+            $counter.text($counter.text().trim().replace(/^\d+/, current));
             $counter.toggleClass('ksgc-over-limit', current >= max);
         });
 

@@ -26,10 +26,9 @@ class KSGC_Admin {
         // Alerte si les tables n'ont pas pu être créées
         add_action( 'admin_notices', [ __CLASS__, 'render_db_error_notice' ] );
 
-        // Upsell banner (Lite uniquement)
-        if ( ! KSGC_License::is_pro() ) {
-            add_action( 'admin_notices', [ __CLASS__, 'render_upsell_banner' ] );
-        }
+        // Présentation de la version Pro : une page, et un lien sur l'écran des extensions
+        add_action( 'admin_menu', [ __CLASS__, 'register_upgrade_page' ], 20 );
+        add_filter( 'plugin_action_links_' . KSGC_PLUGIN_BASENAME, [ __CLASS__, 'add_upgrade_link' ] );
     }
 
     // ── Menus ─────────────────────────────────────────────────────────────────
@@ -89,6 +88,47 @@ class KSGC_Admin {
             'ksgc-settings',
             [ __CLASS__, 'page_settings' ]
         );
+    }
+
+    /** Nombre de templates de la version gratuite. */
+    const FREE_TEMPLATE_LIMIT = 1;
+
+    /**
+     * Nombre de templates que l'on peut créer, 0 = sans limite (l'édition Pro).
+     */
+    public static function template_limit(): int {
+        return max( 0, (int) apply_filters( 'ksgc_template_limit', self::FREE_TEMPLATE_LIMIT ) );
+    }
+
+    /**
+     * Peut-on créer un template de plus ? Ne concerne que la création : un site qui en a
+     * déjà davantage les garde tous, et ils continuent de produire des cartes.
+     */
+    public static function can_add_template(): bool {
+        $limit = self::template_limit();
+        return $limit === 0 || count( KSGC_Database::get_templates() ) < $limit;
+    }
+
+    /** Page de présentation de la version Pro. */
+    public static function upgrade_url(): string {
+        return (string) apply_filters( 'ksgc_upgrade_url', admin_url( 'admin.php?page=ksgc-upgrade' ) );
+    }
+
+    public static function register_upgrade_page(): void {
+        add_submenu_page(
+            'ksgc-templates',
+            __( 'Upgrade to Pro', 'kafestudio-pdf-gift-cards' ),
+            __( 'Upgrade to Pro', 'kafestudio-pdf-gift-cards' ),
+            'manage_woocommerce',
+            'ksgc-upgrade',
+            [ __CLASS__, 'page_upgrade' ]
+        );
+    }
+
+    public static function add_upgrade_link( $links ): array {
+        $links   = (array) $links;
+        $links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=ksgc-upgrade' ) ) . '">' . esc_html__( 'Upgrade to Pro', 'kafestudio-pdf-gift-cards' ) . '</a>';
+        return $links;
     }
 
     // ── Assets ────────────────────────────────────────────────────────────────
@@ -213,8 +253,6 @@ class KSGC_Admin {
                 'pdf_open_error'        => __( "Erreur lors de l'ouverture du PDF.", 'kafestudio-pdf-gift-cards' ),
                 'generation_error'      => __( 'Erreur lors de la génération.', 'kafestudio-pdf-gift-cards' ),
             ],
-            'is_pro'           => KSGC_License::is_pro(),
-            'upgrade_url'      => KSGC_License::upgrade_url(),
             'current_language' => get_option( 'ksgc_settings', [] )['plugin_language'] ?? '',
             'fields'           => self::get_available_fields(),
         ] );
@@ -224,7 +262,7 @@ class KSGC_Admin {
      * Liste des champs injectables disponibles.
      */
     public static function get_available_fields(): array {
-        return [
+        $fields = [
             'text' => [
                 [ 'key' => 'product_name',     'label' => __( 'Nom du produit',       'kafestudio-pdf-gift-cards' ), 'icon' => '📄' ],
                 [ 'key' => 'client_name',      'label' => __( 'Nom du client',        'kafestudio-pdf-gift-cards' ), 'icon' => '👤' ],
@@ -237,40 +275,16 @@ class KSGC_Admin {
                 [ 'key' => 'voucher_code',     'label' => __( 'Code voucher',         'kafestudio-pdf-gift-cards' ), 'icon' => '🔑' ],
                 [ 'key' => 'price',            'label' => __( 'Prix',                 'kafestudio-pdf-gift-cards' ), 'icon' => '💰' ],
             ],
-            'image' => [
-                [ 'key' => 'product_image',    'label' => __( 'Image du produit',     'kafestudio-pdf-gift-cards' ), 'icon' => '🖼' ],
-                [ 'key' => 'site_logo',        'label' => __( 'Logo du site',         'kafestudio-pdf-gift-cards' ), 'icon' => '🏷' ],
-                [ 'key' => 'qr_code',          'label' => __( 'QR Code',              'kafestudio-pdf-gift-cards' ), 'icon' => '◼' ],
-            ],
         ];
-    }
 
-    // ── Pages ─────────────────────────────────────────────────────────────────
-
-    // ── Upsell banner (Lite only) ─────────────────────────────────────────────
-
-    public static function render_upsell_banner(): void {
-        // Afficher uniquement sur les pages du plugin
-        $screen = get_current_screen();
-        if ( ! $screen || strpos( $screen->id, 'ksgc' ) === false ) {
-            return;
-        }
-
-        $upgrade_url = KSGC_License::upgrade_url();
-        ?>
-        <div class="ksgc-upsell-banner">
-            <div class="ksgc-upsell-inner">
-                <span class="ksgc-upsell-icon" aria-hidden="true">⭐</span>
-                <div class="ksgc-upsell-text">
-                    <strong><?php esc_html_e( 'Unlock Pro features', 'kafestudio-pdf-gift-cards' ); ?></strong>
-                    <span><?php esc_html_e( 'Image fields, dedicated email, multi-page PDF, validity period, language selector & more.', 'kafestudio-pdf-gift-cards' ); ?></span>
-                </div>
-                <a href="<?php echo esc_url( $upgrade_url ); ?>" class="ksgc-upsell-btn" target="_blank" rel="noopener noreferrer">
-                    <?php esc_html_e( 'Get Pro — 14-day free trial →', 'kafestudio-pdf-gift-cards' ); ?>
-                </a>
-            </div>
-        </div>
-        <?php
+        /**
+         * Champs proposés dans l'éditeur, par type (« text », « image »).
+         *
+         * @since 1.3.1
+         *
+         * @param array $fields [ type => [ [ 'key', 'label', 'icon' ], … ] ]
+         */
+        return (array) apply_filters( 'ksgc_available_fields', $fields );
     }
 
     // ── Pages ─────────────────────────────────────────────────────────────────
@@ -289,6 +303,10 @@ class KSGC_Admin {
 
     public static function page_settings(): void {
         require_once KSGC_PLUGIN_DIR . 'admin/views/page-settings.php';
+    }
+
+    public static function page_upgrade(): void {
+        require_once KSGC_PLUGIN_DIR . 'admin/views/page-upgrade.php';
     }
 
     public static function page_cards(): void {
@@ -418,7 +436,7 @@ class KSGC_Admin {
         self::verify_nonce();
 
         $id             = absint( $_POST['id'] ?? 0 );
-        $name           = sanitize_text_field( $_POST['name'] ?? '' );
+        $name           = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
         $pdf_file_id    = absint( $_POST['pdf_file_id'] ?? 0 );
         $expiry_months  = absint( $_POST['expiry_months'] ?? 12 );
         $expiry_mode    = sanitize_key( $_POST['expiry_mode'] ?? 'months' );
@@ -433,15 +451,11 @@ class KSGC_Admin {
         $expiry_years = max( 1, min( 5, $expiry_years ) );
         $field_mappings = wp_unslash( $_POST['field_mappings'] ?? '{}' );
 
-        // Limite de templates du plan gratuit. Le verrou doit être ici : masquer le
-        // bouton dans la vue ne suffit pas, la page de l'éditeur reste joignable par
-        // URL directe. Ne s'applique qu'à la création ($id vide) — modifier un
-        // template existant reste possible, même au-delà de la limite.
-        if ( ! $id && ! KSGC_License::can_add_template() ) {
-            wp_send_json_error( [
-                'message'     => __( 'La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage.', 'kafestudio-pdf-gift-cards' ),
-                'upgrade_url' => KSGC_License::upgrade_url(),
-            ], 403 );
+        // La vérification est ici : masquer le bouton ne suffit pas, l'éditeur reste
+        // joignable par son adresse. Modifier un template existant reste possible,
+        // même au-delà de la limite.
+        if ( ! $id && ! self::can_add_template() ) {
+            wp_send_json_error( [ 'message' => __( 'La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage.', 'kafestudio-pdf-gift-cards' ) ] );
         }
 
         // Valider le JSON
@@ -449,22 +463,6 @@ class KSGC_Admin {
         if ( json_last_error() !== JSON_ERROR_NONE ) {
             $field_mappings = '{}';
         } else {
-            // Champs image réservés à Pro. Filtrés côté serveur car l'éditeur n'est
-            // qu'une barrière visuelle : une requête forgée les réintroduirait, et
-            // le générateur PDF ne vérifie aucune licence.
-            if ( ! KSGC_License::can_use_image_fields() && is_array( $decoded ) ) {
-                foreach ( $decoded as $page_no => $page_fields ) {
-                    if ( ! is_array( $page_fields ) ) {
-                        continue;
-                    }
-                    $decoded[ $page_no ] = array_values(
-                        array_filter(
-                            $page_fields,
-                            static fn( $f ) => ( $f['type'] ?? 'text' ) !== 'image'
-                        )
-                    );
-                }
-            }
             $field_mappings = wp_json_encode( $decoded );
         }
 
@@ -536,7 +534,6 @@ class KSGC_Admin {
 
         $settings = [
             'delete_after_days' => absint( $_POST['delete_after_days'] ?? 365 ),
-            'separate_email'    => (bool) ( $_POST['separate_email'] ?? false ),
             'beneficiary_label' => KSGC_WooCommerce::label_to_store( 'beneficiary_label', sanitize_text_field( wp_unslash( $_POST['beneficiary_label'] ?? '' ) ) ),
             'message_label'     => KSGC_WooCommerce::label_to_store( 'message_label', sanitize_text_field( wp_unslash( $_POST['message_label'] ?? '' ) ) ),
             'message_max_chars' => absint( $_POST['message_max_chars'] ?? 150 ),
@@ -545,13 +542,11 @@ class KSGC_Admin {
             'expiry_from_delivery'  => ! empty( $_POST['expiry_from_delivery'] ),
             'voucher_prefix'        => KSGC_Voucher::sanitize_prefix( sanitize_text_field( wp_unslash( $_POST['voucher_prefix'] ?? '' ) ) ),
             'create_coupons'        => ! empty( $_POST['create_coupons'] ),
-            'plugin_language'   => ( function( $v ) {
-                $allowed = [ '', 'en_US', 'fr_FR', 'de_DE', 'es_ES', 'nl_NL' ];
-                return in_array( $v, $allowed, true ) ? $v : 'en_US';
-            } )( sanitize_text_field( $_POST['plugin_language'] ?? '' ) ),
         ];
 
-        update_option( 'ksgc_settings', $settings );
+        // Les réglages absents de cet écran sont conservés.
+        $stored = get_option( 'ksgc_settings', [] );
+        update_option( 'ksgc_settings', array_merge( is_array( $stored ) ? $stored : [], $settings ) );
         wp_send_json_success( [ 'message' => 'Réglages enregistrés.' ] );
     }
 
@@ -564,6 +559,10 @@ class KSGC_Admin {
         $order = wc_get_order( $order_id );
         if ( ! $order ) wp_send_json_error( [ 'message' => 'Commande introuvable.' ] );
 
+        if ( ! KSGC_Cards::order_is_paid( $order ) ) {
+            wp_send_json_error( [ 'message' => __( 'This order is not paid, or was cancelled or refunded: no card can be issued.', 'kafestudio-pdf-gift-cards' ) ] );
+        }
+
         $generated = [];
         $errors    = [];
 
@@ -575,29 +574,30 @@ class KSGC_Admin {
             $template_id = KSGC_Database::get_association( $product_id );
             if ( ! $template_id ) continue;
 
-            // Supprimer l'ancien PDF. Son coupon éventuel est repris par la
-            // nouvelle carte : il prend le nouveau code et garde son historique.
-            $previous_coupon = 0;
-            $existing        = KSGC_Database::get_generated_for_order_item( (int) $item_id );
-            if ( $existing ) {
-                if ( $existing->pdf_path !== '' ) {
-                    wp_delete_file( $existing->pdf_path );
-                }
-                $previous_coupon = (int) ( $existing->coupon_id ?? 0 );
-                KSGC_Database::delete_generated( (int) $existing->id );
+            // Chaque carte valable est refaite sur place : son coupon éventuel prend
+            // le nouveau code et garde son historique. En cas d'échec, l'ancienne
+            // carte reste intacte. Les unités sans carte reçoivent la leur.
+            $cards   = KSGC_Database::get_generated_for_order_item( (int) $item_id );
+            $results = [];
+            foreach ( $cards as $card ) {
+                if ( $card->status === 'cancelled' ) continue;
+                $results[] = KSGC_Generator::generate( $order_id, (int) $item_id, 1, $card );
+            }
+            foreach ( KSGC_Cards::missing_units( $cards, KSGC_Cards::due_for_item( $order, $item ) ) as $unit ) {
+                $results[] = KSGC_Generator::generate( $order_id, (int) $item_id, $unit );
             }
 
-            $result = KSGC_Generator::generate( $order_id, (int) $item_id, $previous_coupon );
-
-            if ( is_wp_error( $result ) ) {
-                $errors[] = $result->get_error_message();
-            } else {
-                $generated[] = $result;
+            foreach ( $results as $result ) {
+                if ( is_wp_error( $result ) ) {
+                    $errors[] = $result->get_error_message();
+                } else {
+                    $generated[] = $result;
+                }
             }
         }
 
         if ( ! empty( $errors ) ) {
-            wp_send_json_error( [ 'message' => implode( ' | ', $errors ) ] );
+            wp_send_json_error( [ 'message' => implode( ' | ', array_unique( $errors ) ) ] );
         }
 
         // Renvoyer l'email correspondant au statut réel de la commande :
@@ -635,6 +635,8 @@ class KSGC_Admin {
      * privé avant sa mise en ligne. Les variations ne sont pas listées : l'association se
      * fait sur le produit parent.
      *
+     * Par pages de 200, pour rester léger sur un gros catalogue.
+     *
      * Filtres :
      * - `ksgc_association_product_statuses` : statuts listés ;
      * - `ksgc_association_product_types` : types listés (tableau vide = tous les types).
@@ -647,7 +649,7 @@ class KSGC_Admin {
         $types = (array) apply_filters( 'ksgc_association_product_types', [] );
 
         $args = [
-            'limit'   => -1,
+            'limit'   => 200,
             'status'  => $statuses,
             'orderby' => 'title',
             'order'   => 'ASC',
@@ -664,7 +666,7 @@ class KSGC_Admin {
     public static function ajax_get_products(): void {
         self::verify_nonce();
 
-        $search = sanitize_text_field( $_POST['search'] ?? '' );
+        $search = sanitize_text_field( wp_unslash( $_POST['search'] ?? '' ) );
 
         $args = self::association_product_query();
         $args['limit'] = 60;

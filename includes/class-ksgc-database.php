@@ -57,23 +57,21 @@ class KSGC_Database {
         global $wpdb;
         // Supprimer d'abord les associations
         $wpdb->delete( $wpdb->prefix . 'ksgc_associations', [ 'template_id' => $id ] );
+        self::$associations = null;
         return (bool) $wpdb->delete( $wpdb->prefix . 'ksgc_templates', [ 'id' => $id ] );
     }
 
     // ── Associations ──────────────────────────────────────────────────────────
 
+    /** Associations de la requête en cours : les listes de produits en lisent des dizaines. */
+    private static ?array $associations = null;
+
     /**
      * Retourne l'ID du template associé à un produit, ou null.
      */
     public static function get_association( int $product_id ): ?int {
-        global $wpdb;
-        $result = $wpdb->get_var(
-            $wpdb->prepare(
-                "SELECT template_id FROM {$wpdb->prefix}ksgc_associations WHERE product_id = %d",
-                $product_id
-            )
-        );
-        return $result ? (int) $result : null;
+        self::$associations ??= self::get_all_associations();
+        return self::$associations[ $product_id ] ?? null;
     }
 
     /**
@@ -97,6 +95,7 @@ class KSGC_Database {
      */
     public static function save_associations( array $associations ): void {
         global $wpdb;
+        self::$associations = null;
 
         foreach ( $associations as $product_id => $template_id ) {
             $product_id  = absint( $product_id );
@@ -121,7 +120,11 @@ class KSGC_Database {
     public static function save_generated( array $data ): int|false {
         global $wpdb;
         $data['generated_at'] = current_time( 'mysql' );
+        // Deux requêtes simultanées peuvent viser la même unité : l'index unique
+        // refuse la seconde, sans trace dans le journal d'erreurs.
+        $quiet  = $wpdb->suppress_errors( true );
         $result = $wpdb->insert( $wpdb->prefix . 'ksgc_generated', $data );
+        $wpdb->suppress_errors( $quiet );
         return $result ? (int) $wpdb->insert_id : false;
     }
 
@@ -143,20 +146,25 @@ class KSGC_Database {
                  FROM {$wpdb->prefix}ksgc_generated g
                  LEFT JOIN {$wpdb->prefix}ksgc_templates t ON t.id = g.template_id
                  WHERE g.order_id = %d
-                 ORDER BY g.generated_at DESC",
+                 ORDER BY g.generated_at DESC, g.id DESC",
                 $order_id
             )
         ) ?: [];
     }
 
-    public static function get_generated_for_order_item( int $order_item_id ): ?object {
+    /**
+     * Cartes d'une ligne de commande, de la plus ancienne à la plus récente.
+     *
+     * @return object[]
+     */
+    public static function get_generated_for_order_item( int $order_item_id ): array {
         global $wpdb;
-        return $wpdb->get_row(
+        return $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT * FROM {$wpdb->prefix}ksgc_generated WHERE order_item_id = %d ORDER BY generated_at DESC LIMIT 1",
+                "SELECT * FROM {$wpdb->prefix}ksgc_generated WHERE order_item_id = %d ORDER BY id ASC",
                 $order_item_id
             )
-        ) ?: null;
+        ) ?: [];
     }
 
     public static function update_generated( int $id, array $data ): bool {
@@ -221,32 +229,38 @@ class KSGC_Database {
         return ctype_digit( $number ) ? (int) $number : 0;
     }
 
-    public static function delete_generated( int $id ): bool {
-        global $wpdb;
-        return (bool) $wpdb->delete( $wpdb->prefix . 'ksgc_generated', [ 'id' => $id ] );
-    }
-
     /**
      * Supprimer les PDFs expirés (RGPD) — appelé par WP-Cron.
      *
      * Seul le fichier PDF (nom, message…) est supprimé. La ligne reste : son code,
      * sa valeur et son coupon doivent rester consultables tant que la carte est
      * valable, et elle ne contient pas de donnée personnelle.
+     *
+     * Le PDF d'une carte encore valable est gardé : l'acheteur doit pouvoir la
+     * télécharger à nouveau tant qu'elle peut servir.
      */
     public static function delete_expired( int $days ): void {
         global $wpdb;
 
-        $rows = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT * FROM {$wpdb->prefix}ksgc_generated
-                 WHERE pdf_path <> '' AND generated_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
-                $days
-            )
-        );
+        $before = wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+        $stop   = time() + 20;
 
-        foreach ( $rows as $row ) {
-            wp_delete_file( $row->pdf_path );
-            $wpdb->update( $wpdb->prefix . 'ksgc_generated', [ 'pdf_path' => '' ], [ 'id' => $row->id ] );
-        }
+        do {
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT id, pdf_path FROM {$wpdb->prefix}ksgc_generated
+                     WHERE generated_at < %s AND pdf_path <> ''
+                       AND ( status = 'cancelled' OR expires_at IS NULL OR expires_at < %s )
+                     LIMIT 200",
+                    $before,
+                    wp_date( 'Y-m-d' )
+                )
+            ) ?: [];
+
+            foreach ( $rows as $row ) {
+                wp_delete_file( $row->pdf_path );
+                if ( ! self::update_generated( (int) $row->id, [ 'pdf_path' => '' ] ) ) return;
+            }
+        } while ( count( $rows ) === 200 && time() < $stop );
     }
 }

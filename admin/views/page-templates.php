@@ -1,23 +1,18 @@
 <?php defined( 'ABSPATH' ) || exit;
 
 $templates = KSGC_Database::get_templates();
+$limit     = KSGC_Admin::template_limit();
 ?>
 <div class="wrap ksgc-wrap">
     <h1 class="wp-heading-inline">🎁 <?php esc_html_e( 'PDF Cadeaux — Templates', 'kafestudio-pdf-gift-cards' ); ?></h1>
-    <?php if ( KSGC_License::can_add_template() ) : ?>
+    <?php if ( $limit === 0 || count( $templates ) < $limit ) : ?>
     <a href="<?php echo esc_url( admin_url( 'admin.php?page=ksgc-editor' ) ); ?>" class="page-title-action">
         + <?php esc_html_e( 'Nouveau template', 'kafestudio-pdf-gift-cards' ); ?>
-    </a>
-    <?php else : ?>
-    <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>"
-       class="page-title-action ksgc-pro-action" target="_blank" rel="noopener noreferrer">
-        🔒 <?php esc_html_e( 'Passer en Pro (illimité)', 'kafestudio-pdf-gift-cards' ); ?>
     </a>
     <?php endif; ?>
     <hr class="wp-header-end">
 
-    <?php if ( ! KSGC_License::is_pro() ) : ?>
-        <?php $used = count( $templates ); ?>
+    <?php if ( $limit > 0 ) : ?>
         <div class="ksgc-plan-notice">
             <span class="ksgc-plan-badge"><?php esc_html_e( 'Plan gratuit', 'kafestudio-pdf-gift-cards' ); ?></span>
             <span>
@@ -25,15 +20,12 @@ $templates = KSGC_Database::get_templates();
                 printf(
                     /* translators: 1: templates used, 2: templates allowed on the free plan */
                     esc_html__( '%1$d template sur %2$d utilisé.', 'kafestudio-pdf-gift-cards' ),
-                    absint( $used ),
-                    absint( KSGC_License::FREE_TEMPLATE_LIMIT )
+                    absint( count( $templates ) ),
+                    absint( $limit )
                 );
                 ?>
-                <?php esc_html_e( 'Les champs image (logo, photo produit, QR code) sont également réservés à la version Pro.', 'kafestudio-pdf-gift-cards' ); ?>
             </span>
-            <a href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>" target="_blank" rel="noopener noreferrer">
-                <?php esc_html_e( 'Voir la version Pro →', 'kafestudio-pdf-gift-cards' ); ?>
-            </a>
+            <a href="<?php echo esc_url( KSGC_Admin::upgrade_url() ); ?>"><?php esc_html_e( 'Upgrade to Pro', 'kafestudio-pdf-gift-cards' ); ?></a>
         </div>
     <?php endif; ?>
 

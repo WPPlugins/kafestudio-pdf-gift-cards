@@ -160,25 +160,6 @@
 .ksgc-field-chip.ksgc-chip-placed { opacity: .35; cursor: not-allowed; }
 .ksgc-chip-icon { font-size: 14px; }
 
-/* Bouton « Passer en Pro » du haut de page. La couleur du texte doit être
-   forcée : .page-title-action hérite sinon du bleu de lien de WordPress, qui
-   passait violet sur violet et rendait le libellé illisible. */
-.ksgc-pro-action,
-.ksgc-pro-action:hover,
-.ksgc-pro-action:focus,
-.ksgc-pro-action:active {
-    background: #7c3aed;
-    border-color: #7c3aed;
-    color: #fff;
-    box-shadow: none;
-}
-.ksgc-pro-action:hover,
-.ksgc-pro-action:focus {
-    background: #6d28d9;
-    border-color: #6d28d9;
-    color: #fff;
-}
-
 /* Rappel du plan en cours, au-dessus de la liste des templates. */
 .ksgc-plan-notice {
     display: flex;
@@ -212,37 +193,6 @@
     white-space: nowrap;
 }
 
-/* Champ réservé à Pro : même gabarit que .ksgc-field-chip, mais c'est un lien
-   vers l'offre et non une pastille déplaçable. */
-.ksgc-chip-locked {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border: 1px dashed var(--ksgc-gray-mid);
-    border-radius: 4px;
-    margin-bottom: 4px;
-    background: var(--ksgc-gray-light);
-    font-size: 12px;
-    color: var(--ksgc-gray);
-    text-decoration: none;
-    opacity: .7;
-    transition: all .15s;
-    user-select: none;
-}
-.ksgc-chip-locked:hover {
-    opacity: 1;
-    border-color: #7c3aed;
-    background: #f5f3ff;
-    color: #7c3aed;
-}
-.ksgc-chip-locked .ksgc-chip-lock { margin-left: auto; font-size: 11px; }
-.ksgc-chip-locked-note {
-    margin: 6px 0 0;
-    font-size: 11px;
-    color: #7c3aed;
-    font-weight: 600;
-}
 .ksgc-sidebar-notice {
     font-size: 12px;
     color: var(--ksgc-gray);
@@ -402,6 +352,7 @@
 .ksgc-bulk-actions-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 .ksgc-cat-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+a.ksgc-cat-pill { display: inline-block; color: inherit; text-decoration: none; }
 .ksgc-cat-pill {
     padding: 4px 12px;
     border-radius: 50px;
@@ -436,87 +387,6 @@
     padding: 20px;
 }
 .ksgc-settings-card h2 { font-size: 14px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f1; }
-
-/* ── Champs Pro-only ──────────────────────────────────────────────────────── */
-.ksgc-chip-pro {
-    opacity: .6;
-    cursor: pointer !important;
-    border-color: #7c3aed !important;
-    position: relative;
-}
-.ksgc-chip-pro:hover { background: #f5f3ff !important; border-color: #7c3aed !important; color: #7c3aed !important; opacity: 1; }
-.ksgc-chip-pro-badge {
-    margin-left: auto;
-    background: #7c3aed;
-    color: #fff;
-    font-size: 9px;
-    font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 8px;
-    text-transform: uppercase;
-    letter-spacing: .4px;
-}
-
-/* ── Upsell banner (Lite only) ────────────────────────────────────────────── */
-.ksgc-upsell-banner {
-    margin: 8px 0 16px;
-    border-radius: 8px;
-    overflow: hidden;
-    border-left: none !important; /* neutralise le style notice WP */
-    padding: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-.ksgc-upsell-inner {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b69 100%);
-    border-radius: 8px;
-    padding: 14px 20px;
-    flex-wrap: wrap;
-}
-.ksgc-upsell-icon {
-    font-size: 1.4rem;
-    line-height: 1;
-    flex-shrink: 0;
-}
-.ksgc-upsell-text {
-    flex: 1;
-    min-width: 200px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.ksgc-upsell-text strong {
-    color: #ffffff;
-    font-size: .9rem;
-    font-weight: 700;
-}
-.ksgc-upsell-text span {
-    color: rgba(255,255,255,.6);
-    font-size: .8rem;
-    line-height: 1.4;
-}
-.ksgc-upsell-btn {
-    display: inline-block;
-    background: var(--ksgc-purple);
-    color: #ffffff !important;
-    font-size: .82rem;
-    font-weight: 700;
-    padding: 9px 18px;
-    border-radius: 6px;
-    text-decoration: none !important;
-    white-space: nowrap;
-    transition: background .2s, transform .15s;
-    flex-shrink: 0;
-}
-.ksgc-upsell-btn:hover {
-    background: var(--ksgc-purple-dark) !important;
-    color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(124,58,237,.4);
-}
 
 /* ── Modal (PDF preview product selector) ─────────────────────────────────── */
 .ksgc-modal { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; }

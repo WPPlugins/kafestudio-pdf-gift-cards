@@ -36,9 +36,6 @@ msgstr "Noch keine Vorlagen."
 msgid "Aucune carte cadeau générée."
 msgstr "Keine Geschenkkarte generiert."
 
-msgid "Automatique (langue WordPress)"
-msgstr "Automatisch (WordPress-Sprache)"
-
 msgid "Bénéficiaire"
 msgstr "Empfänger"
 
@@ -81,12 +78,6 @@ msgstr "Ablaufdatum"
 msgid "Déposez le champ ici"
 msgstr "Feld hier ablegen"
 
-msgid "Email"
-msgstr "E-Mail"
-
-msgid "Email séparé pour la carte cadeau"
-msgstr "Separate E-Mail für die Geschenkkarte"
-
 msgid "Enregistrement..."
 msgstr "Speichern…"
 
@@ -98,10 +89,6 @@ msgstr "Einstellungen speichern"
 
 msgid "Enregistré !"
 msgstr "Gespeichert!"
-
-msgid "Envoyer un email dédié en plus de l'email de confirmation standard."
-msgstr ""
-"Eine dedizierte E-Mail zusätzlich zur Standard-Bestätigungs-E-Mail senden."
 
 msgid "Erreur. Veuillez réessayer."
 msgstr "Fehler. Bitte erneut versuchen."
@@ -210,17 +197,8 @@ msgstr "DSGVO — Automatische Löschung"
 msgid "Réglages"
 msgstr "Einstellungen"
 
-msgid "Réglages — KafeStudio PDF Gift Cards for WooCommerce"
-msgstr "Einstellungen — Dynamische PDF-Geschenkkarte"
-
 msgid "Régénérer &amp; Renvoyer"
 msgstr "Neu generieren &amp; Senden"
-
-msgid ""
-"Si désactivé, le PDF est simplement joint à l'email WooCommerce standard."
-msgstr ""
-"Wenn deaktiviert, wird das PDF einfach an die Standard-WooCommerce-E-Mail "
-"angehängt."
 
 msgid "Statut"
 msgstr "Status"
@@ -247,9 +225,6 @@ msgstr "Verknüpfte PDF-Vorlage"
 msgid "Templates"
 msgstr "Vorlagen"
 
-msgid "Tous (%d)"
-msgstr "Alle (%d)"
-
 msgid "Tout sélectionner"
 msgstr "Alle auswählen"
 
@@ -268,9 +243,6 @@ msgstr ""
 
 msgid "Validité"
 msgstr "Gültigkeit"
-
-msgid "Veuillez indiquer le prénom du bénéficiaire."
-msgstr "Bitte geben Sie den Vornamen des Empfängers ein."
 
 msgid "Vos cartes cadeaux"
 msgstr "Ihre Geschenkkarten"
@@ -292,9 +264,6 @@ msgstr "Tagen"
 
 msgid "mois"
 msgstr "Monate"
-
-msgid "nécessite WooCommerce pour fonctionner."
-msgstr "erfordert WooCommerce."
 
 msgid "optionnel"
 msgstr "optional"
@@ -328,9 +297,6 @@ msgstr "🔄 Neu generieren & Senden"
 
 msgid "Alignement"
 msgstr "Ausrichtung"
-
-msgid "Aperçu PDF"
-msgstr "PDF-Vorschau"
 
 msgid "Aperçu PDF — Sélectionner un produit"
 msgstr "PDF-Vorschau — Produkt auswählen"
@@ -369,9 +335,6 @@ msgstr "Klicken Sie auf ein Feld, um seine Eigenschaften zu bearbeiten."
 msgid "Couleur"
 msgstr "Farbe"
 
-msgid "Disponible en version Pro"
-msgstr "In der Pro-Version verfügbar"
-
 msgid "Effacer tous les champs de cette page"
 msgstr "Alle Felder dieser Seite löschen"
 
@@ -394,9 +357,6 @@ msgstr "Fehler bei der Generierung."
 msgid "Fermer"
 msgstr "Schließen"
 
-msgid "Get Pro — 14-day free trial →"
-msgstr "Get Pro — 14-tägige kostenlose Testversion →"
-
 msgid ""
 "Glissez un champ · Cliquez pour sélectionner · Tirez les coins pour "
 "redimensionner"
@@ -410,13 +370,6 @@ msgstr "Höhe (%)"
 
 msgid "Image"
 msgstr "Bild"
-
-msgid ""
-"Image fields, dedicated email, multi-page PDF, validity period, language "
-"selector & more."
-msgstr ""
-"Bildfelder, dedizierte E-Mail, mehrseitiges PDF, Gültigkeitsdauer, "
-"Sprachauswahl & mehr."
 
 msgid "Images"
 msgstr "Bilder"
@@ -465,9 +418,6 @@ msgstr "Größe"
 
 msgid "Texte"
 msgstr "Text"
-
-msgid "Unlock Pro features"
-msgstr "Pro-Funktionen freischalten"
 
 msgid "Uploader un PDF"
 msgstr "PDF hochladen"
@@ -521,50 +471,6 @@ msgid ""
 msgstr ""
 "Die Karte wird erst bei „Abgeschlossen“ erstellt. Die E-Mail „In "
 "Bearbeitung“ wird ohne Karte versendet."
-
-msgid ""
-"La version gratuite est limitée à un seul template. Passez en Pro pour en "
-"créer davantage."
-msgstr ""
-"Die kostenlose Version ist auf eine einzige Vorlage beschränkt. Wechseln Sie"
-" zu Pro, um weitere zu erstellen."
-
-msgid "Plan gratuit"
-msgstr "Kostenloser Plan"
-
-msgid "%1$d template sur %2$d utilisé."
-msgstr "%1$d von %2$d Vorlage verwendet."
-
-msgid ""
-"Les champs image (logo, photo produit, QR code) sont également réservés à la"
-" version Pro."
-msgstr ""
-"Bildfelder (Logo, Produktfoto, QR-Code) sind ebenfalls der Pro-Version "
-"vorbehalten."
-
-msgid "Voir la version Pro →"
-msgstr "Pro-Version ansehen →"
-
-msgid ""
-"Le choix de la langue est réservé à la version Pro. La version gratuite suit"
-" la langue de WordPress."
-msgstr ""
-"Die Sprachauswahl ist der Pro-Version vorbehalten. Die kostenlose Version "
-"folgt der WordPress-Sprache."
-
-msgid ""
-"Le PDF est joint à l'email WooCommerce standard (« En cours de traitement » "
-"ou « Terminée » selon le déclencheur du template)."
-msgstr ""
-"Das PDF wird an die Standard-WooCommerce-E-Mail angehängt („In Bearbeitung“ "
-"oder „Abgeschlossen“, je nach Auslöser der Vorlage)."
-
-msgid ""
-"L'email dédié n'est pas encore disponible : cette option est désactivée pour"
-" l'instant."
-msgstr ""
-"Die separate E-Mail ist noch nicht verfügbar: Diese Option ist vorerst "
-"deaktiviert."
 
 msgid "Validité : à partir de la date d'achat"
 msgstr "Gültigkeit: ab dem Kaufdatum"
@@ -797,3 +703,78 @@ msgstr "Eingelöst"
 
 msgid "Valeur"
 msgstr "Wert"
+
+msgid "requires WooCommerce to work."
+msgstr "benötigt WooCommerce."
+
+msgid "File not found."
+msgstr "Datei nicht gefunden."
+
+msgid "Invalid or expired link."
+msgstr "Ungültiger oder abgelaufener Link."
+
+msgid "Upgrade to Pro"
+msgstr "Zur Pro-Version wechseln"
+
+msgid "This order is not paid, or was cancelled or refunded: no card can be issued."
+msgstr "Diese Bestellung ist nicht bezahlt oder wurde storniert oder erstattet: Es kann keine Karte ausgestellt werden."
+
+msgid "All products"
+msgstr "Alle Produkte"
+
+msgid "Actif"
+msgstr "Aktiv"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "The PDF of a card that is still valid is kept until the card expires, so that the buyer can download it again."
+msgstr "Das PDF einer noch gültigen Karte bleibt bis zu ihrem Ablauf erhalten, damit der Käufer es erneut herunterladen kann."
+
+msgid "The Pro version is a separate plugin package that adds:"
+msgstr "Die Pro-Version ist ein separates Plugin-Paket mit folgenden Ergänzungen:"
+
+msgid "image fields in the editor: site logo, product photo and QR code of the card"
+msgstr "Bildfelder im Editor: Website-Logo, Produktfoto und QR-Code der Karte"
+
+msgid "a language for the plugin that differs from the language of the site"
+msgstr "eine andere Sprache für das Plugin als die der Website"
+
+msgid "priority email support"
+msgstr "bevorzugter E-Mail-Support"
+
+msgid "See the Pro version (14-day trial)"
+msgstr "Pro-Version ansehen (14 Tage testen)"
+
+msgid "The payment page is hosted by Freemius, our reseller. Your templates, cards and settings are kept."
+msgstr "Die Zahlungsseite wird von Freemius, unserem Wiederverkäufer, gehostet. Ihre Vorlagen, Karten und Einstellungen bleiben erhalten."
+
+msgid "Gift card %s cancelled: this item is no longer paid."
+msgstr "Geschenkkarte %s storniert: Dieser Artikel ist nicht mehr bezahlt."
+
+msgid "This refund does not say which item it is for: the gift cards of this order remain valid. To cancel a card, refund its order line."
+msgstr "Diese Erstattung nennt keinen Artikel: Die Geschenkkarten dieser Bestellung bleiben gültig. Um eine Karte zu stornieren, erstatten Sie ihre Bestellposition."
+
+msgid "Ce PDF utilise une compression que le plugin ne sait pas lire (PDF 1.5 ou supérieur). Ré-enregistrez votre fichier au format PDF 1.4 depuis votre logiciel de création, puis téléversez-le à nouveau."
+msgstr "Dieses PDF verwendet eine Komprimierung, die das Plugin nicht lesen kann (PDF 1.5 oder höher). Speichern Sie die Datei in Ihrer Grafiksoftware erneut als PDF 1.4 und laden Sie sie noch einmal hoch."
+
+msgid "Ce PDF est protégé par un mot de passe. Téléversez une version non protégée."
+msgstr "Dieses PDF ist passwortgeschützt. Laden Sie eine ungeschützte Version hoch."
+
+msgid "Gift cards"
+msgstr "Geschenkkarten"
+
+msgid "Gift cards that can still be used were kept, with their PDF, recipient and message. They can be erased once used, expired or cancelled."
+msgstr "Noch nutzbare Geschenkkarten wurden mit PDF, Empfänger und Nachricht behalten. Sie können gelöscht werden, sobald sie eingelöst, abgelaufen oder storniert sind."
+
+msgid "La version gratuite est limitée à un seul template. Passez en Pro pour en créer davantage."
+msgstr "Die kostenlose Version ist auf eine einzige Vorlage beschränkt. Wechseln Sie zu Pro, um weitere zu erstellen."
+
+msgid "Plan gratuit"
+msgstr "Kostenloser Plan"
+
+msgid "%1$d template sur %2$d utilisé."
+msgstr "%1$d von %2$d Vorlage verwendet."
+
+msgid "unlimited templates (the free version has one)"
+msgstr "unbegrenzt viele Vorlagen (die kostenlose Version hat eine)"

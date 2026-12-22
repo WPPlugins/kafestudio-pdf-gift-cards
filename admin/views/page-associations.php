@@ -6,7 +6,17 @@ $associations = KSGC_Database::get_all_associations();
 
 // Récupérer les produits WooCommerce : tous les types (réservations comprises)
 // et les produits pas encore en ligne, pour pouvoir les préparer avant publication.
-$products = wc_get_products( KSGC_Admin::association_product_query() );
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- filtre et pagination en lecture seule.
+$ksgc_cat   = isset( $_GET['cat'] ) ? sanitize_title( wp_unslash( $_GET['cat'] ) ) : '';
+$ksgc_paged = max( 1, absint( $_GET['paged'] ?? 1 ) );
+// phpcs:enable
+$ksgc_query = KSGC_Admin::association_product_query() + [ 'paginate' => true, 'page' => $ksgc_paged ];
+if ( $ksgc_cat !== '' ) {
+    $ksgc_query['category'] = [ $ksgc_cat ];
+}
+$ksgc_result = wc_get_products( $ksgc_query );
+$products    = $ksgc_result->products;
+$ksgc_url    = admin_url( 'admin.php?page=ksgc-associations' );
 
 // Grouper par catégorie
 $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] );
@@ -48,20 +58,13 @@ $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] )
 
     <!-- Filtre catégories -->
     <div class="ksgc-cat-filter">
-        <button type="button" class="ksgc-cat-pill active" data-cat="all">
-            <?php
-            /* translators: %d: number of products */
-            printf( esc_html__( 'Tous (%d)', 'kafestudio-pdf-gift-cards' ), count( $products ) ); ?>
-        </button>
-        <?php foreach ( $categories as $cat ) :
-            $count = count( array_filter( $products, fn( $p ) =>
-                has_term( $cat->term_id, 'product_cat', $p->get_id() )
-            ) );
-            if ( $count === 0 ) continue;
-        ?>
-            <button type="button" class="ksgc-cat-pill" data-cat="<?php echo esc_attr( $cat->term_id ); ?>">
-                <?php echo esc_html( $cat->name ); ?> (<?php echo absint( $count ); ?>)
-            </button>
+        <a href="<?php echo esc_url( $ksgc_url ); ?>" class="ksgc-cat-pill <?php echo $ksgc_cat === '' ? 'active' : ''; ?>">
+            <?php esc_html_e( 'All products', 'kafestudio-pdf-gift-cards' ); ?>
+        </a>
+        <?php foreach ( is_array( $categories ) ? $categories : [] as $cat ) : ?>
+            <a href="<?php echo esc_url( add_query_arg( 'cat', $cat->slug, $ksgc_url ) ); ?>" class="ksgc-cat-pill <?php echo $ksgc_cat === $cat->slug ? 'active' : ''; ?>">
+                <?php echo esc_html( $cat->name ); ?>
+            </a>
         <?php endforeach; ?>
     </div>
 
@@ -82,12 +85,10 @@ $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] )
             $pid         = $product->get_id();
             $assoc_tid   = $associations[ $pid ] ?? 0;
             $cats        = wc_get_product_category_list( $pid );
-            $cat_ids     = wp_list_pluck( get_the_terms( $pid, 'product_cat' ) ?: [], 'term_id' );
             $thumb       = $product->get_image_id() ? wp_get_attachment_image( $product->get_image_id(), [36, 36] ) : '<span style="font-size:24px;">🛍</span>';
         ?>
             <tr class="ksgc-product-row"
-                data-product-id="<?php echo esc_attr( $pid ); ?>"
-                data-cats="<?php echo esc_attr( implode( ',', $cat_ids ) ); ?>">
+                data-product-id="<?php echo esc_attr( $pid ); ?>">
                 <td><input type="checkbox" class="ksgc-row-check" data-product-id="<?php echo esc_attr( $pid ); ?>"></td>
                 <td class="ksgc-thumb"><?php echo $thumb; // phpcs:ignore ?></td>
                 <td>
@@ -105,7 +106,7 @@ $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] )
                 <td><?php echo wp_kses_post( $cats ); ?></td>
                 <td><?php echo wp_kses_post( $product->get_price_html() ); ?></td>
                 <td>
-                    <select class="ksgc-template-select" data-product-id="<?php echo esc_attr( $pid ); ?>">
+                    <select class="ksgc-template-select" data-product-id="<?php echo esc_attr( $pid ); ?>" data-saved="<?php echo esc_attr( $assoc_tid ); ?>">
                         <option value="0"><?php esc_html_e( '— Aucun —', 'kafestudio-pdf-gift-cards' ); ?></option>
                         <?php foreach ( $templates as $tpl ) : ?>
                             <option value="<?php echo esc_attr( $tpl->id ); ?>" <?php selected( $assoc_tid, $tpl->id ); ?>>
@@ -125,6 +126,21 @@ $categories = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true ] )
         <?php endforeach; ?>
         </tbody>
     </table>
+
+    <?php if ( $ksgc_result->max_num_pages > 1 ) : ?>
+        <div class="tablenav"><div class="tablenav-pages">
+            <?php
+            echo wp_kses_post(
+                paginate_links( [
+                    'base'    => add_query_arg( 'paged', '%#%', $ksgc_cat === '' ? $ksgc_url : add_query_arg( 'cat', $ksgc_cat, $ksgc_url ) ),
+                    'format'  => '',
+                    'current' => $ksgc_paged,
+                    'total'   => $ksgc_result->max_num_pages,
+                ] )
+            );
+            ?>
+        </div></div>
+    <?php endif; ?>
 
     <?php endif; ?>
 </div>

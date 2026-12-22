@@ -6,9 +6,17 @@ class KSGC_Woocommerce {
     public static function init(): void {
         // Champs front-office (page produit et checkout)
         add_action( 'woocommerce_before_add_to_cart_button',        [ __CLASS__, 'render_gift_fields' ] );
-        add_filter( 'woocommerce_add_to_cart_validation',           [ __CLASS__, 'validate_gift_fields' ], 10, 3 );
+        add_filter( 'woocommerce_add_to_cart_validation',           [ __CLASS__, 'validate_gift_fields' ], 10, 6 );
         add_filter( 'woocommerce_add_cart_item_data',               [ __CLASS__, 'add_cart_item_data' ], 10, 2 );
         add_filter( 'woocommerce_get_item_data',                    [ __CLASS__, 'display_cart_item_data' ], 10, 2 );
+        add_filter( 'woocommerce_order_again_cart_item_data',       [ __CLASS__, 'order_again_item_data' ], 10, 2 );
+
+        // Le bénéficiaire se saisit sur la fiche produit : les boutons « Ajouter
+        // au panier » des listes y mènent au lieu d'ajouter une carte vide.
+        add_filter( 'woocommerce_product_supports',         [ __CLASS__, 'disable_ajax_add_to_cart' ], 10, 3 );
+        add_filter( 'woocommerce_product_add_to_cart_url',  [ __CLASS__, 'loop_button_url' ], 10, 2 );
+        add_filter( 'woocommerce_product_add_to_cart_text', [ __CLASS__, 'loop_button_text' ], 10, 2 );
+
         add_action( 'woocommerce_checkout_create_order_line_item',  [ __CLASS__, 'save_order_item_meta' ], 10, 4 );
         add_filter( 'woocommerce_order_item_display_meta_key',      [ __CLASS__, 'display_meta_key' ], 10, 2 );
         add_filter( 'woocommerce_order_item_display_meta_value',    [ __CLASS__, 'display_meta_value' ], 10, 2 );
@@ -96,19 +104,16 @@ class KSGC_Woocommerce {
     public static function render_gift_fields(): void {
         global $product;
 
-        if ( ! $product ) return;
-
-        $product_id  = $product->get_parent_id() ?: $product->get_id();
-        $template_id = KSGC_Database::get_association( $product_id );
-
-        if ( ! $template_id ) return;
+        if ( ! $product || ! self::is_gift_card( $product ) ) return;
 
         $settings = get_option( 'ksgc_settings', [] );
         $bene_lbl = self::field_label( 'beneficiary_label' );
         $msg_lbl  = self::field_label( 'message_label' );
         $max_char = absint( $settings['message_max_chars'] ?? 150 );
 
-        wp_nonce_field( 'ksgc_gift_fields', '_pcd_nonce' );
+        // Pas de nonce : l'ajout au panier est public, comme dans WooCommerce, et
+        // un nonce périmé dans une page en cache faisait perdre les champs.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing
         ?>
         <div class="ksgc-gift-fields" style="margin: 16px 0; padding: 16px; background: #fdf6f0; border: 1px solid #f0d5b8; border-radius: 6px;">
             <h4 style="margin: 0 0 12px; color: #7a4a2a;">🎁 <?php esc_html_e( 'Personnaliser la carte cadeau', 'kafestudio-pdf-gift-cards' ); ?></h4>
@@ -161,6 +166,28 @@ class KSGC_Woocommerce {
             <?php endif; ?>
         </div>
         <?php
+        // phpcs:enable
+    }
+
+    // ── Boutons des listes de produits ────────────────────────────────────────
+
+    /** Le produit (ou le parent de la variation) porte-t-il un template ? */
+    private static function is_gift_card( WC_Product $product ): bool {
+        return (bool) KSGC_Database::get_association( $product->get_parent_id() ?: $product->get_id() );
+    }
+
+    public static function disable_ajax_add_to_cart( $supported, $feature, $product ) {
+        return $supported && 'ajax_add_to_cart' === $feature && self::is_gift_card( $product ) ? false : $supported;
+    }
+
+    public static function loop_button_url( $url, $product ) {
+        return $product->is_purchasable() && self::is_gift_card( $product ) ? $product->get_permalink() : $url;
+    }
+
+    public static function loop_button_text( $text, $product ) {
+        return $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() && self::is_gift_card( $product )
+            ? __( 'Personnaliser la carte cadeau', 'kafestudio-pdf-gift-cards' )
+            : $text;
     }
 
     /**
@@ -201,16 +228,20 @@ class KSGC_Woocommerce {
      * wc_add_notice() depuis woocommerce_add_cart_item_data affichait bien
      * l'erreur mais n'interrompait pas l'ajout : la commande partait sans
      * destinataire et la carte était générée avec un champ vide.
+     *
+     * Vaut pour tout ajout demandé par un visiteur, formulaire produit ou non :
+     * sans bénéficiaire, WooCommerce affiche le message et renvoie à la fiche.
+     * Un nouvel achat depuis une ancienne commande reprend son bénéficiaire
+     * (order_again_item_data) et passe tel quel.
      */
-    public static function validate_gift_fields( $passed, $product_id, $quantity ) {
-        if ( ! KSGC_Database::get_association( (int) $product_id ) ) return $passed;
+    public static function validate_gift_fields( $passed, $product_id, $quantity = 1, $variation_id = 0, $variations = [], $cart_item_data = [] ) {
+        // Un ajout par identifiant de variation donne celui de la variation.
+        $parent_id = 'product_variation' === get_post_type( (int) $product_id ) ? wp_get_post_parent_id( (int) $product_id ) : 0;
+        if ( ! KSGC_Database::get_association( $parent_id ?: (int) $product_id ) ) return $passed;
 
-        // Hors formulaire produit (réachat, ajout programmatique) : ne pas bloquer.
-        if ( ! isset( $_POST['_pcd_nonce'] ) ) return $passed;
-        if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_pcd_nonce'] ) ), 'ksgc_gift_fields' ) ) {
-            return $passed;
-        }
+        if ( ! empty( $cart_item_data['_pcd_beneficiary'] ) ) return $passed;
 
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- ajout au panier public, voir render_gift_fields().
         $beneficiary = sanitize_text_field( wp_unslash( $_POST['ksgc_beneficiary'] ?? '' ) );
 
         if ( trim( $beneficiary ) === '' ) {
@@ -234,16 +265,30 @@ class KSGC_Woocommerce {
                 return false;
             }
         }
+        // phpcs:enable
 
         return $passed;
+    }
+
+    /**
+     * « Commander à nouveau » : reprend le bénéficiaire et le message, pas la
+     * date de remise, qui est passée.
+     */
+    public static function order_again_item_data( $cart_item_data, $item ): array {
+        $cart_item_data = (array) $cart_item_data;
+        foreach ( [ '_pcd_beneficiary', '_pcd_message' ] as $key ) {
+            $value = (string) $item->get_meta( $key );
+            if ( $value !== '' ) $cart_item_data[ $key ] = $value;
+        }
+        return $cart_item_data;
     }
 
     /**
      * Ajoute les données du cadeau dans le panier.
      */
     public static function add_cart_item_data( array $cart_item_data, int $product_id ): array {
-        if ( ! isset( $_POST['_pcd_nonce'] ) ) return $cart_item_data;
-        if ( ! wp_verify_nonce( sanitize_text_field( $_POST['_pcd_nonce'] ), 'ksgc_gift_fields' ) ) return $cart_item_data;
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- ajout au panier public, voir render_gift_fields().
+        if ( ! isset( $_POST['ksgc_beneficiary'] ) ) return $cart_item_data;
 
         $template_id = KSGC_Database::get_association( $product_id );
         if ( ! $template_id ) return $cart_item_data;
@@ -251,8 +296,8 @@ class KSGC_Woocommerce {
         $settings = get_option( 'ksgc_settings', [] );
         $max_char = absint( $settings['message_max_chars'] ?? 150 );
 
-        $beneficiary = sanitize_text_field( $_POST['ksgc_beneficiary'] ?? '' );
-        $message     = sanitize_textarea_field( $_POST['ksgc_message'] ?? '' );
+        $beneficiary = sanitize_text_field( wp_unslash( $_POST['ksgc_beneficiary'] ) );
+        $message     = sanitize_textarea_field( wp_unslash( $_POST['ksgc_message'] ?? '' ) );
         $message     = mb_substr( $message, 0, $max_char );
 
         // La validation bloquante est faite dans validate_gift_fields() :
@@ -267,6 +312,7 @@ class KSGC_Woocommerce {
                 $cart_item_data['_pcd_delivery_date'] = $date;
             }
         }
+        // phpcs:enable
 
         return $cart_item_data;
     }
@@ -357,32 +403,14 @@ class KSGC_Woocommerce {
 
     /**
      * Déclenché lors du changement de statut de la commande.
-     * Génère les PDFs pour les lignes avec template associé.
-     */
-    /**
-     * Le statut atteint par la commande satisfait-il le déclencheur du template ?
+     * Génère une carte par unité payée, pour les lignes avec template associé.
      *
-     * « Terminée » vaut également pour un déclencheur « En cours de traitement » :
-     * les paiements hors ligne (virement, chèque) passent de « En attente » à
-     * « Terminée » sans jamais passer par « En cours », et le PDF n'était alors
-     * jamais généré.
+     * L'index unique sur l'unité empêche deux requêtes simultanées d'émettre
+     * deux cartes pour la même unité (voir KSGC_Generator::generate()).
      */
-    private static function status_satisfies_trigger( string $status, string $trigger ): bool {
-        if ( $status === $trigger ) return true;
-
-        return $trigger === 'processing' && $status === 'completed';
-    }
-
     public static function maybe_generate_pdfs( int $order_id ): void {
-        // Éviter la double génération si les deux statuts se déclenchent
-        if ( get_transient( "ksgc_generating_{$order_id}" ) ) return;
-        set_transient( "ksgc_generating_{$order_id}", 1, 60 );
-
         $order = wc_get_order( $order_id );
-        if ( ! $order ) {
-            delete_transient( "ksgc_generating_{$order_id}" );
-            return;
-        }
+        if ( ! $order || ! KSGC_Cards::order_is_paid( $order ) ) return;
 
         foreach ( $order->get_items() as $item_id => $item ) {
             $product    = $item->get_product();
@@ -397,15 +425,17 @@ class KSGC_Woocommerce {
 
             // Vérifier que le statut de déclenchement correspond
             $trigger = $template->trigger_status ?: 'processing';
-            if ( ! self::status_satisfies_trigger( $order->get_status(), $trigger ) ) continue;
+            if ( ! KSGC_Cards::trigger_reached( $order->get_status(), $trigger ) ) continue;
 
-            // Vérifier si déjà généré pour cette ligne
-            $existing = KSGC_Database::get_generated_for_order_item( (int) $item_id );
-            if ( $existing ) continue;
+            $missing = KSGC_Cards::missing_units(
+                KSGC_Database::get_generated_for_order_item( (int) $item_id ),
+                KSGC_Cards::due_for_item( $order, $item )
+            );
 
-            $result = KSGC_Generator::generate( $order_id, (int) $item_id );
+            foreach ( $missing as $unit ) {
+                $result = KSGC_Generator::generate( $order_id, (int) $item_id, $unit );
+                if ( ! is_wp_error( $result ) ) continue;
 
-            if ( is_wp_error( $result ) ) {
                 $order->add_order_note(
                     '⚠️ PDF Cadeau — Erreur : ' . $result->get_error_message()
                 );
@@ -415,10 +445,9 @@ class KSGC_Woocommerce {
                     '[' . get_bloginfo( 'name' ) . '] Erreur génération PDF cadeau — commande #' . $order_id,
                     $result->get_error_message()
                 );
+                break; // Même cause pour les unités suivantes de la ligne.
             }
         }
-
-        delete_transient( "ksgc_generating_{$order_id}" );
     }
 
     // ── Email ─────────────────────────────────────────────────────────────────
@@ -436,7 +465,7 @@ class KSGC_Woocommerce {
         $generated_pdfs = KSGC_Database::get_generated_for_order( $order->get_id() );
 
         foreach ( $generated_pdfs as $pdf ) {
-            if ( file_exists( $pdf->pdf_path ) ) {
+            if ( $pdf->status !== 'cancelled' && $pdf->pdf_path !== '' && file_exists( $pdf->pdf_path ) ) {
                 $attachments[] = $pdf->pdf_path;
             }
         }
@@ -450,7 +479,10 @@ class KSGC_Woocommerce {
      * Affiche les liens de téléchargement des PDFs sur la page de commande.
      */
     public static function display_gift_pdfs_on_order( WC_Order $order ): void {
-        $generated_pdfs = KSGC_Database::get_generated_for_order( $order->get_id() );
+        $generated_pdfs = array_filter(
+            KSGC_Database::get_generated_for_order( $order->get_id() ),
+            static fn( $pdf ) => $pdf->status !== 'cancelled'
+        );
         if ( empty( $generated_pdfs ) ) return;
         ?>
         <section class="ksgc-gift-section" style="margin-top: 24px;">
@@ -471,11 +503,15 @@ class KSGC_Woocommerce {
                         <td><code><?php echo esc_html( $pdf->voucher_code ); ?></code></td>
                         <td><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' H:i', strtotime( $pdf->generated_at ) ) ); ?></td>
                         <td>
-                            <a href="<?php echo esc_url( ksgc_download_url( (int) $pdf->id ) ); ?>"
-                               target="_blank"
-                               class="button">
-                                📄 <?php esc_html_e( 'Télécharger le PDF', 'kafestudio-pdf-gift-cards' ); ?>
-                            </a>
+                            <?php if ( $pdf->pdf_path !== '' ) : ?>
+                                <a href="<?php echo esc_url( ksgc_download_url( (int) $pdf->id ) ); ?>"
+                                   target="_blank"
+                                   class="button">
+                                    📄 <?php esc_html_e( 'Télécharger le PDF', 'kafestudio-pdf-gift-cards' ); ?>
+                                </a>
+                            <?php else : ?>
+                                <?php esc_html_e( 'PDF supprimé après la durée de conservation (RGPD)', 'kafestudio-pdf-gift-cards' ); ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

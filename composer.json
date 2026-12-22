@@ -1,21 +1,16 @@
 {
     "name": "kafestudio/pdf-cadeau-dynamique",
-    "description": "Plugin WordPress WooCommerce - Génération de cartes cadeaux PDF dynamiques",
+    "description": "PDF Gift Cards for WooCommerce. vendor/ is committed and must not be regenerated with Composer: it has its own autoloader and a modified copy of tFPDF 1.34 (see vendor/tfpdf/tfpdf.php).",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=8.0",
-        "setasign/fpdi": "^2.3",
-        "tecnickcom/tcpdf": "^6.6",
-        "endroid/qr-code": "^4.0"
+        "ext-mbstring": "*",
+        "chillerlan/php-qrcode": "4.*",
+        "chillerlan/php-settings-container": "2.*",
+        "setasign/fpdi": "2.6.0"
     },
     "config": {
-        "optimize-autoloader": true,
         "sort-packages": true
-    },
-    "autoload": {
-        "psr-4": {
-            "PcdVendor\\": "vendor/"
-        }
     }
 }

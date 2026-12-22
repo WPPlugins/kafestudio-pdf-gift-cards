@@ -14,8 +14,9 @@ class KSGC_Coupons {
     const META_ORDER = '_ksgc_order_id';
 
     public static function init(): void {
-        add_action( 'woocommerce_order_status_cancelled', [ __CLASS__, 'cancel_for_order' ] );
-        add_action( 'woocommerce_order_status_refunded',  [ __CLASS__, 'cancel_for_order' ] );
+        // Prix saisis hors taxes : la remise doit valoir la carte, taxes comprises.
+        add_filter( 'woocommerce_coupon_get_items_to_apply', [ __CLASS__, 'prepare_net_amount' ], 10, 3 );
+        add_filter( 'woocommerce_coupon_get_amount',         [ __CLASS__, 'filter_amount' ], 10, 2 );
     }
 
     /**
@@ -100,16 +101,145 @@ class KSGC_Coupons {
     }
 
     /**
-     * Commande annulée ou remboursée : ses cartes ne doivent plus servir.
-     * Les coupons vont à la corbeille (restaurables).
+     * La carte n'est plus payée : son coupon va à la corbeille (restaurable).
      */
-    public static function cancel_for_order( int $order_id ): void {
-        foreach ( KSGC_Database::get_generated_for_order( $order_id ) as $card ) {
-            if ( ! empty( $card->coupon_id ) && get_post_status( (int) $card->coupon_id ) === 'publish' ) {
-                wp_trash_post( (int) $card->coupon_id );
-            }
-            KSGC_Database::update_generated( (int) $card->id, [ 'status' => 'cancelled' ] );
+    public static function cancel_card( object $card ): void {
+        if ( ! empty( $card->coupon_id ) && get_post_status( (int) $card->coupon_id ) === 'publish' ) {
+            wp_trash_post( (int) $card->coupon_id );
         }
+        KSGC_Database::update_generated( (int) $card->id, [ 'status' => 'cancelled' ] );
+    }
+
+    /**
+     * La commande est reprise : la carte annulée redevient valable, avec le
+     * même code et le même coupon.
+     */
+    public static function restore_card( object $card ): void {
+        KSGC_Database::update_generated( (int) $card->id, [ 'status' => 'generated' ] );
+
+        $coupon_id = (int) ( $card->coupon_id ?? 0 );
+        if ( ! $coupon_id ) return;
+
+        $status = get_post_status( $coupon_id );
+        if ( $status === 'trash' ) {
+            wp_untrash_post( $coupon_id );
+            $coupon = new WC_Coupon( $coupon_id );
+            $coupon->set_status( 'publish' );
+            $coupon->save();
+        } elseif ( ! $status ) {
+            self::create_for_card( (int) $card->id );
+        }
+    }
+
+    // ── Prix saisis hors taxes ────────────────────────────────────────────────
+
+    /** Montant hors taxes à déduire, par coupon en cours d'application. */
+    private static ?WeakMap $net_amounts = null;
+
+    /**
+     * Quand les prix sont saisis hors taxes, WooCommerce déduit une remise fixe
+     * du prix hors taxes : une carte de 60 € retirait 72 € TTC à 20 %. On calcule
+     * ici le montant hors taxes qui correspond à la valeur de la carte.
+     *
+     * Le montant enregistré dans le coupon ne change pas.
+     *
+     * @param object[]     $items     Articles auxquels la remise s'applique (prix en centimes).
+     * @param WC_Coupon    $coupon    Coupon appliqué.
+     * @param WC_Discounts $discounts Calcul en cours.
+     */
+    public static function prepare_net_amount( $items, $coupon, $discounts ) {
+        if ( ! is_array( $items ) || ! $coupon instanceof WC_Coupon || ! $coupon->get_meta( self::META_CARD ) ) {
+            return $items;
+        }
+
+        self::$net_amounts ??= new WeakMap();
+        unset( self::$net_amounts[ $coupon ] );
+
+        $object     = $discounts->get_object();
+        $is_order   = $object instanceof WC_Order;
+        $tax_inside = $is_order ? $object->get_prices_include_tax() : wc_prices_include_tax();
+        $customer   = $is_order ? null : ( WC()->customer ?? null );
+        if ( ! wc_tax_enabled() || $tax_inside || ( $customer && $customer->get_is_vat_exempt() ) || $coupon->get_discount_type() !== 'fixed_cart' ) {
+            return $items;
+        }
+
+        $lines = [];
+        foreach ( $items as $item ) {
+            $lines[] = [
+                'price' => (int) round( $discounts->get_discounted_price_in_cents( $item ) ),
+                'qty'   => (int) $item->quantity,
+                'rate'  => self::tax_factor( $item, $is_order ),
+            ];
+        }
+
+        $gross = wc_add_number_precision( (float) $coupon->get_amount( 'edit' ) );
+        self::$net_amounts[ $coupon ] = wc_remove_number_precision( self::net_amount( (int) round( $gross ), $lines ) );
+
+        return $items;
+    }
+
+    public static function filter_amount( $amount, $coupon ) {
+        return self::$net_amounts[ $coupon ] ?? $amount;
+    }
+
+    /** Prix TTC / prix HT de l'article (1.2 pour une taxe de 20 %). */
+    private static function tax_factor( object $item, bool $is_order ): float {
+        if ( $is_order ) {
+            $net = (float) $item->object->get_subtotal();
+            return $net > 0 ? 1 + (float) $item->object->get_subtotal_tax() / $net : 1.0;
+        }
+        if ( ! $item->product || ! $item->product->is_taxable() ) {
+            return 1.0;
+        }
+        $rates = $item->tax_rates ?? WC_Tax::get_rates( $item->product->get_tax_class(), WC()->customer );
+        return 1 + array_sum( WC_Tax::calc_tax( 100, $rates, false ) ) / 100;
+    }
+
+    /**
+     * Plus grande remise hors taxes dont la valeur TTC ne dépasse pas celle de
+     * la carte. Tout est en centimes.
+     *
+     * @param int   $gross Valeur de la carte, taxes comprises.
+     * @param array $lines [ [ 'price' => total HT de la ligne, 'qty' => int, 'rate' => 1.2 ], … ]
+     */
+    public static function net_amount( int $gross, array $lines ): int {
+        $low  = 0;
+        $high = (int) array_sum( array_column( $lines, 'price' ) );
+        if ( self::gross_discount( $high, $lines ) <= $gross + 0.5 ) {
+            return $gross; // La carte couvre tout le panier.
+        }
+
+        while ( $high - $low > 1 ) {
+            $middle = intdiv( $low + $high, 2 );
+            if ( self::gross_discount( $middle, $lines ) <= $gross + 0.5 ) {
+                $low = $middle;
+            } else {
+                $high = $middle;
+            }
+        }
+        return $low;
+    }
+
+    /**
+     * Valeur TTC d'une remise fixe HT, répartie comme le fait WooCommerce : la
+     * même somme par unité, puis le reste sur les lignes pas encore à zéro.
+     */
+    private static function gross_discount( int $net, array $lines ): float {
+        $gross = 0.0;
+        $left  = $net;
+        $lines = array_filter( $lines, static fn( $l ) => $l['price'] > 0 && $l['qty'] > 0 );
+
+        while ( $left > 0 && $lines ) {
+            $per_unit = max( 1, intdiv( $left, (int) array_sum( array_column( $lines, 'qty' ) ) ) );
+            foreach ( $lines as $key => $line ) {
+                $part   = min( $line['price'], $per_unit * $line['qty'], $left );
+                $left  -= $part;
+                $gross += $part * $line['rate'];
+                $lines[ $key ]['price'] -= $part;
+                if ( $lines[ $key ]['price'] <= 0 ) unset( $lines[ $key ] );
+            }
+        }
+        return $gross;
     }
 
     /**

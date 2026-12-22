@@ -8,7 +8,8 @@ class KSGC_Public {
     }
 
     public static function enqueue_assets(): void {
-        if ( ! is_product() && ! is_checkout() ) return;
+        $is_gift_card = is_product() && KSGC_Database::get_association( (int) get_queried_object_id() );
+        if ( ! $is_gift_card && ! is_checkout() ) return;
 
         wp_enqueue_style(
             'ksgc-public',

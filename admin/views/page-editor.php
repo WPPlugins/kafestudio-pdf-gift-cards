@@ -106,44 +106,19 @@ $fields = KSGC_Admin::get_available_fields();
                     </div>
                 <?php endforeach; ?>
 
+                <?php if ( ! empty( $fields['image'] ) ) : ?>
                 <div class="ksgc-fields-group-label"><?php esc_html_e( 'Images', 'kafestudio-pdf-gift-cards' ); ?></div>
-                <?php
-                $can_use_images = KSGC_License::can_use_image_fields();
-                foreach ( $fields['image'] as $f ) :
-                    if ( $can_use_images ) :
-                        ?>
-                        <div class="ksgc-field-chip"
-                             draggable="true"
-                             data-key="<?php echo esc_attr( $f['key'] ); ?>"
-                             data-type="image"
-                             data-label="<?php echo esc_attr( $f['label'] ); ?>"
-                             data-icon="<?php echo esc_attr( $f['icon'] ); ?>">
-                            <span class="ksgc-chip-icon"><?php echo esc_html( $f['icon'] ); ?></span>
-                            <span><?php echo esc_html( $f['label'] ); ?></span>
-                        </div>
-                        <?php
-                    else :
-                        // Volontairement SANS la classe ksgc-field-chip : l'éditeur remet
-                        // draggable="true" sur tous les .ksgc-field-chip après un
-                        // changement de page, ce qui rouvrirait le champ verrouillé.
-                        ?>
-                        <a class="ksgc-chip-locked"
-                           href="<?php echo esc_url( KSGC_License::upgrade_url() ); ?>"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           title="<?php esc_attr_e( 'Disponible en version Pro', 'kafestudio-pdf-gift-cards' ); ?>">
-                            <span class="ksgc-chip-icon"><?php echo esc_html( $f['icon'] ); ?></span>
-                            <span><?php echo esc_html( $f['label'] ); ?></span>
-                            <span class="ksgc-chip-lock" aria-hidden="true">🔒</span>
-                        </a>
-                        <?php
-                    endif;
-                endforeach;
-                ?>
-                <?php if ( ! $can_use_images ) : ?>
-                    <p class="ksgc-chip-locked-note">
-                        <?php esc_html_e( 'Disponible en version Pro', 'kafestudio-pdf-gift-cards' ); ?>
-                    </p>
+                <?php foreach ( $fields['image'] as $f ) : ?>
+                    <div class="ksgc-field-chip"
+                         draggable="true"
+                         data-key="<?php echo esc_attr( $f['key'] ); ?>"
+                         data-type="image"
+                         data-label="<?php echo esc_attr( $f['label'] ); ?>"
+                         data-icon="<?php echo esc_attr( $f['icon'] ); ?>">
+                        <span class="ksgc-chip-icon"><?php echo esc_html( $f['icon'] ); ?></span>
+                        <span><?php echo esc_html( $f['label'] ); ?></span>
+                    </div>
+                <?php endforeach; ?>
                 <?php endif; ?>
             </div>
 

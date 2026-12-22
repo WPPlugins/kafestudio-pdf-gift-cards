@@ -11,13 +11,15 @@ class KSGC_Generator {
     /**
      * Point d'entrée principal.
      *
-     * @param int $order_id           ID de la commande WooCommerce
-     * @param int $order_item_id      ID de la ligne de commande
-     * @param int $previous_coupon_id Coupon WooCommerce de la carte remplacée
-     *                                (régénération) : il prend le nouveau code.
-     * @return int|WP_Error           ID du PDF généré ou WP_Error
+     * @param int         $order_id      ID de la commande WooCommerce
+     * @param int         $order_item_id ID de la ligne de commande
+     * @param int         $unit          Unité de la ligne (1 pour la première carte)
+     * @param object|null $replace       Carte à régénérer : elle garde sa ligne en base
+     *                                   (donc son lien) et son coupon prend le nouveau code.
+     *                                   Rien n'est modifié tant que le nouveau PDF n'existe pas.
+     * @return int|WP_Error              ID du PDF généré ou WP_Error
      */
-    public static function generate( int $order_id, int $order_item_id, int $previous_coupon_id = 0 ): int|WP_Error {
+    public static function generate( int $order_id, int $order_item_id, int $unit = 1, ?object $replace = null ): int|WP_Error {
 
         // ── 1. Charger les dépendances (lazy — une seule fois) ────────────────
         $loaded = self::load_engine();
@@ -89,24 +91,48 @@ class KSGC_Generator {
         }
 
         // ── 8. Enregistrer en BDD ─────────────────────────────────────────────
-        $generated_id = KSGC_Database::save_generated( [
-            'order_id'      => $order_id,
-            'order_item_id' => $order_item_id,
+        $data = [
             'template_id'   => $template_id,
             'voucher_code'  => $voucher_code,
             'pdf_path'      => $pdf_file,
-            'status'        => 'generated',
             'amount'        => self::item_amount( $item ),
             'currency'      => $order->get_currency(),
             'expires_at'    => $expiry ? wp_date( 'Y-m-d', $expiry->getTimestamp() ) : null,
-        ] );
+        ];
 
-        if ( ! $generated_id ) {
-            return new WP_Error( 'db_failed', "Erreur lors de l'enregistrement en base de données." );
+        if ( $replace ) {
+            $generated_id = (int) $replace->id;
+            if ( ! KSGC_Database::update_generated( $generated_id, $data + [ 'generated_at' => current_time( 'mysql' ) ] ) ) {
+                wp_delete_file( $pdf_file );
+                return new WP_Error( 'db_failed', "Erreur lors de l'enregistrement en base de données." );
+            }
+            if ( $replace->pdf_path !== '' ) {
+                wp_delete_file( $replace->pdf_path );
+            }
+        } else {
+            $unit_key     = KSGC_Cards::unit_key( $order_item_id, $unit );
+            $generated_id = KSGC_Database::save_generated( $data + [
+                'order_id'      => $order_id,
+                'order_item_id' => $order_item_id,
+                'status'        => 'generated',
+                'unit_key'      => $unit_key,
+            ] );
+
+            if ( ! $generated_id ) {
+                wp_delete_file( $pdf_file );
+                foreach ( KSGC_Database::get_generated_for_order_item( $order_item_id ) as $card ) {
+                    if ( ( $card->unit_key ?? '' ) === $unit_key ) {
+                        // Une requête simultanée (webhook et retour du client) vient de l'émettre.
+                        return (int) $card->id;
+                    }
+                }
+                return new WP_Error( 'db_failed', "Erreur lors de l'enregistrement en base de données." );
+            }
         }
 
         // Le coupon doit exister avant l'envoi de l'email de commande, qui
         // part juste après (priorité 10).
+        $previous_coupon_id = (int) ( $replace->coupon_id ?? 0 );
         if ( $previous_coupon_id || KSGC_Coupons::enabled() ) {
             KSGC_Coupons::create_for_card( $generated_id, $previous_coupon_id );
         }
